@@ -1,6 +1,6 @@
 // Application state, persistence and progress logic.
 import {
-  PLAN, TASKS, TASKS_BY_ID, getDay, getTask
+  PLAN, TASKS, TASKS_BY_ID, getDay, getTask, setFocusSkillOrder
 } from "./plan.js";
 import {
   CHECKIN_BONUS, MILESTONES, TARGET_SUM, TARGET_OVERALL, TARGET_COMBO,
@@ -617,6 +617,22 @@ export function getAbility() {
     diagnosticsProgress: { done: diagnosticDone, total: diagnosticTasks.length },
     confidence: diagnosticsDone ? (Object.values(detail).some((d) => d.kind === "mock") ? "摸底 + 模考" : "摸底 + 练习评分") : "背景预估"
   };
+}
+
+// Keep daily task order aligned with the current placement result. Calls are
+// explicit so screens compute the order before calling getDay/todayContext.
+export function syncFocusSkillOrder() {
+  const ability = getAbility();
+  if (!ability.diagnosticsDone) {
+    setFocusSkillOrder(null);
+    return;
+  }
+  const tie = { listening: 0, speaking: 1, writing: 2, reading: 3 };
+  const order = ["listening", "reading", "writing", "speaking"].sort((a, b) => {
+    const gapDiff = ability.gaps[b] - ability.gaps[a];
+    return gapDiff || tie[a] - tie[b];
+  });
+  setFocusSkillOrder(order);
 }
 
 // ---------- aggregates for home / me ----------

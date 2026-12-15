@@ -4,7 +4,7 @@ import {
   overallBand, listeningBand, readingBand, normalizeAnswer, isAnswerCorrect,
   calcCurrentStreak, calcBestStreak, addDays, diffDays, TARGET_SUM, TARGET_COMBO, EXAM_DEFAULTS, THEMES
 } from "../js/core.js";
-import { PLAN, TASKS } from "../js/plan.js";
+import { PLAN, TASKS, getDay, setFocusSkillOrder } from "../js/plan.js";
 import { DATA } from "../js/content/index.js";
 
 test("overall band follows IELTS rounding", () => {
@@ -41,6 +41,19 @@ test("placement uses four diagnostic tasks from the first two days", () => {
   assert.deepEqual(diagnostics.map((task) => task.id), ["d01-2", "d01-3", "d01-4", "d02-1"]);
   assert.deepEqual(diagnostics.map((task) => task.type), ["listening", "reading", "speaking", "writing"]);
   assert.equal(diagnostics.reduce((sum, task) => sum + task.minutes, 0), 90);
+});
+
+test("placement-driven focus ordering moves weak-skill tasks first without moving method tasks", () => {
+  try {
+    setFocusSkillOrder(["speaking", "listening", "reading", "writing"]);
+    const day = getDay(1);
+    assert.deepEqual(day.tasks.map((task) => task.type), ["article", "speaking", "listening", "reading", "booking"]);
+    assert.equal(day.tasks[0].ref, "a1");
+    assert.equal(day.tasks[1].ref, "s1");
+  } finally {
+    setFocusSkillOrder(null);
+  }
+  assert.deepEqual(getDay(1).tasks.map((task) => task.type), ["article", "listening", "reading", "speaking", "booking"]);
 });
 
 test("the theme shop is the three light-blue skins", () => {

@@ -4,7 +4,7 @@ import {
   setAISettings, setBooleanSetting, equipTheme, buyShopItem, useRepairCard,
   canRepairYesterday, getAbility, getStats, getBadgeList, todayContext,
   dateForPlanDay, tasksDoneForDay, isTaskDone, saveAIReport, clearAIHistory,
-  appendAIHistory
+  appendAIHistory, syncFocusSkillOrder
 } from "./store.js";
 import { PLAN, TASKS, PHASES, WEEKS, phaseOf, weekOf, getDay, getTask } from "./plan.js";
 import { DATA } from "./content/index.js";
@@ -64,6 +64,7 @@ function applyTheme() {
 function todayContextSafe() { return todayContext(); }
 
 function skillLabel(skill) { return SKILL_META[skill]?.label || skill; }
+function abilitySkillOf(task) { return { L: "listening", R: "reading", W: "writing", S: "speaking" }[task.skill] || ""; }
 function band(n) { return Number.isFinite(Number(n)) ? Number(n).toFixed(1) : "—"; }
 function typeLabel(type) { return TYPE_META[type]?.label || "学习"; }
 
@@ -235,7 +236,7 @@ function renderHome() {
         <span class="task-icon tone-${meta.tone}">${icon(meta.icon)}</span>
         <span class="task-main">
           <span class="task-title">${esc(task.title)}</span>
-          <span class="task-meta"><span>${esc(meta.label)}</span><i class="dot"></i><span>${task.minutes} 分钟</span><i class="dot"></i><span>+${task.coins}</span>${task.diagnostic ? `<span class="day-badge">摸底</span>` : ""}</span>
+          <span class="task-meta"><span>${esc(meta.label)}</span><i class="dot"></i><span>${task.minutes} 分钟</span><i class="dot"></i><span>+${task.coins}</span>${task.diagnostic ? `<span class="day-badge">摸底</span>` : ""}${ability.diagnosticsDone && abilitySkillOf(task) === ability.weakest ? `<span class="day-badge focus">重点</span>` : ""}</span>
         </span>
         <span class="task-status">${done ? icon("check") : ""}</span>
       </a>`;
@@ -364,7 +365,7 @@ function renderPlacement() {
     <div class="card blue" style="margin-top:14px">
       <div class="kicker">YOUR NEXT MOVE</div>
       <h3 style="margin-top:4px">最该先补：${esc(skillLabel(ability.weakest))}</h3>
-      <p class="sub" style="margin-top:5px">你的起点已经用四项摸底的实际结果替换了背景预估。之后的今日复盘、能力估算和小蝶老师，都会以这组分数为起点。</p>
+      <p class="sub" style="margin-top:5px">你的起点已经用四项摸底的实际结果替换了背景预估。之后的今日复盘、能力估算和小蝶老师，都会以这组分数为起点；每天的技能练习会尽量先排你最弱的一科。</p>
       <div class="placement-gaps">${gapPills}</div>
       <div class="placement-actions">
         <a class="btn btn-primary btn-block" href="#/home">进入我的 60 天计划 ${icon("arrow")}</a>
@@ -444,6 +445,7 @@ function planDayCell(day, ctx, selected, today) {
 
 function planDetail(day, ctx, state, today) {
   const date = dateForPlanDay(day.day);
+  const ability = getAbility();
   const allDone = day.tasks.every((task) => isTaskDone(task.id));
   const first = day.tasks.find((task) => !isTaskDone(task.id));
   const isToday = ctx.mode === "active" && day.day === ctx.dayNo;
@@ -455,7 +457,7 @@ function planDetail(day, ctx, state, today) {
   const tasks = day.tasks.map((task) => {
     const done = isTaskDone(task.id);
     const meta = TYPE_META[task.type] || TYPE_META.article;
-    return `<div class="task-mini ${done ? "done" : ""}"><span>${icon(done ? "check" : meta.icon)}</span><span class="grow">${esc(task.title)}</span><span class="tiny">${task.minutes} 分钟</span></div>`;
+    return `<div class="task-mini ${done ? "done" : ""}"><span>${icon(done ? "check" : meta.icon)}</span><span class="grow">${esc(task.title)}</span>${ability.diagnosticsDone && abilitySkillOf(task) === ability.weakest ? `<span class="day-badge focus">重点</span>` : ""}<span class="tiny">${task.minutes} 分钟</span></div>`;
   }).join("");
   return `
     <div class="day-detail" id="plan-detail">
@@ -1235,6 +1237,7 @@ function renderRoute(opts = {}) {
     history.replaceState(null, "", `${location.pathname}${location.search}#/placement`);
     next = { name: "placement", param: "" };
   }
+  syncFocusSkillOrder();
   const prev = lastRoute;
   const focus = ROUTE_FOCUS.has(next.name);
   const scrollBefore = window.scrollY;

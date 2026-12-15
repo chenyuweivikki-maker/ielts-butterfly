@@ -3,7 +3,7 @@
 import { getTask, getDay, TASKS } from "./plan.js";
 import { CONTENT } from "./content/index.js";
 import {
-  getSubmission, saveSubmission, completeTask, isTaskDone, getState, tasksDoneForDay
+  getSubmission, saveSubmission, completeTask, isTaskDone, getState, tasksDoneForDay, syncFocusSkillOrder
 } from "./store.js";
 import {
   TYPE_META, BADGES, wordCount, isAnswerCorrect, correctAnswerText, escapeHTML,
@@ -121,6 +121,7 @@ function nextIncomplete(task) {
 function finishTask(root, taskId) {
   const task = getTask(taskId);
   const result = completeTask(taskId);
+  syncFocusSkillOrder();
   if (!root.isConnected) return;
   if (getState().settings.sound) playChime(result.checkin?.gifts?.length ? "gift" : "success");
   renderTask(root, taskId);

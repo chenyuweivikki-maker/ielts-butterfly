@@ -393,8 +393,38 @@ export const PLAN_BY_DAY = new Map(PLAN.map((d) => [d.day, d]));
 export const TASKS = PLAN.flatMap((d) => d.tasks);
 export const TASKS_BY_ID = new Map(TASKS.map((t) => [t.id, t]));
 
+const FOCUS_SKILLS = { L: "listening", R: "reading", W: "writing", S: "speaking" };
+let focusSkillOrder = null;
+
+// After placement, skill tasks inside a day keep their original slots but are
+// reordered so the weakest skills come first among the skill practices.
+// Method, vocabulary, booking and mock tasks stay in place.
+export function setFocusSkillOrder(order) {
+  if (!Array.isArray(order)) { focusSkillOrder = null; return; }
+  const filtered = order.filter((skill) => Object.values(FOCUS_SKILLS).includes(skill));
+  focusSkillOrder = filtered.length ? [...new Set(filtered)] : null;
+}
+
 export function getDay(day) {
-  return PLAN_BY_DAY.get(Number(day));
+  const base = PLAN_BY_DAY.get(Number(day));
+  if (!base || !focusSkillOrder) return base;
+  const slots = [];
+  const ranked = [];
+  base.tasks.forEach((task, index) => {
+    if (FOCUS_SKILLS[task.skill]) {
+      slots.push(index);
+      ranked.push(task);
+    }
+  });
+  if (ranked.length < 2) return base;
+  const rank = (task) => {
+    const index = focusSkillOrder.indexOf(FOCUS_SKILLS[task.skill]);
+    return index === -1 ? 99 : index;
+  };
+  ranked.sort((a, b) => rank(a) - rank(b));
+  const tasks = base.tasks.slice();
+  slots.forEach((slot, index) => { tasks[slot] = ranked[index]; });
+  return { ...base, tasks };
 }
 
 export function getTask(id) {
