@@ -680,7 +680,7 @@ function openAISetupSheet() {
       <div class="form-field" style="margin-top:12px">
         <label for="sheet-ai-key">CCSub API Key</label>
         <input id="sheet-ai-key" type="password" placeholder="${status.hasStoredKey ? "本机已保存，留空则不修改" : "sk-..."}" autocomplete="off" spellcheck="false" />
-        <p class="hint">不要发到聊天窗口；只在这个弹窗或设置页里粘贴。</p>
+        <p class="hint" style="display:flex; align-items:center; justify-content:space-between; gap:8px">不要发到聊天窗口；只在这个弹窗或设置页里粘贴。<button class="text-link" type="button" data-paste-ai-key>从剪贴板粘贴</button></p>
       </div>
       <div class="form-field">
         <label for="sheet-ai-proxy">AI 代理地址</label>
@@ -688,6 +688,7 @@ function openAISetupSheet() {
         <p class="hint">公网版必须通过代理访问 CCSub（CCSub 不允许浏览器直接跨域），填 Worker 根地址，不要加 /api/ai。</p>
       </div>
       <label class="checkbox-row"><input type="checkbox" id="sheet-ai-enabled" ${ai.enabled ? "checked" : ""} /> <span>启用 AI 老师</span></label>
+      <div class="info-note" data-ai-test-result hidden style="margin-top:10px"></div>
       <p class="tiny" style="margin-top:9px">没有 Key 也能继续用本地估分；接通后，写作、口语和每日复盘会改用 Claude。</p>
     `,
     footer: `
@@ -695,7 +696,14 @@ function openAISetupSheet() {
       <button class="btn btn-primary" type="button" data-ai-sheet-test>保存并测试</button>
     `,
     onMount(sheet, close) {
+      const errorBox = sheet.querySelector("[data-ai-test-result]");
+      const showError = (message) => {
+        if (!errorBox) return;
+        errorBox.hidden = !message;
+        errorBox.textContent = message || "";
+      };
       const save = async (test) => {
+        showError("");
         const current = getState().settings.ai;
         const key = sheet.querySelector("#sheet-ai-key")?.value?.trim() || "";
         const proxyUrl = sheet.querySelector("#sheet-ai-proxy")?.value?.trim() || "";
@@ -716,23 +724,44 @@ function openAISetupSheet() {
         }
         const st = getAIStatus();
         if (!st.ready) {
-          toast(st.reason || "AI 还没接通。");
-          close();
-          renderRoute({ keepScroll: true });
+          const message = st.reason || "AI 还没接通。";
+          showError(message);
+          toast(message);
           return;
         }
         try {
           toast("正在测试连接…", 1800);
           const res = await testAIConnection();
           toast(`连接成功 · ${res?.model || st.model || "OK"}`, 3000);
+          close();
+          renderRoute({ keepScroll: true });
         } catch (error) {
-          toast(`连接失败：${String(error?.message || "未知错误").slice(0, 140)}`, 4200);
+          const message = `连接失败：${String(error?.message || "未知错误").slice(0, 140)}`;
+          showError(message);
+          toast(message, 4200);
         }
-        close();
-        renderRoute({ keepScroll: true });
       };
       sheet.querySelector("[data-ai-sheet-save]")?.addEventListener("click", () => save(false));
       sheet.querySelector("[data-ai-sheet-test]")?.addEventListener("click", () => save(true));
+      sheet.querySelector("[data-paste-ai-key]")?.addEventListener("click", async () => {
+        try {
+          const text = String(await navigator.clipboard.readText() || "").trim();
+          if (!text) { toast("剪贴板里没有内容。"); return; }
+          const input = sheet.querySelector("#sheet-ai-key");
+          if (input) input.value = text;
+          toast("已粘贴到密码框，点「保存并测试」。");
+        } catch {
+          toast("没拿到剪贴板，请长按输入框手动粘贴。");
+        }
+      });
+      sheet.querySelector("#sheet-ai-key")?.focus();
+      sheet.querySelectorAll("input").forEach((input) => {
+        input.addEventListener("keydown", (event) => {
+          if (event.key !== "Enter") return;
+          event.preventDefault();
+          save(true);
+        });
+      });
     }
   });
 }
