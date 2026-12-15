@@ -10,6 +10,7 @@ import {
 } from "./core.js";
 
 const STORAGE_KEY = "ielts-butterfly-v1";
+export const DEFAULT_AI_PROXY = "https://ielts-butterfly-ai.chenyuweivikki299.workers.dev";
 let state = null;
 let memoryBackup = null;
 
@@ -39,7 +40,7 @@ function createDefaultState(now = todayISO()) {
         model: "claude-sonnet-5-5",
         apiKey: "",
         format: "anthropic",
-        proxyUrl: ""
+        proxyUrl: DEFAULT_AI_PROXY
       },
       sound: true,
       theme: "sky"
@@ -80,6 +81,12 @@ function normalizeState(saved) {
   const base = createDefaultState(saved?.setup?.startDate || todayISO());
   const merged = mergeDeep(base, saved || {});
   merged.version = 1;
+
+  // The public app ships with the deployed Worker as its default proxy.
+  // Empty saved values (older builds) pick it up once; a user can still edit it.
+  if (merged.settings?.ai && !merged.settings.ai.proxyUrl) {
+    merged.settings.ai.proxyUrl = DEFAULT_AI_PROXY;
+  }
 
   // Soft migration from earlier blue/pink theme builds to the current blue starry skins.
   const themeMap = { blush: "sky", peach: "starry", rose: "moon", mint: "starry", sunset: "moon" };

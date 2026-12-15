@@ -972,3 +972,8 @@ button.menu-item { font-family: inherit; color: inherit; }
 .focus-steps li::marker { color: var(--blue-deep); font-weight: 800; }
 .focus-target { display: flex; align-items: center; gap: 7px; margin-top: 13px; padding: 11px 13px; border-radius: 16px; background: var(--blue-soft); color: var(--blue-deep); font-size: 13px; font-weight: 800; line-height: 1.45; }
 .focus-target .icon { width: 16px; height: 16px; flex: 0 0 auto; }
+
+.placement-ai-link { margin-top: 10px; }
+.placement-ai-link .text-link { gap: 5px; font-size: 12px; }
+.ai-setup-sheet .form-field { margin-top: 11px; }
+.ai-setup-sheet .status-line { font-size: 12px; }

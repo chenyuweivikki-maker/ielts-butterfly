@@ -186,17 +186,19 @@ npx wrangler login          # 或 npx wrangler deploy --temporary
 npx wrangler deploy
 ```
 
-部署后把 Worker URL 填进 App 的「设置 → AI 代理地址」即可，例如：
+已部署到：
 
 ```text
-https://ielts-butterfly-ai.你的子域.workers.dev
+https://ielts-butterfly-ai.chenyuweivikki299.workers.dev
 ```
+
+这个地址已经是 App 的默认 AI 代理；打开 App 的「连接 AI 老师」弹窗时，代理地址会自动填好。`npx wrangler deploy` 只有在换账号或重建 Worker 时才需要再执行。
 
 - Worker 默认接收 App 发来的 `X-User-API-Key`，用它调用 CCSub；**不需要在 Worker 里存 Key**。
 - 也可以设置 `AI_API_KEY` secret，但这会让知道 Worker URL 的任何人消耗你的额度；公开部署时更推荐让用户在 App 里填自己的 Key。
 - `worker/wrangler.jsonc` 里默认 `AI_BASE_URL=https://www.ccsub.net`、`AI_MODEL=claude-sonnet-5-5`、`AI_FORMAT=anthropic`。
-- `wrangler api` 的临时账户/认领流程见 https://developers.cloudflare.com/workers/platform/claim-deployments/；认领后才能长期保留。
-- **尚未配置**：目前仓库里没有真实 CCSub Key，也没有把公网 Worker 的地址写成默认值；线上版在设置之前会以本地估算运行。把 Key 给我，或按上面步骤部署/填写后即可点亮。
+- 公网 Worker 已部署；目前还差 CCSub Key。把 Key 粘进 App 的「连接 AI 老师」密码弹窗（只存在当前设备）后，点「保存并测试」即可。
+- 不要把 Key 发到聊天里；弹窗使用密码输入框，并只通过 `X-User-API-Key` 发给 Worker。
 
 ### 安全
 
@@ -273,7 +275,7 @@ node scripts/make_plan_md.mjs                              # 重新生成 docs/6
 - 语音转写依赖浏览器能力（Chrome/部分 Safari），不可用时会提示；可以手动/键盘语音输入转写。录音不保存到磁盘，只在本次打开期间可回听。
 - AI 评分不是官方评分；口语发音项永远是估算。模型偶发不稳定时 App 会回退本地并标注。
 - 阅读/听力文章的“原文”是原创仿真文章，不是剑桥文章。
-- **线上 AI 代理尚未配置默认 URL 和真实 Key**；需要按上面的“方式 B”完成。静态版当前会自动用本地估算，功能不崩。
+- **线上 AI 代理已部署，但 CCSub Key 尚未在 App 内填写**；在填写并保存前会继续用本地估算，功能不崩。
 - 7.5 是一个有挑战的目标；请用真题分数校准，不要只看 App 内部估分。
 - 定位测必须你本人完成；结果只保存在本机，想让老师按结果重排 60 天任务，需要把结果复制发给我。
 - 每日补弱是可选加练，不替代 60 天核心任务，也不计入连续打卡；时间不够时优先完成当天任务。

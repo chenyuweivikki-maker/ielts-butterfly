@@ -290,7 +290,7 @@ function renderHome() {
         <div class="task-icon tone-sky">${icon("ai")}</div>
       </div>
       <p class="sub" style="margin-top:7px">${esc(aiText)}</p>
-      <div class="task-actions" style="margin-top:11px"><a class="btn btn-soft btn-sm" href="#/ai">${storedReport ? "看今日复盘" : "去 AI 老师"} ${icon("arrow")}</a>${!aiStatus.ready ? `<a class="btn btn-secondary btn-sm" href="#/settings">接通 AI</a>` : ""}</div>
+      <div class="task-actions" style="margin-top:11px"><a class="btn btn-soft btn-sm" href="#/ai">${storedReport ? "看今日复盘" : "去 AI 老师"} ${icon("arrow")}</a>${!aiStatus.ready ? `<button class="btn btn-secondary btn-sm" type="button" data-open-ai-setup>接通 AI</button>` : ""}</div>
     </div>
     <div class="tip">
       <img class="tip-butterfly" src="./assets/butterfly.svg" alt="" />
@@ -410,6 +410,7 @@ function renderPlacement() {
         <h1 class="home-title">${allDone ? "你的起点已经测出来了" : "先测出你的雅思起点"}</h1>
       </div>
     </section>
+    <div class="placement-ai-link"><button class="text-link" type="button" data-open-ai-setup>${icon("ai")} 连接 AI 老师 · 可选，用 Claude 看定位测</button></div>
     ${bookingBannerHTML(ctx)}
     ${allDone ? resultCard : introCard}
   `;
@@ -645,7 +646,7 @@ function reportHTML(report, stored, status, ctx) {
   const canGenerate = status.ready;
   const button = canGenerate
     ? `<button class="btn btn-secondary btn-sm" type="button" data-generate-report ${reportBusy ? "disabled" : ""}>${reportBusy ? `<span class="typing"><i></i><i></i><i></i></span> 复盘生成中…` : stored?.source === "ai" ? `${icon("refresh")} 重新生成 AI 复盘` : `${icon("ai")} 让 AI 老师复盘今天`}</button>`
-    : `<a class="btn btn-secondary btn-sm" href="#/settings">${icon("gear")} 连接 AI 老师</a>`;
+    : `<button class="btn btn-secondary btn-sm" type="button" data-open-ai-setup>${icon("gear")} 连接 AI 老师</button>`;
   return `
     <div class="card report-card">
       <div class="between" style="align-items:flex-start">
@@ -664,6 +665,76 @@ function reportHTML(report, stored, status, ctx) {
       </details>
       <div class="task-actions" style="margin-top:12px">${button}</div>
     </div>`;
+}
+
+function openAISetupSheet() {
+  const ai = getState().settings.ai;
+  const status = getAIStatus();
+  openSheet({
+    title: "连接 AI 老师",
+    kicker: "CLAUDE VIA CCSUB",
+    className: "ai-setup-sheet",
+    body: `
+      <p class="sub">把 CCSub API Key 粘在这里。Key 只保存在当前设备，不会写进项目文件；请求会通过代理转发给你的个人账号。</p>
+      <div class="status-line ${status.ready ? "online" : "offline"}" style="margin-top:10px">${icon(status.ready ? "check" : "info")} ${status.ready ? `已连接 · ${esc(status.model)}` : `未连接 · ${esc(status.reason || "还没有 AI 代理或 Key")}`}</div>
+      <div class="form-field" style="margin-top:12px">
+        <label for="sheet-ai-key">CCSub API Key</label>
+        <input id="sheet-ai-key" type="password" placeholder="${status.hasStoredKey ? "本机已保存，留空则不修改" : "sk-..."}" autocomplete="off" spellcheck="false" />
+        <p class="hint">不要发到聊天窗口；只在这个弹窗或设置页里粘贴。</p>
+      </div>
+      <div class="form-field">
+        <label for="sheet-ai-proxy">AI 代理地址</label>
+        <input id="sheet-ai-proxy" type="url" value="${esc(ai.proxyUrl || "")}" placeholder="https://xxx.workers.dev" autocomplete="off" />
+        <p class="hint">公网版必须通过代理访问 CCSub（CCSub 不允许浏览器直接跨域），填 Worker 根地址，不要加 /api/ai。</p>
+      </div>
+      <label class="checkbox-row"><input type="checkbox" id="sheet-ai-enabled" ${ai.enabled ? "checked" : ""} /> <span>启用 AI 老师</span></label>
+      <p class="tiny" style="margin-top:9px">没有 Key 也能继续用本地估分；接通后，写作、口语和每日复盘会改用 Claude。</p>
+    `,
+    footer: `
+      <button class="btn btn-secondary" type="button" data-ai-sheet-save>保存</button>
+      <button class="btn btn-primary" type="button" data-ai-sheet-test>保存并测试</button>
+    `,
+    onMount(sheet, close) {
+      const save = async (test) => {
+        const current = getState().settings.ai;
+        const key = sheet.querySelector("#sheet-ai-key")?.value?.trim() || "";
+        const proxyUrl = sheet.querySelector("#sheet-ai-proxy")?.value?.trim() || "";
+        const enabled = Boolean(sheet.querySelector("#sheet-ai-enabled")?.checked);
+        setAISettings({
+          enabled,
+          model: current.model,
+          format: current.format,
+          proxyUrl,
+          apiKey: key || current.apiKey
+        });
+        await refreshAIStatus(true);
+        if (!test) {
+          toast("AI 设置已保存。");
+          close();
+          renderRoute({ keepScroll: true });
+          return;
+        }
+        const st = getAIStatus();
+        if (!st.ready) {
+          toast(st.reason || "AI 还没接通。");
+          close();
+          renderRoute({ keepScroll: true });
+          return;
+        }
+        try {
+          toast("正在测试连接…", 1800);
+          const res = await testAIConnection();
+          toast(`连接成功 · ${res?.model || st.model || "OK"}`, 3000);
+        } catch (error) {
+          toast(`连接失败：${String(error?.message || "未知错误").slice(0, 140)}`, 4200);
+        }
+        close();
+        renderRoute({ keepScroll: true });
+      };
+      sheet.querySelector("[data-ai-sheet-save]")?.addEventListener("click", () => save(false));
+      sheet.querySelector("[data-ai-sheet-test]")?.addEventListener("click", () => save(true));
+    }
+  });
 }
 
 function renderAIView() {
@@ -1389,6 +1460,12 @@ function boot() {
     const initial = diagnosticsIncomplete() ? "#/placement" : "#/home";
     history.replaceState(null, "", `${location.pathname}${location.search}${initial}`);
   }
+  document.addEventListener("click", (event) => {
+    const trigger = event.target.closest?.("[data-open-ai-setup]");
+    if (!trigger) return;
+    event.preventDefault();
+    openAISetupSheet();
+  });
   renderRoute();
   window.addEventListener("hashchange", () => renderRoute());
   registerServiceWorker();
