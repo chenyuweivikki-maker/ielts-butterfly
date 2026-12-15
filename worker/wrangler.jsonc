@@ -1,0 +1,13 @@
+{
+  "name": "ielts-whale-ai",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-12-15",
+  "vars": {
+    "AI_BASE_URL": "https://www.ccsub.net",
+    "AI_MODEL": "claude-sonnet-5-5",
+    "AI_FORMAT": "anthropic"
+  },
+  "observability": {
+    "enabled": true
+  }
+}

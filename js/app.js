@@ -1,0 +1,1148 @@
+// 鲸跃 7.5 — shell, home, 60-day plan, AI teacher, profile, settings, resources.
+import {
+  initState, getState, exportPayload, importPayload, resetState, updateSetup,
+  setAISettings, setBooleanSetting, equipTheme, buyShopItem, useRepairCard,
+  canRepairYesterday, getAbility, getStats, getBadgeList, todayContext,
+  dateForPlanDay, tasksDoneForDay, isTaskDone, saveAIReport, clearAIHistory,
+  appendAIHistory
+} from "./store.js";
+import { PLAN, TASKS, PHASES, WEEKS, phaseOf, weekOf, getDay } from "./plan.js";
+import { DATA } from "./content/index.js";
+import {
+  SHOP_ITEMS, THEMES, TARGET_COMBO, TARGET_SUM, SKILL_META, TYPE_META,
+  WEEKDAYS_CN, parseISO, formatDateCN, formatDateLong, formatShortDate,
+  formatMinutes, addDays, diffDays, todayISO, escapeHTML, prettyBand
+} from "./core.js";
+import {
+  $, icon, toast, openSheet, confirmSheet, mdToHtml, sourceTag, playChime
+} from "./ui.js";
+import { renderTask, leaveTask, articleSectionsHTML } from "./tasks.js";
+import {
+  refreshAIStatus, getAIStatus, chatWithTeacher, evaluateDailyReport,
+  testAIConnection, getLocalDailyReport
+} from "./ai.js";
+
+const app = $("#app");
+const view = $("#view");
+const tabbar = $("#tabbar");
+const ROUTE_MAIN = new Set(["home", "plan", "ai", "me"]);
+const ROUTE_FOCUS = new Set(["task", "settings", "resources"]);
+
+let lastRoute = null;
+let chatBusy = false;
+let reportBusy = false;
+let aiShouldScroll = false;
+let aiDraft = "";
+let bootAIStarted = false;
+
+const esc = escapeHTML;
+
+function routeInfo() {
+  const raw = (location.hash || "#/home").replace(/^#\/?/, "");
+  const parts = raw.split("/");
+  let name = parts[0] || "home";
+  if (!["home", "plan", "ai", "me", "task", "settings", "resources"].includes(name)) name = "home";
+  return { name, param: parts.slice(1).join("/") };
+}
+
+function applyTheme() {
+  const theme = getState().settings.theme || "sky";
+  document.body.dataset.theme = theme;
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute("content", theme === "mint" ? "#EEFBF7" : theme === "sunset" ? "#FFF7F2" : "#EAF7FF");
+}
+
+function todayContextSafe() { return todayContext(); }
+
+function skillLabel(skill) { return SKILL_META[skill]?.label || skill; }
+function band(n) { return Number.isFinite(Number(n)) ? Number(n).toFixed(1) : "—"; }
+function typeLabel(type) { return TYPE_META[type]?.label || "学习"; }
+
+function phasePills(currentDay) {
+  return PHASES.map((p) => {
+    const done = p.to < currentDay;
+    const active = currentDay >= p.from && currentDay <= p.to;
+    return `<span class="phase-pill ${active ? "active" : done ? "done" : ""}">${p.id} · ${esc(p.name)}</span>`;
+  }).join("");
+}
+
+function renderTabbar(active) {
+  if (active === null) { tabbar.innerHTML = ""; return; }
+  const ctx = todayContext();
+  let centerHref = "#/ai";
+  let centerLabel = "复盘";
+  if (ctx.mode === "active") {
+    const first = ctx.day.tasks.find((task) => !isTaskDone(task.id));
+    const status = tasksDoneForDay(ctx.day);
+    if (first) { centerHref = `#/task/${first.id}`; centerLabel = status.done > 0 ? "继续" : "开始"; }
+  } else if (ctx.mode === "before") {
+    centerHref = "#/plan"; centerLabel = "计划";
+  }
+  const item = (name, href, iconName, label) => `
+    <a class="tab-item ${active === name ? "active" : ""}" href="${href}" ${active === name ? 'aria-current="page"' : ""}>
+      ${icon(iconName)}<span>${label}</span>
+    </a>`;
+  tabbar.innerHTML = `
+    ${item("home", "#/home", "home", "今天")}
+    ${item("plan", "#/plan", "plan", "计划")}
+    <div class="tab-center-wrap">
+      <a class="tab-center" href="${centerHref}" aria-label="${esc(centerLabel)}">${icon("play")}</a>
+      <span class="tab-center-label">${esc(centerLabel)}</span>
+    </div>
+    ${item("ai", "#/ai", "ai", "AI 老师")}
+    ${item("me", "#/me", "me", "我的")}
+  `;
+}
+
+function focusTopbar(kicker, title, href, ariaLabel) {
+  return `
+    <div class="task-top">
+      <a class="icon-btn" href="${href}" aria-label="${esc(ariaLabel || "返回")}">${icon("back")}</a>
+      <div class="tt-main">
+        <div class="tt-kicker">${esc(kicker)}</div>
+        <div class="tt-title">${esc(title)}</div>
+      </div>
+    </div>`;
+}
+
+// ---------- home ----------
+
+function homeHero(ctx, state, status, checkedIn, stats, ability) {
+  const day = ctx.day;
+  const first = day.tasks.find((task) => !isTaskDone(task.id));
+  const active = ctx.mode === "active";
+  const allDone = active && status.all;
+  const startIn = diffDays(ctx.date, state.setup.startDate);
+  let countValue = 0;
+  let countLabel = "";
+  if (ctx.mode === "before") {
+    countValue = Math.max(0, startIn);
+    countLabel = countValue === 1 ? "天后开始" : startIn <= 0 ? "今天开始" : "天后开始";
+  } else if (ctx.examIn > 0) {
+    countValue = ctx.examIn;
+    countLabel = "天后考试";
+  } else if (ctx.examIn === 0) {
+    countValue = "今天";
+    countLabel = "考试日";
+  } else {
+    countValue = Math.abs(ctx.examIn);
+    countLabel = "天前已考试";
+  }
+  const kicker = ctx.mode === "before"
+    ? "尚未开始 · 60 天雅思计划"
+    : ctx.mode === "after"
+      ? "DAY 60+ · 主计划完成"
+      : `DAY ${ctx.dayNo} / 60 · ${phaseOf(ctx.dayNo)?.name || ""}`;
+  const title = ctx.mode === "before"
+    ? "先看一眼 60 天航线"
+    : ctx.mode === "after"
+      ? (ctx.examIn === 0 ? "今天考试，稳住节奏" : "60 天主计划已经走完")
+      : (ctx.examIn === 0 ? "今天考试，稳住节奏" : day.title);
+  const desc = ctx.mode === "before"
+    ? `计划从 ${formatShortDate(state.setup.startDate)} 开始。想提前开始，可以把开始日改成今天。`
+    : ctx.mode === "after"
+      ? "接下来不用刷新题：回看错题、写作结构和口语关键词，保持手感。"
+      : day.goal;
+  let actions = "";
+  if (active) {
+    if (first) {
+      actions = `<a class="btn btn-white" href="#/task/${first.id}">${status.done > 0 ? "继续" : "开始"}今天的学习 ${icon("arrow")}</a>`;
+    } else {
+      actions = `<a class="btn btn-white" href="#/ai">${icon("ai")} 让 AI 老师复盘今天</a><a class="btn btn-ghost" href="#/plan/${ctx.dayNo}">回看任务</a>`;
+    }
+  } else if (ctx.mode === "before") {
+    actions = `<button class="btn btn-white" type="button" data-start-today>从今天开始 ${icon("arrow")}</button>`;
+  } else {
+    actions = `<a class="btn btn-white" href="#/ai">${icon("ai")} 去 AI 老师复盘</a>`;
+  }
+  const progress = active ? `
+    <div class="hero-progress">
+      <div class="bar"><i style="width:${status.total ? Math.round((status.done / status.total) * 100) : 0}%"></i></div>
+      <div class="meta"><span>今日 ${status.done}/${status.total} 项</span><span>${checkedIn ? "已打卡" : status.all ? "今日已完成" : "全部完成即可打卡"}</span></div>
+    </div>` : "";
+  return `
+    <div class="hero ${allDone ? "done" : ""}">
+      <img class="hero-whale" src="./assets/whale.svg" alt="" />
+      <div class="hero-inner">
+        <div class="hero-kicker">${icon("calendar")} ${esc(kicker)}</div>
+        <div class="hero-count"><strong>${esc(String(countValue))}</strong><span>${esc(countLabel)}</span></div>
+        <div class="hero-title">${esc(title)}</div>
+        <div class="hero-desc">${esc(desc)}</div>
+      </div>
+      <div class="hero-actions">${actions}</div>
+      ${progress}
+    </div>`;
+}
+
+function renderHome() {
+  const state = getState();
+  const ctx = todayContext();
+  const ability = getAbility();
+  const stats = getStats();
+  const day = ctx.day;
+  const status = tasksDoneForDay(ctx.day);
+  const checkedIn = state.checkedIn.includes(ctx.date);
+  const active = ctx.mode === "active";
+  const firstIncomplete = day.tasks.find((task) => !isTaskDone(task.id));
+  const storedReport = state.aiReports[ctx.date];
+  const aiStatus = getAIStatus();
+  const quick = active ? [
+    { label: "今日进度", value: `${status.done}/${status.total}`, small: "项", iconName: "target" },
+    { label: "累计学习", value: String(stats.minutes), small: "分钟", iconName: "clock" },
+    { label: "当前估分", value: band(ability.overall), small: "→ 7.5", iconName: "chart" }
+  ] : [
+    { label: "连续打卡", value: String(stats.streak), small: "天", iconName: "flame" },
+    { label: "累计学习", value: String(stats.minutes), small: "分钟", iconName: "clock" },
+    { label: "当前估分", value: band(ability.overall), small: "→ 7.5", iconName: "chart" }
+  ];
+  const tasksHTML = active ? day.tasks.map((task) => {
+    const done = isTaskDone(task.id);
+    const meta = TYPE_META[task.type] || TYPE_META.article;
+    return `
+      <a class="task-card ${done ? "done" : ""} ${day.mock && !done ? "test-day" : ""}" href="#/task/${task.id}">
+        <span class="task-icon tone-${meta.tone}">${icon(meta.icon)}</span>
+        <span class="task-main">
+          <span class="task-title">${esc(task.title)}</span>
+          <span class="task-meta"><span>${esc(meta.label)}</span><i class="dot"></i><span>${task.minutes} 分钟</span><i class="dot"></i><span>+${task.coins}</span>${task.diagnostic ? `<span class="day-badge">摸底</span>` : ""}</span>
+        </span>
+        <span class="task-status">${done ? icon("check") : ""}</span>
+      </a>`;
+  }).join("") : `<div class="card tight"><p class="sub">${ctx.mode === "before" ? "还没有到开始日。可以先把开始日改成今天，或继续看看计划。" : "主计划已经走完。现在最重要的是回顾错题和保持输出。"}</p></div>`;
+
+  const aiTitle = storedReport?.headline || (aiStatus.ready ? "今天的反馈，交给老师看一看" : "现在先用本地判断陪你");
+  const aiText = storedReport
+    ? "今天的学习记录已经生成复盘。"
+    : aiStatus.ready
+      ? (active && status.all ? "今天的任务完成了，让 AI 老师按四项标准看看你的写作和口语转写。" : "做完一项，就可以带着你的文字来问问题；AI 老师会按雅思四项标准给具体建议。")
+      : "AI 老师还没接通，现在会用本地规则做估算。接上 CCSub 后，写作和口语会得到逐句反馈。";
+  const tip = ctx.examIn === 0
+    ? "今天考试：带齐证件，按平时节奏来。考前一晚别刷新题，睡够比多背 20 个词重要。"
+    : ctx.mode === "before"
+      ? "计划开始前，可以先翻翻“资料与真题”，或把开始日改成今天。"
+      : ctx.mode === "after"
+        ? "主计划结束后，保持听力和口语的手感，别在考前一天刷全新模考。"
+        : day.tip;
+
+  view.innerHTML = `
+    <header class="topbar">
+      <div class="brand">
+        <img src="./assets/whale.svg" alt="" />
+        <div><div class="brand-name">鲸跃 7.5</div><div class="brand-sub">60 天 · 向 7.5 游过去</div></div>
+      </div>
+      <div class="top-actions">
+        <span class="chip flame" title="连续打卡">${icon("flame")}${stats.streak} 天</span>
+        <span class="chip coin" title="金币">${icon("coin")}${state.coins}</span>
+        <a class="icon-btn" href="#/settings" aria-label="设置">${icon("gear")}</a>
+      </div>
+    </header>
+    <section class="home-top">
+      <div class="hello">
+        <div class="home-date">${esc(formatDateCN(ctx.date))}</div>
+        <h1 class="home-title">${ctx.mode === "active" ? (status.all ? "今天已经游到岸边了" : status.done ? "继续，游一点是一点" : "今天也向 7.5 游一点") : ctx.mode === "before" ? "先把航线看清楚" : "已经走完 60 天"}</h1>
+      </div>
+    </section>
+    ${homeHero(ctx, state, status, checkedIn, stats, ability)}
+    <div class="quick-strip">
+      ${quick.map((q) => `<div class="quick-item"><div class="q-label">${icon(q.iconName, "sm")}${esc(q.label)}</div><div class="q-val">${esc(q.value)} <small>${esc(q.small)}</small></div></div>`).join("")}
+    </div>
+    <div class="sec-head"><h2>${active || ctx.mode === "before" ? "今日任务" : "计划收尾"}</h2>${active ? `<a class="sec-link" href="#/plan/${ctx.dayNo}">完整计划 ${icon("right")}</a>` : `<a class="sec-link" href="#/plan/60">回看计划 ${icon("right")}</a>`}</div>
+    <div class="task-list">${tasksHTML}</div>
+    <div class="card blue" style="margin-top:16px">
+      <div class="between" style="align-items:flex-start">
+        <div><div class="kicker">小鲸老师</div><h3 style="margin-top:3px">${esc(aiTitle)}</h3></div>
+        <div class="task-icon tone-sky">${icon("ai")}</div>
+      </div>
+      <p class="sub" style="margin-top:7px">${esc(aiText)}</p>
+      <div class="task-actions" style="margin-top:11px"><a class="btn btn-soft btn-sm" href="#/ai">${storedReport ? "看今日复盘" : "去 AI 老师"} ${icon("arrow")}</a>${!aiStatus.ready ? `<a class="btn btn-secondary btn-sm" href="#/settings">接通 AI</a>` : ""}</div>
+    </div>
+    <div class="tip">
+      <img class="tip-whale" src="./assets/whale.svg" alt="" />
+      <div class="tip-bubble"><span class="tip-label">小鲸提醒</span>${esc(tip)}</div>
+    </div>
+    <p class="foot-note">练习题为原创仿真题，不是考场原题。真题请用剑桥雅思 21 / 20，详见<a href="#/resources" style="color:var(--blue-deep);font-weight:800">资料与真题</a>。</p>
+  `;
+
+  view.querySelector("[data-start-today]")?.addEventListener("click", () => {
+    const today = todayISO();
+    const patch = { startDate: today };
+    if (diffDays(today, state.setup.examDate) < 0) patch.examDate = addDays(today, 60);
+    const res = updateSetup(patch);
+    if (!res.ok) { toast(res.error); return; }
+    toast("开始日已改成今天，Day 1 开始。");
+    renderRoute();
+  });
+}
+
+// ---------- plan ----------
+
+function planDayCell(day, ctx, selected, today) {
+  const date = dateForPlanDay(day.day);
+  const allDone = day.tasks.every((task) => isTaskDone(task.id));
+  const isToday = ctx.mode === "active" && day.day === ctx.dayNo;
+  const isPast = date < today;
+  const classes = ["day-cell"];
+  if (allDone) classes.push("done");
+  if (isToday) classes.push("today");
+  if (isPast && !allDone) classes.push("missed");
+  if (!allDone && !isToday && !isPast) classes.push("future");
+  if (day.mock) classes.push("mock");
+  if (day.day === selected) classes.push("selected");
+  const dow = WEEKDAYS_CN[parseISO(date).getDay()];
+  return `<a class="${classes.join(" ")}" href="#/plan/${day.day}" aria-label="第 ${day.day} 天，${esc(day.title)}，${allDone ? "已完成" : isToday ? "今天" : isPast ? "未完成" : "未来"}">
+    ${day.mock ? `<span class="marker"></span>` : ""}
+    <span>${day.day}</span><span class="dow">${esc(dow)}</span>
+  </a>`;
+}
+
+function planDetail(day, ctx, state, today) {
+  const date = dateForPlanDay(day.day);
+  const allDone = day.tasks.every((task) => isTaskDone(task.id));
+  const first = day.tasks.find((task) => !isTaskDone(task.id));
+  const isToday = ctx.mode === "active" && day.day === ctx.dayNo;
+  const isPast = date < today;
+  const label = isToday ? (allDone ? "回看 AI 复盘" : day.tasks.some((t) => isTaskDone(t.id)) ? "继续这一天" : "开始这一天") : isPast ? (allDone ? "已完成" : "补学这一天") : (allDone ? "已完成" : "提前学");
+  const action = !allDone && first
+    ? `<a class="btn btn-primary btn-sm" href="#/task/${first.id}">${icon("play")} ${esc(label)}</a>`
+    : (isToday && allDone ? `<a class="btn btn-soft btn-sm" href="#/ai">${icon("ai")} ${esc(label)}</a>` : `<span class="source-tag local">${icon("check")}已完成</span>`);
+  const tasks = day.tasks.map((task) => {
+    const done = isTaskDone(task.id);
+    const meta = TYPE_META[task.type] || TYPE_META.article;
+    return `<div class="task-mini ${done ? "done" : ""}"><span>${icon(done ? "check" : meta.icon)}</span><span class="grow">${esc(task.title)}</span><span class="tiny">${task.minutes} 分钟</span></div>`;
+  }).join("");
+  return `
+    <div class="day-detail" id="plan-detail">
+      <div class="dd-top">
+        <div>
+          <div class="article-meta"><span class="kicker">DAY ${day.day} / 60</span>${day.mock ? `<span class="day-badge">${icon("flag")}真题日</span>` : ""}</div>
+          <h3>${esc(day.title)}</h3>
+          <div class="goal">${esc(day.goal)}</div>
+        </div>
+        ${allDone ? `<span class="task-status" style="background:linear-gradient(135deg,#85dbc9,#4cb7a1);border-color:transparent;color:#fff">${icon("check")}</span>` : ""}
+      </div>
+      <div class="tiny" style="margin-top:7px">${esc(formatDateCN(date))} · 共 ${day.totalMinutes} 分钟</div>
+      <div style="margin-top:10px">${tasks}</div>
+      <div class="tip-line">${icon("compass")} ${esc(day.tip)}</div>
+      ${!isToday && !allDone ? `<div class="info-note" style="margin-top:10px;font-size:11.5px">这一天不是今天：完成任务会计入总进度和金币，但不会补当天的连续打卡。</div>` : ""}
+      <div class="dd-actions">${action}${allDone && isToday ? `<a class="btn btn-secondary btn-sm" href="#/task/${day.tasks[0].id}">回看任务</a>` : ""}</div>
+    </div>`;
+}
+
+function renderPlan() {
+  const route = routeInfo();
+  const state = getState();
+  const ctx = todayContext();
+  const today = ctx.date;
+  const currentDay = ctx.mode === "active" ? ctx.dayNo : ctx.mode === "after" ? 60 : 1;
+  const selected = Math.min(60, Math.max(1, Number(route.param) || currentDay));
+  const stats = getStats();
+  const currentPhase = phaseOf(currentDay) || PHASES[0];
+  const totalTasks = TASKS.length;
+  const progressPct = totalTasks ? Math.round((stats.tasks / totalTasks) * 100) : 0;
+  const currentWeek = weekOf(currentDay);
+  const selectedDay = getDay(selected) || getDay(1);
+  const weeksHTML = WEEKS.map((week) => {
+    const days = PLAN.filter((d) => d.day >= week.from && d.day <= week.to);
+    const testWeek = days.some((d) => d.mock);
+    const current = currentWeek?.id === week.id ? "current" : "";
+    return `
+      <section class="week-block ${current} ${testWeek ? "test-week" : ""}">
+        <div class="week-head">
+          <div><div class="week-label">WEEK ${week.id}</div><div class="week-title">${esc(week.title)}</div><div class="week-focus">${esc(week.focus)}</div></div>
+        </div>
+        <div class="day-grid">${days.map((d) => planDayCell(d, ctx, selected, today)).join("")}</div>
+      </section>`;
+  }).join("");
+
+  view.innerHTML = `
+    <div class="page-head">
+      <div class="kicker">THE 60-DAY ROUTE</div>
+      <h1>60 天航线</h1>
+      <p class="sub">每天 55–65 分钟；真题日需要 1.5–2 小时。计划按日历走，漏掉的一天会显示在日历里。</p>
+    </div>
+    <div class="plan-summary">
+      <div class="plan-top">${icon("compass")} 当前阶段 · ${currentPhase.id} ${esc(currentPhase.name)}</div>
+      <h2>${esc(currentPhase.subtitle)}</h2>
+      <p class="sub">Day ${currentDay} / 60 · 考试日 ${esc(formatDateLong(state.setup.examDate))}</p>
+      <div class="phase-pills">${phasePills(currentDay)}</div>
+      <div class="plan-progress">
+        <div class="bar"><i style="width:${progressPct}%"></i></div>
+        <div class="meta"><span>已完成 ${stats.tasks} / ${totalTasks} 个任务</span><span>${progressPct}%</span></div>
+      </div>
+    </div>
+    ${planDetail(selectedDay, ctx, state, today)}
+    <div class="sec-head"><h2>9 周路线</h2><a class="sec-link" href="#/resources">资料与真题 ${icon("right")}</a></div>
+    ${weeksHTML}
+    <a class="res-card" href="#/resources" style="display:block;text-decoration:none">
+      <div class="row">
+        <div class="task-icon tone-amber">${icon("book")}</div>
+        <div class="grow"><div class="kicker">PRIMARY SOURCE</div><h3>剑桥雅思 21 Academic</h3><p>2026 年 7 月出版，计划第 7/14/21/28/35/42/49/56 天会用到 Test 1–4。另附剑桥 20 和官方免费练习。</p></div>
+        ${icon("right")}
+      </div>
+    </a>
+    <p class="foot-note">Day 7/14/21/28/35/49/56 是听力阅读、写作口语的真题日；可拆成两天，或调到周末。第 58/59 天是加练和终局模考。</p>
+  `;
+}
+
+
+// ---------- AI teacher ----------
+
+const QUICK_PROMPTS = [
+  "我现在离 7.5 还差什么？",
+  "分析我最该先补的弱项",
+  "用英文追问我 3 个 Part 3 问题",
+  "今天怎么复盘？",
+  "明天怎么学？"
+];
+
+function aiMessageHTML(message) {
+  if (message.role === "user") {
+    return `<div class="msg user"><p>${esc(message.content)}</p></div>`;
+  }
+  const error = message.error ? `<span> · ${esc(message.error)}</span>` : "";
+  return `<div class="msg assistant">${mdToHtml(message.content)}
+    <div class="msg-meta">${sourceTag(message.source || "local", message.model || "")}${error}</div>
+  </div>`;
+}
+
+function aiGreetingHTML(status, ctx) {
+  const progress = tasksDoneForDay(ctx.day);
+  const intro = status.ready
+    ? `我是小鲸老师，已经接通 **${esc(status.model)}**。今天是 Day ${ctx.mode === "active" ? ctx.dayNo : ctx.mode === "after" ? "60+" : "1"}《${esc(ctx.day.title)}》，今日任务 ${progress.done}/${progress.total} 项。\n\n你可以让我：\n- 看今天的进度和最该补的弱项\n- 精批一段写作或口语转写\n- 用英文追问你的 Part 3\n\nAI 评分是练习参考，不是官方成绩；口语发音我只能从文字间接判断。`
+    : `我是小鲸老师。现在还没接通 AI，我先用本地判断陪你。今天是 Day ${ctx.mode === "active" ? ctx.dayNo : ctx.mode === "after" ? "60+" : "1"}《${esc(ctx.day.title)}》，今日任务 ${progress.done}/${progress.total} 项。\n\n接上 CCSub 后，我可以按四项标准看你的作文、口语转写，并给出逐句改写。现在也可以问我进度、弱项和今天怎么复盘。`;
+  return `<div class="msg assistant">${mdToHtml(intro)}<div class="msg-meta"><span class="source-tag">本地问候</span></div></div>`;
+}
+
+function reportHTML(report, stored, status, ctx) {
+  const source = report.source || "local";
+  const canGenerate = status.ready;
+  const button = canGenerate
+    ? `<button class="btn btn-secondary btn-sm" type="button" data-generate-report ${reportBusy ? "disabled" : ""}>${reportBusy ? `<span class="typing"><i></i><i></i><i></i></span> 复盘生成中…` : stored?.source === "ai" ? `${icon("refresh")} 重新生成 AI 复盘` : `${icon("ai")} 让 AI 老师复盘今天`}</button>`
+    : `<a class="btn btn-secondary btn-sm" href="#/settings">${icon("gear")} 连接 AI 老师</a>`;
+  return `
+    <div class="card report-card">
+      <div class="between" style="align-items:flex-start">
+        <div><div class="kicker">TODAY'S REVIEW</div><h3>今日复盘</h3></div>
+        ${sourceTag(source, report.model || "")}
+      </div>
+      <h3 style="margin-top:8px">${esc(report.headline || "今天的复盘")}</h3>
+      <p class="report-line">${esc(report.today || "")}</p>
+      ${report.error && source !== "ai" ? `<div class="warning-note" style="margin-top:10px">${icon("info")} ${esc(report.error)}</div>` : ""}
+      <details class="report-details">
+        <summary>完整复盘：做得好的 / 还要补的 / 明天先做</summary>
+        ${(report.wins || []).length ? `<div class="section-label" style="margin-top:10px">${icon("star")} 做得好的</div><ul>${report.wins.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
+        ${(report.gaps || []).length ? `<div class="section-label" style="margin-top:10px">${icon("compass")} 还要补的</div><ul>${report.gaps.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
+        ${(report.tomorrow || []).length ? `<div class="section-label" style="margin-top:10px">${icon("arrow")} 明天先做</div><ul>${report.tomorrow.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
+        ${report.encouragement ? `<p class="sub" style="margin-top:10px">${esc(report.encouragement)}</p>` : ""}
+      </details>
+      <div class="task-actions" style="margin-top:12px">${button}</div>
+    </div>`;
+}
+
+function renderAIView() {
+  const state = getState();
+  const ctx = todayContext();
+  const ability = getAbility();
+  const status = getAIStatus();
+  const stored = state.aiReports[ctx.date];
+  const report = stored || getLocalDailyReport();
+  const history = state.aiHistory.slice(-30);
+  const hasHistory = history.length > 0;
+
+  view.innerHTML = `
+    <div class="page-head">
+      <div class="kicker">YOUR IELTS TEACHER</div>
+      <div class="ai-head" style="padding-top:3px">
+        <div class="ai-avatar"><img src="./assets/whale.svg" alt="" /></div>
+        <div class="grow">
+          <h2>小鲸老师</h2>
+          <p class="sub">${status.ready ? "Claude via CCSub · 已接通" : "本地判断模式 · 还没有接通 AI"}</p>
+          <div class="ai-status ${status.ready ? "online" : ""}"><span class="dot"></span>${status.ready ? `${esc(status.model)} · 真话，不哄你` : `${esc(status.reason || "AI 未连接")} · 现在用本地规则`}</div>
+        </div>
+        <a class="icon-btn" href="#/settings" aria-label="AI 设置">${icon("gear")}</a>
+      </div>
+    </div>
+    ${reportHTML(report, stored, status, ctx)}
+    <div class="sec-head">
+      <h2>和小鲸老师聊聊</h2>
+      ${hasHistory ? `<button class="sec-link" type="button" data-clear-chat>清空对话</button>` : ""}
+    </div>
+    <div class="quick-prompts">
+      ${QUICK_PROMPTS.map((prompt) => `<button class="quick-prompt" type="button" data-quick="${esc(prompt)}" ${chatBusy ? "disabled" : ""}>${esc(prompt)}</button>`).join("")}
+    </div>
+    <div class="chat-list" data-chat-list>
+      ${hasHistory ? history.map(aiMessageHTML).join("") : aiGreetingHTML(status, ctx)}
+      ${chatBusy ? `<div class="msg assistant" data-typing><span class="typing"><i></i><i></i><i></i></span><div class="msg-meta">${status.ready ? "AI 正在想…" : "本地判断中…"}</div></div>` : ""}
+    </div>
+    <div class="chat-composer">
+      ${!status.ready ? `<div class="chat-disabled-note">${icon("info")}<span>AI 还没接通：${esc(status.reason || "在设置里填 CCSub Key / 代理地址")}。现在会用本地建议。 <a class="text-link" href="#/settings">去设置</a></span></div>` : ""}
+      <div class="composer-box">
+        <textarea data-ai-input rows="1" placeholder="${status.ready ? "问小鲸老师：今天学什么、怎么改这一句…" : "先问本地判断：今天怎么复盘、最该补什么…"}" ${chatBusy ? "disabled" : ""}>${esc(aiDraft)}</textarea>
+        <button class="composer-send" type="button" data-ai-send aria-label="发送" ${chatBusy || !aiDraft.trim() ? "disabled" : ""}>${icon("send")}</button>
+      </div>
+    </div>`;
+
+  const input = view.querySelector("[data-ai-input]");
+  const sendBtn = view.querySelector("[data-ai-send]");
+  const updateSend = () => {
+    aiDraft = input?.value || "";
+    if (sendBtn) sendBtn.disabled = chatBusy || !aiDraft.trim();
+  };
+  input?.addEventListener("input", updateSend);
+  input?.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" && (event.metaKey || event.ctrlKey) && !sendBtn?.disabled) {
+      event.preventDefault();
+      sendBtn?.click();
+    }
+  });
+  sendBtn?.addEventListener("click", () => {
+    const text = input?.value || "";
+    if (chatBusy || !text.trim()) return;
+    sendAIMessage(text);
+  });
+  view.querySelectorAll("[data-quick]").forEach((button) => {
+    button.addEventListener("click", () => sendAIMessage(button.dataset.quick));
+  });
+  view.querySelector("[data-generate-report]")?.addEventListener("click", generateAIReport);
+  view.querySelector("[data-clear-chat]")?.addEventListener("click", clearAIChat);
+  if (aiShouldScroll) {
+    aiShouldScroll = false;
+    requestAnimationFrame(() => {
+      const list = view.querySelector("[data-chat-list]");
+      list?.lastElementChild?.scrollIntoView({ behavior: "smooth", block: "end" });
+    });
+  }
+}
+
+async function sendAIMessage(text) {
+  const content = String(text || "").trim();
+  if (!content || chatBusy) return;
+  aiDraft = "";
+  appendAIHistory({ role: "user", content, source: "user" });
+  chatBusy = true;
+  aiShouldScroll = true;
+  renderAIView();
+  const payload = getState().aiHistory.slice(-16).map((m) => ({ role: m.role, content: m.content }));
+  let result;
+  try {
+    result = await chatWithTeacher(payload);
+  } catch (error) {
+    result = { text: "老师这边暂时没有回应。先完成今天最小的一项任务，或者检查一下 AI 设置。", source: "local", model: "", error: String(error?.message || "AI 请求失败") };
+  }
+  appendAIHistory({
+    role: "assistant", content: result.text, source: result.source || "local",
+    model: result.model || "", error: result.error || ""
+  });
+  chatBusy = false;
+  if (routeInfo().name === "ai") {
+    aiShouldScroll = true;
+    renderAIView();
+  } else {
+    aiShouldScroll = false;
+  }
+}
+
+async function generateAIReport() {
+  if (reportBusy) return;
+  const date = todayContext().date;
+  reportBusy = true;
+  renderAIView();
+  let result;
+  try {
+    result = await evaluateDailyReport();
+  } catch (error) {
+    result = {
+      report: getLocalDailyReport(), source: "local", model: "",
+      error: String(error?.message || "复盘失败")
+    };
+  }
+  saveAIReport(date, { ...result.report, source: result.source || "local", model: result.model || "", error: result.error || "" });
+  reportBusy = false;
+  if (routeInfo().name === "ai") renderAIView();
+}
+
+async function clearAIChat() {
+  const ok = await confirmSheet({
+    title: "清空 AI 对话？",
+    body: "只清空聊天记录；今日复盘、作文反馈和打卡数据都不会动。",
+    confirmText: "清空对话", cancelText: "留着"
+  });
+  if (!ok) return;
+  clearAIHistory();
+  renderAIView();
+}
+
+// ---------- me ----------
+
+function abilityCardHTML(ability) {
+  const rows = ["listening", "reading", "writing", "speaking"].map((skill) => {
+    const meta = SKILL_META[skill];
+    const current = ability.bands[skill];
+    const target = TARGET_COMBO[skill];
+    return `
+      <div class="ability-row" style="--row-color:${meta.color}">
+        <span class="label">${esc(meta.label)}</span>
+        <div class="track" aria-label="${esc(meta.label)} ${band(current)}，目标 ${target}"><i style="width:${Math.min(100, (current / 9) * 100)}%"></i><b style="left:${Math.min(100, (target / 9) * 100)}%"></b></div>
+        <span class="value">${band(current)}<small> / ${target.toFixed(1)}</small></span>
+      </div>`;
+  }).join("");
+  const sourceText = Object.entries(ability.sources).map(([k, v]) => `${skillLabel(k)}：${v}`).join("；");
+  return `
+    <div class="card ability-card">
+      <div class="ability-head">
+        <div>
+          <div class="kicker">CURRENT ESTIMATE</div>
+          <h2 style="margin-top:3px">离 7.5 还有多远</h2>
+          <p class="sub" style="margin-top:4px">四科合计 ${ability.sum.toFixed(1)} / ${TARGET_SUM.toFixed(1)}${ability.gapSum > 0 ? ` · 还差 ${ability.gapSum.toFixed(1)}` : " · 已达到合计目标"}。</p>
+        </div>
+        <div class="ability-overall"><strong>${band(ability.overall)}</strong><span>目标 7.5</span></div>
+      </div>
+      <div class="ability-rows">${rows}</div>
+      <div class="target-combo">
+        ${["listening", "reading", "writing", "speaking"].map((skill) => `<div><span>${esc(SKILL_META[skill].label)}</span><strong>${TARGET_COMBO[skill].toFixed(1)}</strong><em>${skill === "listening" ? "32–34 题" : skill === "reading" ? "35–36 题" : "稳定输出"}</em></div>`).join("")}
+      </div>
+      <p class="ability-note">来源：${esc(sourceText)}。${ability.diagnosticsDone ? "" : `摸底进度 ${ability.diagnosticsProgress.done}/${ability.diagnosticsProgress.total}，先完成 Day 1–2。`} 这是练习估算，不是官方成绩；最该先补：${esc(skillLabel(ability.weakest))}。</p>
+    </div>`;
+}
+
+function themeBackground(themeId) {
+  if (themeId === "mint") return "linear-gradient(135deg,#a8f0df,#3fb7a0)";
+  if (themeId === "sunset") return "linear-gradient(135deg,#ffc1b8,#ee8f92)";
+  return "linear-gradient(135deg,#9adcff,#4fa8e8)";
+}
+
+function renderMe() {
+  const state = getState();
+  const ctx = todayContext();
+  const ability = getAbility();
+  const stats = getStats();
+  const badges = getBadgeList();
+  const repair = canRepairYesterday();
+  const dayLabel = ctx.mode === "active" ? ctx.dayNo : ctx.mode === "after" ? "60+" : "未开始";
+
+  const shopCards = SHOP_ITEMS.map((item) => {
+    let label = "兑换";
+    let disabled = false;
+    let owned = false;
+    if (item.id === "repair-card") {
+      if (state.inventory.repairCards >= 3) { label = "库存已满"; disabled = true; }
+      else if (state.coins < item.cost) { label = "金币不足"; disabled = true; }
+      else label = "兑换";
+    } else {
+      owned = state.themes.includes(item.themeId);
+      if (owned) { label = "已拥有"; disabled = true; }
+      else if (state.coins < item.cost) { label = "金币不足"; disabled = true; }
+    }
+    return `
+      <div class="shop-item">
+        <div class="s-top">
+          <div class="s-ico">${icon(item.icon)}</div>
+          <span class="price">${icon("coin")}${item.cost}</span>
+        </div>
+        <h3>${esc(item.name)}</h3>
+        <p>${esc(item.desc)}</p>
+        <button class="btn btn-soft btn-xs" type="button" data-buy="${item.id}" ${disabled ? "disabled" : ""}>${label}</button>
+      </div>`;
+  }).join("");
+
+  const themeRows = THEMES.map((theme) => {
+    const owned = state.themes.includes(theme.id);
+    const current = state.settings.theme === theme.id;
+    return `
+      <div class="theme-row">
+        <span class="theme-dot" style="background:${themeBackground(theme.id)}"></span>
+        <span class="grow">${esc(theme.name)}</span>
+        ${owned
+          ? current
+            ? `<span class="source-tag local">使用中</span>`
+            : `<button class="btn btn-soft btn-xs" type="button" data-equip="${theme.id}">使用</button>`
+          : `<span class="tiny">未解锁</span>`}
+      </div>`;
+  }).join("");
+
+  view.innerHTML = `
+    <div class="row between" style="padding-top:14px;align-items:flex-start">
+      <div><div class="kicker">MY SPACE</div><h1 style="margin-top:3px">我的</h1></div>
+      <div class="top-actions">
+        <a class="icon-btn" href="#/resources" aria-label="学习资料">${icon("book")}</a>
+        <a class="icon-btn" href="#/settings" aria-label="设置">${icon("gear")}</a>
+      </div>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <div class="profile-hero">
+        <div class="avatar"><img src="./assets/whale.svg" alt="" /></div>
+        <div class="grow">
+          <div class="kicker">60-DAY SWIMMER</div>
+          <h2>备考中的你</h2>
+          <p class="sub">Day ${esc(String(dayLabel))} / 60 · 目标 7.5</p>
+        </div>
+      </div>
+      <div class="profile-stats">
+        <div class="profile-stat"><strong>${stats.streak}</strong><span>连续打卡 · 天</span></div>
+        <div class="profile-stat"><strong>${stats.minutes}</strong><span>累计 · 分钟</span></div>
+        <div class="profile-stat"><strong>${state.coins}</strong><span>金币</span></div>
+      </div>
+      <div class="tiny" style="margin-top:11px;line-height:1.6">${esc(state.setup.background)}</div>
+      <div class="tiny" style="margin-top:4px">考试日：${esc(formatDateLong(state.setup.examDate))} · 最高连续 ${stats.best} 天</div>
+    </div>
+
+    <div class="sec-head"><h2>能力估算</h2><a class="sec-link" href="#/ai">找 AI 老师 ${icon("right")}</a></div>
+    ${abilityCardHTML(ability)}
+
+    <div class="sec-head"><h2>徽章</h2><span class="task-count">${badges.filter((b) => b.unlocked).length} / ${badges.length}</span></div>
+    <div class="badge-grid">
+      ${badges.map((badge) => `<div class="badge ${badge.unlocked ? "" : "locked"}" title="${esc(badge.desc)}"><div class="b-ico">${icon(badge.icon)}</div><div class="b-name">${esc(badge.name)}</div></div>`).join("")}
+    </div>
+
+    <div class="sec-head"><h2>金币小铺</h2><span class="chip coin small">${icon("coin")}${state.coins}</span></div>
+    ${repair.ok ? `
+      <div class="card coral" style="margin-bottom:10px">
+        <div class="between">
+          <div><div class="kicker">STREAK REPAIR</div><h3 style="margin-top:2px">昨天漏打卡了？</h3><p class="sub" style="margin-top:3px">用 1 张补签卡，把连续天数接回来。库存 ${state.inventory.repairCards} 张。</p></div>
+          <button class="btn btn-coral btn-sm" type="button" data-repair>补签</button>
+        </div>
+      </div>` : ""}
+    <div class="shop-grid">${shopCards}</div>
+    <div class="card" style="margin-top:12px">
+      <div class="section-label">${icon("drop")} 皮肤</div>
+      ${themeRows}
+    </div>
+    <div class="sec-head"><h2>更多</h2></div>
+    <div class="menu">
+      <a class="menu-item" href="#/resources">
+        <span class="m-ico">${icon("book")}</span>
+        <span class="m-main"><span class="m-title">学习资料与真题</span><span class="m-desc">剑桥 21 / 20、官方免费练习、方法课</span></span>
+        ${icon("right", "chev")}
+      </a>
+      <a class="menu-item" href="#/settings">
+        <span class="m-ico">${icon("gear")}</span>
+        <span class="m-main"><span class="m-title">设置</span><span class="m-desc">考试日、AI 老师、数据备份</span></span>
+        ${icon("right", "chev")}
+      </a>
+    </div>
+    <p class="foot-note">数据只保存在当前浏览器的本机存储里。换设备前请先在设置里导出备份。</p>
+  `;
+
+  view.querySelectorAll("[data-buy]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const res = buyShopItem(button.dataset.buy);
+      if (!res.ok) { toast(res.error); return; }
+      applyTheme();
+      if (state.settings.sound) playChime("success");
+      toast("兑换成功。");
+      renderMe();
+    });
+  });
+  view.querySelectorAll("[data-equip]").forEach((button) => {
+    button.addEventListener("click", () => {
+      equipTheme(button.dataset.equip);
+      applyTheme();
+      renderMe();
+    });
+  });
+  view.querySelector("[data-repair]")?.addEventListener("click", () => {
+    const res = useRepairCard();
+    if (!res.ok) { toast(res.error); return; }
+    toast(`补签成功，连续 ${res.streak} 天。`);
+    renderMe();
+  });
+}
+
+
+// ---------- settings ----------
+
+function bandOptions(current) {
+  const out = [];
+  for (let b = 4; b <= 9; b += 0.5) out.push(`<option value="${b}" ${Number(current) === b ? "selected" : ""}>${b.toFixed(1)}</option>`);
+  return out.join("");
+}
+function baselineField(skill, label, value) {
+  return `<div class="form-field"><label for="base-${skill}">${label}</label><select id="base-${skill}">${bandOptions(value)}</select></div>`;
+}
+
+function renderSettings() {
+  const state = getState();
+  const ai = state.settings.ai;
+  const status = getAIStatus();
+  const statusLine = status.ready ? `已连接 · ${esc(status.model)}` : `未连接 · ${esc(status.reason || "还没有 AI 代理或 Key")}`;
+  const proxyText = status.proxy === "local" ? "本机 /api" : status.proxy === "custom" ? "自定义代理" : "未配置";
+  view.innerHTML = `
+    ${focusTopbar("SETTINGS", "设置", "#/me", "返回我的")}
+    <div class="task-body">
+      <div class="task-heading">
+        <div class="kicker">YOUR SETTINGS</div>
+        <h1>把节奏调成你的</h1>
+        <p class="sub">所有数据只保存在当前浏览器。换设备前先导出备份。</p>
+      </div>
+      <div class="stack">
+        <section class="card settings-form">
+          <h3>学习节奏</h3>
+          <p class="desc">目标总分固定为 7.5。开始日会重排 60 天的日期；已完成的任务不会因此重置。</p>
+          <div class="form-grid" style="margin-top:11px">
+            <div class="form-field"><label for="set-start">开始日期</label><input id="set-start" type="date" value="${esc(state.setup.startDate)}" /></div>
+            <div class="form-field"><label for="set-exam">考试日期</label><input id="set-exam" type="date" value="${esc(state.setup.examDate)}" /></div>
+          </div>
+          <div class="form-field">
+            <label for="set-goal">每日核心时长</label>
+            <select id="set-goal">${[30, 45, 60, 75, 90, 120].map((n) => `<option value="${n}" ${Number(state.setup.goalMinutes) === n ? "selected" : ""}>${n} 分钟</option>`).join("")}</select>
+          </div>
+          <div class="section-label" style="margin-top:14px">${icon("target")} 起点估分（可改）</div>
+          <p class="desc">没有做过摸底时，App 用这组起点；做了 Day 1–2 的摸底或模考后，会自动以记录为准。专八 60、四六级 500+ 的背景预设为：听 6.0 / 读 7.0 / 写 6.5 / 说 5.5。</p>
+          <div class="form-grid" style="margin-top:9px">
+            ${baselineField("listening", "听力", state.setup.baseline.listening)}
+            ${baselineField("reading", "阅读", state.setup.baseline.reading)}
+            ${baselineField("writing", "写作", state.setup.baseline.writing)}
+            ${baselineField("speaking", "口语", state.setup.baseline.speaking)}
+          </div>
+          <div class="form-field">
+            <label for="set-background">你的背景（AI 老师会读）</label>
+            <textarea id="set-background">${esc(state.setup.background || "")}</textarea>
+          </div>
+          <button class="btn btn-primary btn-block" type="button" data-save-setup style="margin-top:12px">${icon("check")} 保存学习设置</button>
+        </section>
+
+        <section class="card ai-settings">
+          <h3>AI 老师 · Claude via CCSub</h3>
+          <p class="desc">小鲸老师用 Claude 看你的写作、口语转写和每日记录。没有 Key 也能用，所有评分会标注“本地估算 · 非官方”。</p>
+          <div class="status-line ${status.ready ? "online" : "offline"}" style="margin-top:10px">${icon(status.ready ? "check" : "info")} ${statusLine}</div>
+          <label class="checkbox-row"><input type="checkbox" id="ai-enabled" ${ai.enabled ? "checked" : ""} /> <span>启用 AI 老师</span></label>
+          <div class="form-field">
+            <label for="ai-model">模型 ID</label>
+            <input id="ai-model" list="ai-models" value="${esc(ai.model)}" placeholder="claude-sonnet-5-5" autocomplete="off" />
+            <datalist id="ai-models">
+              <option value="claude-sonnet-5-5"></option>
+              <option value="claude-opus-5-5"></option>
+              <option value="claude-haiku-5-5"></option>
+              <option value="claude-sonnet-5"></option>
+              <option value="claude-opus-5"></option>
+              <option value="claude-haiku-4-5"></option>
+            </datalist>
+          </div>
+          <div class="form-grid">
+            <div class="form-field">
+              <label for="ai-format">接口格式</label>
+              <select id="ai-format">
+                <option value="anthropic" ${ai.format === "anthropic" ? "selected" : ""}>Anthropic（CCSub 默认）</option>
+                <option value="openai" ${ai.format === "openai" ? "selected" : ""}>OpenAI 兼容</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="ai-proxy">AI 代理地址</label>
+              <input id="ai-proxy" type="url" value="${esc(ai.proxyUrl || "")}" placeholder="留空 = 本机 /api" autocomplete="off" />
+            </div>
+          </div>
+          <div class="form-field">
+            <label for="ai-key">CCSub API Key（可选，只保存在本机）</label>
+            <input id="ai-key" type="password" placeholder="${status.hasStoredKey ? "本机已保存，留空则不修改" : "sk-..."}" autocomplete="off" spellcheck="false" />
+            <div class="hint">${status.hasKey ? `当前 Key 来源：${status.hasStoredKey ? "本机" : "代理环境变量"}。` : "Key 可以填在这里，也可以放在 server.py / Worker 的环境变量里。公网环境推荐放代理里，不要放在前端。"} 导出备份时会自动去掉 Key。</div>
+          </div>
+          <p class="desc" style="margin-top:9px">本机部署：在项目里创建 <b>.env</b>，再由 <b>server.py</b> 代理；公网静态页需要单独的 AI 代理（见 README）。当前代理：${esc(proxyText)}；CCSub 上游地址：<b>${esc(ai.baseUrl || "https://www.ccsub.net")}</b>。</p>
+          <div class="code-line">AI_API_KEY=sk-...<br>AI_BASE_URL=https://www.ccsub.net<br>AI_MODEL=claude-sonnet-5-5<br>AI_FORMAT=anthropic</div>
+          <div class="ai-btn-row">
+            <button class="btn btn-primary btn-sm" type="button" data-save-ai>${icon("check")} 保存 AI 设置</button>
+            <button class="btn btn-secondary btn-sm" type="button" data-test-ai>${icon("refresh")} 保存并测试</button>
+          </div>
+          ${status.hasStoredKey ? `<button class="text-link" type="button" data-clear-key style="margin-top:10px">清除本机 Key</button>` : ""}
+          <p class="desc" style="margin-top:9px">AI 只看文字，不会收到你的录音。口语发音无法从转写准确判断；正式评分以考官为准。</p>
+        </section>
+
+        <section class="card">
+          <h3>体验</h3>
+          <label class="checkbox-row"><input type="checkbox" id="sound-toggle" ${state.settings.sound ? "checked" : ""} /> <span>完成任务时播放轻提示音</span></label>
+        </section>
+
+        <section class="card">
+          <h3>数据与备份</h3>
+          <p class="desc">所有学习记录默认只在本机浏览器。导出 JSON 可以换设备恢复；导出时会去掉 API Key。</p>
+          <div class="data-actions" style="margin-top:11px">
+            <button class="btn btn-secondary btn-sm" type="button" data-export>${icon("download")} 导出备份</button>
+            <label class="btn btn-secondary btn-sm" for="import-file">${icon("upload")} 导入备份</label>
+            <input id="import-file" type="file" accept="application/json,.json" hidden />
+          </div>
+          <div class="data-actions" style="margin-top:8px">
+            ${state.aiHistory.length ? `<button class="btn btn-ghost btn-sm" type="button" data-clear-chat-settings>${icon("trash")} 清空 AI 对话</button>` : ""}
+            <button class="btn btn-ghost btn-sm" type="button" data-reset>${icon("trash")} 清空全部数据</button>
+          </div>
+          <div class="warning-note" style="margin-top:11px">清空全部数据会删除任务、金币、连续打卡和 AI 记录，且无法撤销。</div>
+        </section>
+
+        <section class="card">
+          <h3>关于</h3>
+          <p class="desc">鲸跃 7.5 · 自用的 60 天雅思备考 PWA。App 内练习为原创仿真题，真题请购买剑桥雅思 21/20 并使用纸质书。AI 评分是练习参考，不是官方成绩。</p>
+          <div class="data-actions" style="margin-top:10px">
+            <a class="btn btn-soft btn-sm" href="#/resources">${icon("book")} 资料与真题</a>
+            <a class="btn btn-secondary btn-sm" href="#/ai">${icon("ai")} AI 老师</a>
+          </div>
+        </section>
+      </div>
+    </div>`;
+
+  const field = (id) => view.querySelector(`#${id}`);
+  view.querySelector("[data-save-setup]")?.addEventListener("click", () => {
+    const startDate = field("set-start")?.value;
+    const examDate = field("set-exam")?.value;
+    if (!startDate || !examDate) { toast("请把开始日和考试日都填上。"); return; }
+    const patch = {
+      startDate, examDate,
+      goalMinutes: Number(field("set-goal")?.value) || 60,
+      background: field("set-background")?.value?.trim() || state.setup.background,
+      baseline: { listening: Number(field("base-listening")?.value), reading: Number(field("base-reading")?.value), writing: Number(field("base-writing")?.value), speaking: Number(field("base-speaking")?.value) }
+    };
+    const res = updateSetup(patch);
+    if (!res.ok) { toast(res.error); return; }
+    toast("学习设置已保存。");
+  });
+
+  const saveAI = async (test) => {
+    const current = getState().settings.ai;
+    const key = field("ai-key")?.value?.trim() || "";
+    const model = field("ai-model")?.value?.trim() || current.model;
+    setAISettings({
+      enabled: Boolean(field("ai-enabled")?.checked),
+      model,
+      format: field("ai-format")?.value === "openai" ? "openai" : "anthropic",
+      proxyUrl: field("ai-proxy")?.value?.trim() || "",
+      apiKey: key || current.apiKey
+    });
+    await refreshAIStatus(true);
+    if (!test) {
+      toast("AI 设置已保存。");
+      renderRoute({ keepScroll: true });
+      return;
+    }
+    const st = getAIStatus();
+    if (!st.ready) {
+      toast(st.reason || "AI 还没接通。");
+      renderRoute({ keepScroll: true });
+      return;
+    }
+    try {
+      toast("正在测试连接…", 1800);
+      const res = await testAIConnection();
+      toast(`连接成功 · ${res.model || st.model || "OK"}`, 3000);
+    } catch (error) {
+      toast(`连接失败：${String(error?.message || "未知错误").slice(0, 140)}`, 4200);
+    }
+    renderRoute({ keepScroll: true });
+  };
+  view.querySelector("[data-save-ai]")?.addEventListener("click", () => saveAI(false));
+  view.querySelector("[data-test-ai]")?.addEventListener("click", () => saveAI(true));
+  view.querySelector("[data-clear-key]")?.addEventListener("click", async () => {
+    setAISettings({ apiKey: "" });
+    await refreshAIStatus(true);
+    toast("本机 Key 已清除。");
+    renderRoute({ keepScroll: true });
+  });
+  view.querySelector("#sound-toggle")?.addEventListener("change", (event) => {
+    setBooleanSetting("sound", event.target.checked);
+    if (event.target.checked) playChime("success");
+  });
+  view.querySelector("[data-export]")?.addEventListener("click", () => {
+    const payload = exportPayload();
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `ielts-whale-${todayISO()}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    toast("已生成备份文件。");
+  });
+  view.querySelector("#import-file")?.addEventListener("change", async (event) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    let text;
+    try { text = await file.text(); } catch { toast("读取文件失败。"); return; }
+    const ok = await confirmSheet({
+      title: "导入备份？",
+      body: "会覆盖当前浏览器里的全部学习数据。请确认这是最新的备份文件。",
+      confirmText: "覆盖并导入", cancelText: "先不导入", danger: true
+    });
+    if (!ok) return;
+    try {
+      importPayload(text);
+      applyTheme();
+      toast("备份已导入。");
+      location.hash = "#/home";
+    } catch (error) {
+      toast(`导入失败：${String(error?.message || "文件格式不对")}`);
+    }
+  });
+  view.querySelector("[data-clear-chat-settings]")?.addEventListener("click", async () => {
+    const ok = await confirmSheet({ title: "清空 AI 对话？", body: "只清空聊天记录；复盘和任务记录不会被删除。", confirmText: "清空", cancelText: "留着" });
+    if (!ok) return;
+    clearAIHistory();
+    toast("AI 对话已清空。");
+    renderRoute({ keepScroll: true });
+  });
+  view.querySelector("[data-reset]")?.addEventListener("click", async () => {
+    const ok = await confirmSheet({
+      title: "清空全部数据？",
+      body: "任务、金币、连续打卡、AI 对话和设置都会删除，无法恢复。",
+      confirmText: "全部清空", cancelText: "再想想", danger: true
+    });
+    if (!ok) return;
+    resetState();
+    applyTheme();
+    toast("已清空。从 Day 1 重新开始。");
+    location.hash = "#/home";
+  });
+}
+
+// ---------- resources ----------
+
+function renderResources() {
+  const res = DATA.resources;
+  const groups = res.groups.map((group) => `
+    <div class="card">
+      <h3>${esc(group.title)}</h3>
+      <div style="margin-top:8px">
+        ${group.items.map((item) => `
+          <div class="resource-item">
+            <div class="r-head"><h3>${esc(item.title)}</h3><span class="r-tag">${esc(item.tag)}</span></div>
+            <p>${esc(item.detail)}</p>
+            <a class="r-link" href="${esc(item.url)}" target="_blank" rel="noopener">打开资料 ${icon("external")}</a>
+          </div>`).join("")}
+      </div>
+    </div>`).join("");
+  const methods = DATA.articles.map((article) => `
+    <button class="menu-item" type="button" data-open-article="${article.id}">
+      <span class="m-ico">${icon("compass")}</span>
+      <span class="m-main"><span class="m-title">${esc(article.title)}</span><span class="m-desc">${esc(article.kicker)} · 约 ${article.readMinutes} 分钟</span></span>
+      ${icon("right", "chev")}
+    </button>`).join("");
+  view.innerHTML = `
+    ${focusTopbar("RESOURCES", "资料与真题", "#/plan", "返回计划")}
+    <div class="task-body">
+      <div class="task-heading">
+        <div class="kicker">BOOKS &amp; OFFICIAL PRACTICE</div>
+        <h1>资料与真题</h1>
+        <p class="sub">${esc(res.note)}</p>
+      </div>
+      <div class="info-note" style="margin-bottom:12px">${icon("info")} 资料核对时间：${esc(res.updated)}。购买链接、官方样题和评分标准都在这里；App 不复制剑桥真题原文。</div>
+      <div class="stack">${groups}</div>
+      <div class="sec-head"><h2>方法课</h2><span class="task-count">${DATA.articles.length} 张卡片</span></div>
+      <div class="menu">${methods}</div>
+      <p class="foot-note">计划里的真题日：剑桥 21 Test 1–4。若还没有书，可以先做 App 内的原创仿真题和官方免费练习。</p>
+    </div>`;
+  view.querySelectorAll("[data-open-article]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const article = DATA.articles.find((a) => a.id === button.dataset.openArticle);
+      if (!article) return;
+      openSheet({
+        title: article.title,
+        kicker: article.kicker,
+        body: `<div class="card"><div class="article-body">${articleSectionsHTML(article)}</div></div>`
+      });
+    });
+  });
+}
+
+// ---------- router + boot ----------
+
+function updateDocumentTitle(name) {
+  const titles = {
+    home: "鲸跃 7.5 · 60 天雅思备考",
+    plan: "60 天航线 · 鲸跃 7.5",
+    ai: "AI 老师 · 鲸跃 7.5",
+    me: "我的 · 鲸跃 7.5",
+    task: "今日学习 · 鲸跃 7.5",
+    settings: "设置 · 鲸跃 7.5",
+    resources: "资料与真题 · 鲸跃 7.5"
+  };
+  document.title = titles[name] || titles.home;
+}
+
+function closeRouteOverlays() {
+  const sheetRoot = document.getElementById("sheet-root");
+  const celebrationRoot = document.getElementById("celebration-root");
+  if (sheetRoot) sheetRoot.innerHTML = "";
+  if (celebrationRoot) celebrationRoot.innerHTML = "";
+  document.body.classList.remove("no-scroll");
+}
+
+function renderRoute(opts = {}) {
+  const next = routeInfo();
+  const prev = lastRoute;
+  const focus = ROUTE_FOCUS.has(next.name);
+  const scrollBefore = window.scrollY;
+  const keepScroll = Boolean(opts.keepScroll);
+
+  if (!keepScroll) closeRouteOverlays();
+  app.classList.toggle("focus-mode", focus);
+  if (focus) tabbar.innerHTML = ""; else renderTabbar(next.name);
+  leaveTask(view);
+
+  try {
+    if (next.name === "task") {
+      renderTabbar(null);
+      renderTask(view, next.param);
+    } else if (next.name === "home") {
+      renderHome();
+    } else if (next.name === "plan") {
+      renderPlan();
+    } else if (next.name === "ai") {
+      renderAIView();
+    } else if (next.name === "me") {
+      renderMe();
+    } else if (next.name === "settings") {
+      renderSettings();
+    } else if (next.name === "resources") {
+      renderResources();
+    }
+  } catch (error) {
+    console.error(error);
+    view.innerHTML = `<div class="card" style="margin-top:20px"><h1>这一页暂时打不开</h1><p class="sub">回到今天再试一次。</p><a class="btn btn-primary btn-sm" href="#/home">回今日</a></div>`;
+  }
+
+  updateDocumentTitle(next.name);
+  lastRoute = next;
+
+  requestAnimationFrame(() => {
+    if (keepScroll) {
+      window.scrollTo(0, scrollBefore);
+    } else if (next.name === "plan" && prev?.name === "plan" && prev.param !== next.param) {
+      view.querySelector("#plan-detail")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    } else {
+      window.scrollTo(0, 0);
+    }
+  });
+}
+
+function bootAIStatus() {
+  if (bootAIStarted) return;
+  bootAIStarted = true;
+  refreshAIStatus().then(() => {
+    const active = document.activeElement;
+    if (active && ["INPUT", "TEXTAREA", "SELECT"].includes(active.tagName)) return;
+    const current = routeInfo();
+    if (current.name === "ai" || current.name === "settings") {
+      renderRoute({ keepScroll: true });
+    }
+  }).catch(() => {});
+}
+
+function registerServiceWorker() {
+  if (!("serviceWorker" in navigator)) return;
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  });
+}
+
+function boot() {
+  initState();
+  applyTheme();
+  if (!location.hash || location.hash === "#") {
+    history.replaceState(null, "", `${location.pathname}${location.search}#/home`);
+  }
+  renderRoute();
+  window.addEventListener("hashchange", () => renderRoute());
+  registerServiceWorker();
+  bootAIStatus();
+}
+
+boot();
+
+

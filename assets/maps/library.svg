@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 620" role="img" aria-label="College library layout in 2010 and 2025">
+  <defs>
+    <linearGradient id="libBg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f5fbff"/>
+      <stop offset="1" stop-color="#eef7f1"/>
+    </linearGradient>
+    <filter id="libShadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#1c4b63" flood-opacity=".12"/>
+    </filter>
+  </defs>
+  <rect width="1000" height="620" rx="24" fill="url(#libBg)"/>
+
+  <!-- 2010 -->
+  <g transform="translate(26 26)">
+    <rect width="460" height="520" rx="18" fill="#fff" stroke="#cfe8f3" stroke-width="2"/>
+    <rect x="18" y="16" width="424" height="46" rx="14" fill="#e9f6ff"/>
+    <text x="230" y="47" text-anchor="middle" font-family="Arial, sans-serif" font-size="23" font-weight="800" fill="#285f84">COLLEGE LIBRARY · 2010</text>
+    <!-- outer wall -->
+    <rect x="36" y="82" width="388" height="388" rx="10" fill="#fbfdff" stroke="#b9d9e8" stroke-width="5"/>
+    <!-- entrance -->
+    <rect x="190" y="454" width="80" height="32" rx="8" fill="#d8effb" stroke="#8ec8e5" stroke-width="2"/>
+    <text x="230" y="510" text-anchor="middle" font-family="Arial, sans-serif" font-size="15" font-weight="700" fill="#41718a">ENTRANCE</text>
+    <!-- shelves top -->
+    <g fill="#ffe3b3" stroke="#d7ad6d" stroke-width="2">
+      <rect x="58" y="98" width="82" height="44" rx="6"/>
+      <rect x="154" y="98" width="82" height="44" rx="6"/>
+      <rect x="250" y="98" width="66" height="44" rx="6"/>
+    </g>
+    <text x="181" y="126" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" font-weight="700" fill="#7b5a28">Bookshelves</text>
+    <!-- quiet zone -->
+    <g filter="url(#libShadow)">
+      <rect x="54" y="170" width="160" height="164" rx="14" fill="#e9f6ee" stroke="#b6ddc2" stroke-width="2"/>
+      <text x="134" y="205" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" font-weight="800" fill="#356b4d">Quiet reading</text>
+      <text x="134" y="227" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" font-weight="800" fill="#356b4d">zone</text>
+      <path d="M82 252 h104 M82 270 h104 M82 288 h70" stroke="#a9d4b7" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="104" cy="312" r="11" fill="#8fcfaa"/><circle cx="134" cy="316" r="8" fill="#a7d9ba"/>
+      <text x="200" y="317" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" fill="#5d8d71">silent study</text>
+    </g>
+    <!-- study tables -->
+    <g filter="url(#libShadow)">
+      <rect x="54" y="366" width="160" height="68" rx="12" fill="#f3eadb" stroke="#d8c2a3" stroke-width="2"/>
+      <path d="M80 386 h108 M80 404 h108" stroke="#c6a983" stroke-width="5" stroke-linecap="round"/>
+      <text x="134" y="424" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" font-weight="700" fill="#795e3f">Study tables</text>
+    </g>
+    <!-- computer room -->
+    <g filter="url(#libShadow)">
+      <rect x="252" y="170" width="152" height="164" rx="14" fill="#e7f2ff" stroke="#b3cdea" stroke-width="2"/>
+      <rect x="286" y="202" width="84" height="48" rx="7" fill="#7bb9e8" stroke="#4f8cbd" stroke-width="2"/>
+      <rect x="306" y="250" width="44" height="10" rx="4" fill="#5b93bd"/>
+      <path d="M270 278 h116 M292 298 h72" stroke="#9dbfdd" stroke-width="4" stroke-linecap="round"/>
+      <text x="328" y="318" text-anchor="middle" font-family="Arial, sans-serif" font-size="15" font-weight="700" fill="#3d6c91">Computer room</text>
+    </g>
+    <!-- service desk -->
+    <g filter="url(#libShadow)">
+      <rect x="262" y="366" width="132" height="68" rx="16" fill="#fff3df" stroke="#e6c48f" stroke-width="2"/>
+      <circle cx="328" cy="392" r="14" fill="#f1c786"/>
+      <text x="328" y="423" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" font-weight="700" fill="#7a582d">Service desk</text>
+    </g>
+    <text x="38" y="42" font-family="Arial, sans-serif" font-size="13" fill="#7e9aaa">N ↑</text>
+  </g>
+
+  <!-- 2025 -->
+  <g transform="translate(514 26)">
+    <rect width="460" height="520" rx="18" fill="#fff" stroke="#cfe8f3" stroke-width="2"/>
+    <rect x="18" y="16" width="424" height="46" rx="14" fill="#e4f8ef"/>
+    <text x="230" y="47" text-anchor="middle" font-family="Arial, sans-serif" font-size="23" font-weight="800" fill="#226650">COLLEGE LIBRARY · 2025</text>
+    <rect x="36" y="82" width="388" height="388" rx="10" fill="#fbfdff" stroke="#b9d9e8" stroke-width="5"/>
+    <rect x="190" y="454" width="80" height="32" rx="8" fill="#d8effb" stroke="#8ec8e5" stroke-width="2"/>
+    <text x="230" y="510" text-anchor="middle" font-family="Arial, sans-serif" font-size="15" font-weight="700" fill="#41718a">ENTRANCE</text>
+    <!-- shelves reduced -->
+    <g fill="#ffe3b3" stroke="#d7ad6d" stroke-width="2">
+      <rect x="58" y="98" width="64" height="40" rx="6"/>
+      <rect x="132" y="98" width="64" height="40" rx="6"/>
+    </g>
+    <text x="127" y="124" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" font-weight="700" fill="#7b5a28">Fewer shelves</text>
+    <!-- smaller quiet zone -->
+    <g filter="url(#libShadow)">
+      <rect x="54" y="170" width="122" height="126" rx="14" fill="#e9f6ee" stroke="#b6ddc2" stroke-width="2"/>
+      <text x="115" y="202" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" font-weight="800" fill="#356b4d">Quiet</text>
+      <text x="115" y="221" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" font-weight="800" fill="#356b4d">zone</text>
+      <text x="115" y="245" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" fill="#5d8d71">smaller</text>
+      <path d="M80 270 h70" stroke="#a9d4b7" stroke-width="4" stroke-linecap="round"/>
+    </g>
+    <!-- group study rooms -->
+    <g filter="url(#libShadow)">
+      <rect x="208" y="166" width="196" height="176" rx="14" fill="#e7f2ff" stroke="#b3cdea" stroke-width="2"/>
+      <rect x="224" y="186" width="70" height="62" rx="8" fill="#fff" stroke="#8db8dc" stroke-width="2"/>
+      <rect x="316" y="186" width="70" height="62" rx="8" fill="#fff" stroke="#8db8dc" stroke-width="2"/>
+      <rect x="224" y="262" width="70" height="62" rx="8" fill="#fff" stroke="#8db8dc" stroke-width="2"/>
+      <rect x="316" y="262" width="70" height="62" rx="8" fill="#fff" stroke="#8db8dc" stroke-width="2"/>
+      <text x="303" y="334" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" font-weight="700" fill="#3d6c91">Group study rooms</text>
+    </g>
+    <!-- cafe -->
+    <g filter="url(#libShadow)">
+      <rect x="54" y="340" width="150" height="94" rx="14" fill="#ffe8cd" stroke="#e5bd87" stroke-width="2"/>
+      <path d="M82 380 h38 v22 a10 10 0 0 1 -10 10 h-18 a10 10 0 0 1 -10 -10 z" fill="#fff" stroke="#a97339" stroke-width="2"/>
+      <path d="M120 384 h8 a9 9 0 0 1 0 18 h-8" fill="none" stroke="#a97339" stroke-width="2"/>
+      <text x="144" y="409" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" font-weight="700" fill="#7b5129">Café</text>
+      <text x="144" y="426" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" fill="#9b7444">new</text>
+    </g>
+    <!-- self service + digital -->
+    <g filter="url(#libShadow)">
+      <rect x="222" y="366" width="182" height="68" rx="16" fill="#fff3df" stroke="#e6c48f" stroke-width="2"/>
+      <rect x="240" y="384" width="62" height="34" rx="7" fill="#95c9ec" stroke="#5c94bd" stroke-width="2"/>
+      <text x="322" y="397" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" font-weight="700" fill="#7a582d">Self-service</text>
+      <text x="322" y="416" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" font-weight="700" fill="#7a582d">desk</text>
+    </g>
+    <text x="38" y="42" font-family="Arial, sans-serif" font-size="13" fill="#7e9aaa">N ↑</text>
+  </g>
+  <text x="500" y="588" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" fill="#6d8a99">Approximate layout · not to scale</text>
+</svg>

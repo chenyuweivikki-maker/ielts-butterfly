@@ -1,0 +1,216 @@
+[
+  {
+    "id": "l1",
+    "part": 1,
+    "title": "摄影课报名",
+    "titleEn": "Booking a photography course",
+    "focus": "Part 1 · 个人信息表 / 数字与拼写",
+    "instructions": "先读题，圈出每个空需要的词性。录音可重播；对答案后，再用 1.25 倍速精听错题。",
+    "audio": [
+      { "voice": "Daniel", "text": "Good morning, Riverside Arts Centre. How can I help you?" },
+      { "voice": "Samantha", "text": "Hello. I'd like to book a place on the evening photography course." },
+      { "voice": "Daniel", "text": "Of course. The next course starts on the twelfth of October and runs for eight weeks." },
+      { "voice": "Samantha", "text": "Great. How much is it?" },
+      { "voice": "Daniel", "text": "The fee is one hundred and eighty pounds per term. That includes the studio sessions, but not the printing. You'll need to bring your own camera." },
+      { "voice": "Samantha", "text": "That's fine. Which evening is the class?" },
+      { "voice": "Daniel", "text": "It's on Wednesday evenings, from seven to nine. There are only twelve places, so I'd recommend booking soon." },
+      { "voice": "Samantha", "text": "I'll book today. And where exactly are you?" },
+      { "voice": "Daniel", "text": "We're on Mill Street, next to the public library. The main entrance is on Mill Street itself." },
+      { "voice": "Samantha", "text": "Perfect. Can I pay by card?" },
+      { "voice": "Daniel", "text": "Yes, by card or online." }
+    ],
+    "questions": [
+      { "type": "gap", "sentence": "The next course starts on ___ October.", "answers": ["12", "12th", "the 12th", "twelfth"], "limit": "ONE WORD AND/OR A NUMBER", "explain": "听到 twelfth of October，写 12 或 12th 都行。" },
+      { "type": "gap", "sentence": "The fee is £___ per term.", "answers": ["180", "one hundred and eighty"], "limit": "ONE WORD AND/OR A NUMBER", "explain": "one hundred and eighty = 180。" },
+      { "type": "gap", "sentence": "Classes are held on ___ evenings.", "answers": ["Wednesday", "Wednesdays"], "limit": "ONE WORD", "explain": "听到 Wednesday evenings；星期首字母要大写。" },
+      { "type": "gap", "sentence": "Students should bring their own ___.", "answers": ["camera"], "limit": "ONE WORD", "explain": "印刷和器材要自备，camera 是关键词。" },
+      { "type": "gap", "sentence": "The maximum class size is ___ students.", "answers": ["12", "twelve"], "limit": "ONE WORD AND/OR A NUMBER", "explain": "twelve places = 最多 12 人。" },
+      { "type": "gap", "sentence": "The centre is on ___ Street.", "answers": ["Mill"], "limit": "ONE WORD", "explain": "Mill Street，位于图书馆旁边。" }
+    ],
+    "transcript": "Good morning, Riverside Arts Centre. How can I help you? / Hello. I'd like to book a place on the evening photography course. / Of course. The next course starts on the twelfth of October and runs for eight weeks. / Great. How much is it? / The fee is one hundred and eighty pounds per term. That includes the studio sessions, but not the printing. You'll need to bring your own camera. / That's fine. Which evening is the class? / It's on Wednesday evenings, from seven to nine. There are only twelve places, so I'd recommend booking soon. / I'll book today. And where exactly are you? / We're on Mill Street, next to the public library. The main entrance is on Mill Street itself. / Perfect. Can I pay by card? / Yes, by card or online.",
+    "strategy": "Part 1 的答案常被一个转折或一次更正藏起来。预读时先判断空里要数字、日期、地点还是名词；听到答案后立刻写下，别等整句结束。",
+    "answersNote": "剑桥式拼写检查：Wednesday、Mill 首字母大写；数字写阿拉伯数字即可。"
+  },
+  {
+    "id": "l2",
+    "part": 1,
+    "title": "健身房会员",
+    "titleEn": "Gym membership",
+    "focus": "Part 1 · 价格、日期与开放时间",
+    "instructions": "这组题没有小标题，先看空格前后的词判断答案类型。注意 half past、a.m./p.m. 和免费权益。",
+    "audio": [
+      { "voice": "Daniel", "text": "Good afternoon, FitLife Gym. How can I help?" },
+      { "voice": "Karen", "text": "Hi. I'm interested in joining. Could you tell me about your membership prices?" },
+      { "voice": "Daniel", "text": "Sure. Our standard membership is thirty pounds a month. Students pay twenty-three pounds a month, but you need to show a valid student card." },
+      { "voice": "Karen", "text": "I'm a student, so that's great. Is there a joining fee?" },
+      { "voice": "Daniel", "text": "There is normally a twenty-pound joining fee, but we waive it if you pay for twelve months in advance." },
+      { "voice": "Karen", "text": "Okay. What are the opening hours?" },
+      { "voice": "Daniel", "text": "We open from six a.m. to ten p.m. every day, except New Year's Day, when we're closed. On Fridays, the swimming pool closes at half past nine, though the gym stays open until ten." },
+      { "voice": "Karen", "text": "I see. I'd like to try the gym first. Is there a trial?" },
+      { "voice": "Daniel", "text": "Yes. Every new member gets a free induction session with one of our trainers." },
+      { "voice": "Karen", "text": "Can I bring a friend?" },
+      { "voice": "Daniel", "text": "Members can bring a guest for six pounds per visit. That covers the gym and the pool." },
+      { "voice": "Karen", "text": "Great, I'll come in tomorrow." }
+    ],
+    "questions": [
+      { "type": "gap", "sentence": "Student membership costs £___ per month.", "answers": ["23", "twenty-three", "twenty three"], "limit": "ONE WORD AND/OR A NUMBER", "explain": "学生价 23 英镑/月，需出示有效学生证。" },
+      { "type": "gap", "sentence": "The joining fee is waived if you pay for ___ months in advance.", "answers": ["12", "twelve"], "limit": "ONE WORD AND/OR A NUMBER", "explain": "prepay twelve months 免加入费。" },
+      { "type": "gap", "sentence": "The gym is closed on ___.", "answers": ["New Year's Day", "New Years Day", "New Year's day"], "limit": "TWO WORDS", "explain": "except New Year's Day，是一年中唯一闭馆日。" },
+      { "type": "gap", "sentence": "On Fridays, the pool closes at ___.", "answers": ["9.30", "9:30", "half past nine", "9.30 pm", "9:30 pm", "9.30 p.m.", "9:30 p.m."], "limit": "ONE WORD AND/OR A NUMBER", "explain": "half past nine = 9.30；泳池比健身房早半小时关。" },
+      { "type": "gap", "sentence": "Each new member gets a free ___ session.", "answers": ["induction"], "limit": "ONE WORD", "explain": "induction session = 入会指导课。" },
+      { "type": "gap", "sentence": "A guest pays £___ per visit.", "answers": ["6", "six"], "limit": "ONE WORD AND/OR A NUMBER", "explain": "guest 每次 6 镑，含健身房和泳池。" }
+    ],
+    "transcript": "Good afternoon, FitLife Gym. How can I help? / Hi. I'm interested in joining. Could you tell me about your membership prices? / Sure. Our standard membership is thirty pounds a month. Students pay twenty-three pounds a month, but you need to show a valid student card. / I'm a student, so that's great. Is there a joining fee? / There is normally a twenty-pound joining fee, but we waive it if you pay for twelve months in advance. / Okay. What are the opening hours? / We open from six a.m. to ten p.m. every day, except New Year's Day, when we're closed. On Fridays, the swimming pool closes at half past nine, though the gym stays open until ten. / I see. I'd like to try the gym first. Is there a trial? / Yes. Every new member gets a free induction session with one of our trainers. / Can I bring a friend? / Members can bring a guest for six pounds per visit. That covers the gym and the pool. / Great, I'll come in tomorrow.",
+    "strategy": "价格题最容易丢分在“折前/折后”：standard 30，students 23，prepay 12 months 才免 joining fee。听数字时顺手记下它修饰的是谁。",
+    "answersNote": "Friday pool: half past nine = 9.30。日期、价格和时间都可能被转折词改写，听到 but 就更新答案。"
+  },
+  {
+    "id": "l3",
+    "part": 2,
+    "title": "社区花园导览",
+    "titleEn": "Community garden tour",
+    "focus": "Part 2 · 地图题 / 方位词",
+    "instructions": "先在地图上标出 south、north、east、west 和入口，再听导览。注意 opposite、to the west of、next to、north-east corner。",
+    "diagram": "./assets/maps/garden.svg",
+    "audio": [
+      { "voice": "Samantha", "text": "Welcome to the Northside Community Garden. I'm going to show you around before you start volunteering. You're standing at the main gate at the south end of the garden. Directly ahead of you, opposite the gate, is the tool shed. That's where you'll find the spades, gloves and watering cans. Just to the west of the tool shed is the greenhouse, which is where we grow seedlings during the colder months. Next to the greenhouse, on its southern side, is the children's play area. It's small, but it's very popular on weekends. If you walk towards the north-east corner of the garden, you'll find the compost area, behind the fruit trees. Please don't put cooked food in it. Finally, the cafe is on the east side of the garden, close to the main gate. We open it on Saturdays and Sundays, and the money we make goes towards the seeds and equipment." }
+    ],
+    "questions": [
+      { "type": "match", "question": "Where is the tool shed?", "options": ["A", "B", "C", "D", "E", "F", "G"], "answer": "A", "explain": "opposite the gate = 入口正对面，A。" },
+      { "type": "match", "question": "Where is the greenhouse?", "options": ["A", "B", "C", "D", "E", "F", "G"], "answer": "B", "explain": "just to the west of the tool shed = A 的西边，B。" },
+      { "type": "match", "question": "Where is the compost area?", "options": ["A", "B", "C", "D", "E", "F", "G"], "answer": "C", "explain": "north-east corner = 东北角，C；在 fruit trees 后面。" },
+      { "type": "match", "question": "Where is the children's play area?", "options": ["A", "B", "C", "D", "E", "F", "G"], "answer": "D", "explain": "on the southern side of the greenhouse = B 的南侧，D。" },
+      { "type": "match", "question": "Where is the cafe?", "options": ["A", "B", "C", "D", "E", "F", "G"], "answer": "E", "explain": "on the east side, close to the main gate = 入口东侧，E。" }
+    ],
+    "transcript": "Welcome to the Northside Community Garden. I'm going to show you around before you start volunteering. You're standing at the main gate at the south end of the garden. Directly ahead of you, opposite the gate, is the tool shed. That's where you'll find the spades, gloves and watering cans. Just to the west of the tool shed is the greenhouse, which is where we grow seedlings during the colder months. Next to the greenhouse, on its southern side, is the children's play area. It's small, but it's very popular on weekends. If you walk towards the north-east corner of the garden, you'll find the compost area, behind the fruit trees. Please don't put cooked food in it. Finally, the cafe is on the east side of the garden, close to the main gate. We open it on Saturdays and Sundays, and the money we make goes towards the seeds and equipment.",
+    "strategy": "地图题先做“方向锚点”：上北下南。听到 opposite / next to / to the west of 时，手指跟着走；不要等听到字母才反应。",
+    "answersNote": "A 工具棚 · B 温室 · C 堆肥区 · D 儿童游乐区 · E 咖啡馆 · F 果树 · G 池塘。"
+  },
+  {
+    "id": "l4",
+    "part": 2,
+    "title": "博物馆导览",
+    "titleEn": "Museum tour",
+    "focus": "Part 2 · 单选题 / 时间与数字干扰",
+    "instructions": "先读题干，区分“原先用途”和“现在用途”。题干里的 originally、now、today 是定位词。",
+    "audio": [
+      { "voice": "Daniel", "text": "Good morning, everyone, and welcome to the Harford Museum. Before we begin the tour, let me give you some background. The building you're standing in was originally a railway station, built in 1882. It closed in the 1960s, and the museum moved here in 1998. Our collection focuses on the history of the local area, though we also have a small exhibition of modern art on the top floor. The tour lasts about forty-five minutes, and you're welcome to take photographs, but please don't use flash. If you'd like a map, you can pick one up at the desk behind you. There's a cafe on the ground floor, next to the gift shop, and toilets are on every floor. One more thing: the top-floor gallery closes at three o'clock today because of a private event, so I'd suggest visiting it first if you'd like to see the paintings. Our next guided tour begins at two o'clock at the main entrance. Now, please follow me." }
+    ],
+    "questions": [
+      { "type": "mcq", "question": "The building was originally used as", "options": ["a school", "a railway station", "a factory", "a private house"], "answer": 1, "explain": "originally a railway station；1882 年建。" },
+      { "type": "mcq", "question": "The museum moved to the building in", "options": ["1882", "1960", "1998", "2008"], "answer": 2, "explain": "moved here in 1998；1960s 是火车站关闭的时间。" },
+      { "type": "mcq", "question": "The museum's main collection is about", "options": ["modern art", "local history", "railway engineering", "ancient Egypt"], "answer": 1, "explain": "focuses on the history of the local area；现代艺术只是顶层小展。" },
+      { "type": "mcq", "question": "Visitors are allowed to", "options": ["take photographs without flash", "take photographs with flash", "touch the paintings", "record the tour"], "answer": 0, "explain": "take photographs, but please don't use flash。" },
+      { "type": "mcq", "question": "Why should visitors go to the top floor first?", "options": ["It closes early today", "It is the only floor open", "The tour starts there", "It has just been reopened"], "answer": 0, "explain": "top-floor gallery closes at three o'clock today because of a private event。" }
+    ],
+    "transcript": "Good morning, everyone, and welcome to the Harford Museum. Before we begin the tour, let me give you some background. The building you're standing in was originally a railway station, built in 1882. It closed in the 1960s, and the museum moved here in 1998. Our collection focuses on the history of the local area, though we also have a small exhibition of modern art on the top floor. The tour lasts about forty-five minutes, and you're welcome to take photographs, but please don't use flash. If you'd like a map, you can pick one up at the desk behind you. There's a cafe on the ground floor, next to the gift shop, and toilets are on every floor. One more thing: the top-floor gallery closes at three o'clock today because of a private event, so I'd suggest visiting it first if you'd like to see the paintings. Our next guided tour begins at two o'clock at the main entrance. Now, please follow me.",
+    "strategy": "Part 2 的单选题常按录音顺序出现。听到 but / though / because of 后的信息才是答案；数字干扰要用“哪个数字对应哪件事”来排除。",
+    "answersNote": "答案顺序：B C B A A。"
+  },
+  {
+    "id": "l5",
+    "part": 3,
+    "title": "城市蜜蜂研究",
+    "titleEn": "Urban bees research project",
+    "focus": "Part 3 · 选择题 / 观点与建议",
+    "instructions": "Part 3 的重点是“谁怎么看”：听清被支持/被质疑的是哪个研究、哪个数据，而不是只抓关键词。",
+    "audio": [
+      { "voice": "Samantha", "text": "So, how's your presentation on urban bees going?" },
+      { "voice": "Rishi", "text": "Not bad. I've finished the section on why bees are important for city gardens, but I'm still not sure about the data on the rooftop hives." },
+      { "voice": "Samantha", "text": "Didn't you find that study from Toronto?" },
+      { "voice": "Rishi", "text": "Yes, but the sample was only six rooftops and it was carried out over one summer. I think that's too small to support our main point." },
+      { "voice": "Samantha", "text": "True. What about the survey you mentioned last week?" },
+      { "voice": "Rishi", "text": "The problem is that most of the people who answered it were already interested in gardening. That makes the results biased." },
+      { "voice": "Samantha", "text": "Could you use the council's records instead?" },
+      { "voice": "Rishi", "text": "I looked at them, but they only count hives, not the number of bees. Still, they're useful for showing how the number of hives has grown." },
+      { "voice": "Samantha", "text": "Then maybe use the records for the trend and the Toronto study as a small example, not as proof." },
+      { "voice": "Rishi", "text": "That's a good idea. The other thing I'm worried about is the presentation itself. I've got far too many slides." },
+      { "voice": "Samantha", "text": "You could cut the history of beekeeping. It's interesting, but it takes up ten minutes and doesn't support your argument." },
+      { "voice": "Rishi", "text": "OK. I'll shorten it to two minutes and spend more time on the recommendations." }
+    ],
+    "questions": [
+      { "type": "mcq", "question": "What does Rishi think is the main weakness of the Toronto study?", "options": ["It was carried out by students", "Its sample was too small", "It was published too recently", "It focused only on honey"], "answer": 1, "explain": "only six rooftops, over one summer → sample too small；时间短也是问题。" },
+      { "type": "mcq", "question": "Why is the survey data unreliable?", "options": ["Too few people answered it", "It was conducted online", "Most respondents were already interested in gardening", "It did not include any questions about hives"], "answer": 2, "explain": "people who answered were already interested → biased sample。" },
+      { "type": "mcq", "question": "What are the council records useful for?", "options": ["Counting the number of bees", "Showing the growth in the number of hives", "Identifying the best plants for bees", "Comparing cities"], "answer": 1, "explain": "they only count hives, but show how the number has grown。" },
+      { "type": "mcq", "question": "What does Samantha suggest doing with the Toronto study?", "options": ["Removing it completely", "Using it as proof", "Using it as a small example only", "Repeating it in the presentation"], "answer": 2, "explain": "as a small example, not as proof。" },
+      { "type": "mcq", "question": "Why does Samantha say Rishi should cut the history of beekeeping?", "options": ["It is not accurate", "It is too difficult for the audience", "It does not support his argument", "It is already covered in the course"], "answer": 2, "explain": "It's interesting, but it takes up ten minutes and doesn't support your argument。" }
+    ],
+    "transcript": "So, how's your presentation on urban bees going? / Not bad. I've finished the section on why bees are important for city gardens, but I'm still not sure about the data on the rooftop hives. / Didn't you find that study from Toronto? / Yes, but the sample was only six rooftops and it was carried out over one summer. I think that's too small to support our main point. / True. What about the survey you mentioned last week? / The problem is that most of the people who answered it were already interested in gardening. That makes the results biased. / Could you use the council's records instead? / I looked at them, but they only count hives, not the number of bees. Still, they're useful for showing how the number of hives has grown. / Then maybe use the records for the trend and the Toronto study as a small example, not as proof. / That's a good idea. The other thing I'm worried about is the presentation itself. I've got far too many slides. / You could cut the history of beekeeping. It's interesting, but it takes up ten minutes and doesn't support your argument. / OK. I'll shorten it to two minutes and spend more time on the recommendations.",
+    "strategy": "听到评价类动词（I think, the problem is, it's useful for）时，立刻把“对象 + 评价”记成短笔记。选项里最像原词的，往往是陷阱。",
+    "answersNote": "答案顺序：B C B C C。"
+  },
+  {
+    "id": "l6",
+    "part": 3,
+    "title": "演讲反馈",
+    "titleEn": "Presentation feedback",
+    "focus": "Part 3 · 匹配题 / 评价维度",
+    "instructions": "先把 A–F 六个评价维度看一遍，听的时候只记“他在说哪一块”，不要试图记整句。",
+    "audio": [
+      { "voice": "Moira", "text": "Thanks, Daniel. Overall, a confident presentation. Let me give you a few notes. First, your opening story about the hospital was engaging, but it took almost two minutes to reach your main question." },
+      { "voice": "Daniel", "text": "Right. I thought it was a good way to get attention." },
+      { "voice": "Moira", "text": "It was. But the visual side was strong too. The tree diagram was particularly effective. Some labels on the bar charts, though, were too small to read from the back." },
+      { "voice": "Daniel", "text": "Okay, I'll make them bigger." },
+      { "voice": "Moira", "text": "You'd clearly done a lot of reading. However, you accepted the online survey findings without discussing their reliability." },
+      { "voice": "Daniel", "text": "I see. I didn't think about that." },
+      { "voice": "Moira", "text": "The overall sequence made sense, though the move from causes to solutions could have been smoother. You also finished about four minutes early, so the final section felt rushed. And at the end you repeated your main examples rather than explaining what they mean for policy." },
+      { "voice": "Daniel", "text": "So I should shorten the opening and say more about the implications at the end." },
+      { "voice": "Moira", "text": "Exactly. And maybe add a sentence on the limitations of your sources. What would you change if you presented again?" }
+    ],
+    "questions": [
+      { "type": "match", "question": "The opening story took too long to reach the main question.", "options": ["A Introduction", "B Visuals", "C Research", "D Structure", "E Timing", "F Conclusion"], "answer": "A", "explain": "opening story / main question → Introduction。" },
+      { "type": "match", "question": "Some labels on the bar charts were too small.", "options": ["A Introduction", "B Visuals", "C Research", "D Structure", "E Timing", "F Conclusion"], "answer": "B", "explain": "bar charts / labels → Visuals。" },
+      { "type": "match", "question": "The online survey was accepted without discussing its reliability.", "options": ["A Introduction", "B Visuals", "C Research", "D Structure", "E Timing", "F Conclusion"], "answer": "C", "explain": "sources / survey reliability → Research。" },
+      { "type": "match", "question": "The move from causes to solutions could have been smoother.", "options": ["A Introduction", "B Visuals", "C Research", "D Structure", "E Timing", "F Conclusion"], "answer": "D", "explain": "move between sections → Structure。" },
+      { "type": "match", "question": "He finished four minutes early, so the last part felt rushed.", "options": ["A Introduction", "B Visuals", "C Research", "D Structure", "E Timing", "F Conclusion"], "answer": "E", "explain": "finished early / rushed → Timing。" },
+      { "type": "match", "question": "He repeated examples instead of explaining their implications.", "options": ["A Introduction", "B Visuals", "C Research", "D Structure", "E Timing", "F Conclusion"], "answer": "F", "explain": "at the end / implications for policy → Conclusion。" }
+    ],
+    "transcript": "Thanks, Daniel. Overall, a confident presentation. Let me give you a few notes. First, your opening story about the hospital was engaging, but it took almost two minutes to reach your main question. / Right. I thought it was a good way to get attention. / It was. But the visual side was strong too. The tree diagram was particularly effective. Some labels on the bar charts, though, were too small to read from the back. / Okay, I'll make them bigger. / You'd clearly done a lot of reading. However, you accepted the online survey findings without discussing their reliability. / I see. I didn't think about that. / The overall sequence made sense, though the move from causes to solutions could have been smoother. You also finished about four minutes early, so the final section felt rushed. And at the end you repeated your main examples rather than explaining what they mean for policy. / So I should shorten the opening and say more about the implications at the end. / Exactly. And maybe add a sentence on the limitations of your sources. What would you change if you presented again?",
+    "strategy": "Part 3 匹配题先读选项，再听“评价词 + 所属部分”。听到 however / though / but 时，答案常常在转折后；不要因为听到图表就选 Visuals，要听完。",
+    "answersNote": "答案顺序：A B C D E F。"
+  },
+  {
+    "id": "l7",
+    "part": 4,
+    "title": "城市农业讲座",
+    "titleEn": "Lecture on urban farming",
+    "focus": "Part 4 · 笔记填空 / 学术讲座信号",
+    "instructions": "Part 4 没有暂停。先看空格边界和词性；听 lecture 时跟着 first / but / however / finally 这些路标走。",
+    "audio": [
+      { "voice": "Samantha", "text": "Today we're going to look at urban farming, and why it has become more common in cities. One reason is simply distance. In many cities, food travels hundreds of miles before it reaches shops, so growing some of it locally can reduce transport costs and emissions. But there's a catch: urban land is expensive, so farmers often use rooftops, empty car parks or former industrial sites. These spaces can be contaminated, which means soil quality has to be tested before food is grown. Another challenge is water. Some projects collect rainwater from roofs, while others use treated wastewater. In both cases, the water must be tested regularly. Supporters also argue that urban farms create jobs and bring communities together. However, a recent study in Toronto found that many small farms depended heavily on volunteers. When those volunteers left, the farms struggled to survive. So the model is not as stable as it first appears. Finally, we should be careful about the claim that urban farming can feed a whole city. It can supply fresh vegetables, herbs and some fruit, but it cannot replace rural agriculture for staples such as wheat and rice. The most realistic role for urban farming is therefore to supplement, rather than replace, conventional food production." }
+    ],
+    "questions": [
+      { "type": "gap", "sentence": "Local growing can reduce transport costs and ___.", "answers": ["emissions", "emission"], "limit": "ONE WORD", "explain": "reduce transport costs and emissions。" },
+      { "type": "gap", "sentence": "Farmers often use rooftops, empty car parks or former ___ sites.", "answers": ["industrial"], "limit": "ONE WORD", "explain": "former industrial sites = 旧工业用地。" },
+      { "type": "gap", "sentence": "These spaces may be contaminated, so soil ___ must be tested.", "answers": ["quality"], "limit": "ONE WORD", "explain": "soil quality has to be tested。" },
+      { "type": "gap", "sentence": "Some projects collect ___ from roofs; others use treated wastewater.", "answers": ["rainwater", "rain water"], "limit": "ONE WORD", "explain": "collect rainwater from roofs。" },
+      { "type": "gap", "sentence": "Many small farms depended heavily on ___.", "answers": ["volunteers", "volunteer"], "limit": "ONE WORD", "explain": "depended heavily on volunteers。" },
+      { "type": "gap", "sentence": "Urban farming should supplement, not ___, conventional food production.", "answers": ["replace"], "limit": "ONE WORD", "explain": "supplement, rather than replace。" }
+    ],
+    "transcript": "Today we're going to look at urban farming, and why it has become more common in cities. One reason is simply distance. In many cities, food travels hundreds of miles before it reaches shops, so growing some of it locally can reduce transport costs and emissions. But there's a catch: urban land is expensive, so farmers often use rooftops, empty car parks or former industrial sites. These spaces can be contaminated, which means soil quality has to be tested before food is grown. Another challenge is water. Some projects collect rainwater from roofs, while others use treated wastewater. In both cases, the water must be tested regularly. Supporters also argue that urban farms create jobs and bring communities together. However, a recent study in Toronto found that many small farms depended heavily on volunteers. When those volunteers left, the farms struggled to survive. So the model is not as stable as it first appears. Finally, we should be careful about the claim that urban farming can feed a whole city. It can supply fresh vegetables, herbs and some fruit, but it cannot replace rural agriculture for staples such as wheat and rice. The most realistic role for urban farming is therefore to supplement, rather than replace, conventional food production.",
+    "strategy": "笔记填空的答案基本按原文顺序出现。预读时在空格旁标词性；听到同义改写（food travels hundreds of miles → distance）时，前面往往就是答案区。",
+    "answersNote": "答案：emissions · industrial · quality · rainwater · volunteers · replace。注意 supplement A rather than B 的对比。"
+  },
+  {
+    "id": "l8",
+    "part": 4,
+    "title": "睡眠与记忆讲座",
+    "titleEn": "Lecture on sleep and memory",
+    "focus": "Part 4 · 笔记填空 / 同义替换",
+    "instructions": "先看标题预测主题。留意 experiment / findings / in other words 等结构词，它们提示答案将要出现或正在被改写。",
+    "audio": [
+      { "voice": "Daniel", "text": "Last week we looked at the stages of sleep. Today I want to focus on the relationship between sleep and memory. For many years, researchers believed that sleep simply gave the brain time to rest. We now know that it plays an active role in memory formation. During deep sleep, the brain replays patterns of activity that were recorded during the day. This helps to strengthen new memories and move them into long-term storage. In one well-known experiment, participants learned a list of words in the evening. Those who slept for eight hours recalled significantly more words the next morning than those who stayed awake all night. But the findings are not as simple as they seem. A later study found that the benefit was greatest for information that participants expected to be tested on. In other words, the brain seems to prioritize memories that are likely to be useful later. Sleep deprivation also affects attention, and poor attention during learning makes it harder to form memories in the first place. So if you are revising for an exam, staying up all night is probably the worst strategy. A regular routine, with seven to eight hours of sleep, is more likely to help you remember what you have studied." }
+    ],
+    "questions": [
+      { "type": "gap", "sentence": "Sleep plays an active role in memory ___.", "answers": ["formation"], "limit": "ONE WORD", "explain": "memory formation = 记忆形成。" },
+      { "type": "gap", "sentence": "During deep sleep, the brain ___ patterns recorded during the day.", "answers": ["replays", "replay"], "limit": "ONE WORD", "explain": "replays patterns of activity。" },
+      { "type": "gap", "sentence": "New memories are moved into ___ storage.", "answers": ["long-term", "long term"], "limit": "ONE WORD", "explain": "long-term storage。" },
+      { "type": "gap", "sentence": "Participants who slept recalled significantly more ___ the next morning.", "answers": ["words"], "limit": "ONE WORD", "explain": "learned a list of words；recalled more words。" },
+      { "type": "gap", "sentence": "The benefit was greatest for information participants expected to be ___ on.", "answers": ["tested"], "limit": "ONE WORD", "explain": "expected to be tested on。" },
+      { "type": "gap", "sentence": "Staying up all night before an exam is described as the worst ___.", "answers": ["strategy"], "limit": "ONE WORD", "explain": "staying up all night is probably the worst strategy。" }
+    ],
+    "transcript": "Last week we looked at the stages of sleep. Today I want to focus on the relationship between sleep and memory. For many years, researchers believed that sleep simply gave the brain time to rest. We now know that it plays an active role in memory formation. During deep sleep, the brain replays patterns of activity that were recorded during the day. This helps to strengthen new memories and move them into long-term storage. In one well-known experiment, participants learned a list of words in the evening. Those who slept for eight hours recalled significantly more words the next morning than those who stayed awake all night. But the findings are not as simple as they seem. A later study found that the benefit was greatest for information that participants expected to be tested on. In other words, the brain seems to prioritize memories that are likely to be useful later. Sleep deprivation also affects attention, and poor attention during learning makes it harder to form memories in the first place. So if you are revising for an exam, staying up all night is probably the worst strategy. A regular routine, with seven to eight hours of sleep, is more likely to help you remember what you have studied.",
+    "strategy": "Part 4 的答案几乎都有同义替换：gave the brain time to rest → active role；the benefit was greatest → prioritize；staying awake all night → sleep deprivation。对答案时要回原文找这层替换。",
+    "answersNote": "答案：formation · replays · long-term · words · tested · strategy。"
+  }
+]

@@ -1,0 +1,10 @@
+.env
+.env.local
+.dev.vars
+__pycache__/
+*.pyc
+.DS_Store
+node_modules/
+worker/node_modules/
+worker/.wrangler/
+tests/artifacts/
