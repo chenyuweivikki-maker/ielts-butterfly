@@ -1,4 +1,4 @@
-// 蝶变 7.5 — shell, home, 60-day plan, AI teacher, profile, settings, resources.
+// 雅思神仙 — shell, home, 60-day plan, AI teacher, profile, settings, resources.
 import {
   initState, getState, exportPayload, importPayload, resetState, updateSetup,
   setAISettings, setBooleanSetting, equipTheme, buyShopItem, useRepairCard,
@@ -6,7 +6,7 @@ import {
   dateForPlanDay, tasksDoneForDay, isTaskDone, saveAIReport, clearAIHistory,
   appendAIHistory
 } from "./store.js";
-import { PLAN, TASKS, PHASES, WEEKS, phaseOf, weekOf, getDay } from "./plan.js";
+import { PLAN, TASKS, PHASES, WEEKS, phaseOf, weekOf, getDay, getTask } from "./plan.js";
 import { DATA } from "./content/index.js";
 import {
   SHOP_ITEMS, THEMES, TARGET_COMBO, TARGET_SUM, SKILL_META, TYPE_META,
@@ -26,7 +26,7 @@ const app = $("#app");
 const view = $("#view");
 const tabbar = $("#tabbar");
 const ROUTE_MAIN = new Set(["home", "plan", "ai", "me"]);
-const ROUTE_FOCUS = new Set(["task", "settings", "resources"]);
+const ROUTE_FOCUS = new Set(["task", "settings", "resources", "placement"]);
 
 let lastRoute = null;
 let chatBusy = false;
@@ -41,16 +41,24 @@ function routeInfo() {
   const raw = (location.hash || "#/home").replace(/^#\/?/, "");
   const parts = raw.split("/");
   let name = parts[0] || "home";
-  if (!["home", "plan", "ai", "me", "task", "settings", "resources"].includes(name)) name = "home";
+  if (!["home", "plan", "ai", "me", "task", "settings", "resources", "placement"].includes(name)) name = "home";
   return { name, param: parts.slice(1).join("/") };
 }
 
+function diagnosticsIncomplete() {
+  return TASKS.some((task) => task.diagnostic && !isTaskDone(task.id));
+}
+
+function placementTasks() {
+  return TASKS.filter((task) => task.diagnostic);
+}
+
 function applyTheme() {
-  const theme = getState().settings.theme || "blush";
+  const theme = getState().settings.theme || "sky";
   document.body.dataset.theme = theme;
   const meta = document.querySelector('meta[name="theme-color"]');
-  const colors = { blush: "#FFF6FA", peach: "#FFF7F1", rose: "#FFF4F8" };
-  if (meta) meta.setAttribute("content", colors[theme] || colors.blush);
+  const colors = { sky: "#F2FBFF", starry: "#F7F8FF", moon: "#F4FBFF" };
+  if (meta) meta.setAttribute("content", colors[theme] || colors.sky);
 }
 
 function todayContextSafe() { return todayContext(); }
@@ -135,7 +143,7 @@ function homeHero(ctx, state, status, checkedIn, stats, ability) {
       ? "DAY 60+ · 主计划完成"
       : `DAY ${ctx.dayNo} / 60 · ${phaseOf(ctx.dayNo)?.name || ""}`;
   const title = ctx.mode === "before"
-    ? "先看一眼 60 天蝶变路线"
+    ? "先看一眼 60 天飞升路线"
     : ctx.mode === "after"
       ? (ctx.examIn === 0 ? "今天考试，稳住节奏" : "60 天主计划已经走完")
       : (ctx.examIn === 0 ? "今天考试，稳住节奏" : day.title);
@@ -251,7 +259,7 @@ function renderHome() {
     <header class="topbar">
       <div class="brand">
         <img src="./assets/butterfly.svg" alt="" />
-        <div><div class="brand-name">蝶变 7.5</div><div class="brand-sub">60 天 · 破茧向 7.5</div></div>
+        <div><div class="brand-name">雅思神仙</div><div class="brand-sub">60 天 · 向 7.5 飞升</div></div>
       </div>
       <div class="top-actions">
         <span class="chip flame" title="连续打卡">${icon("flame")}${stats.streak} 天</span>
@@ -269,6 +277,7 @@ function renderHome() {
     <div class="quick-strip">
       ${quick.map((q) => `<div class="quick-item"><div class="q-label">${icon(q.iconName, "sm")}${esc(q.label)}</div><div class="q-val">${esc(q.value)} <small>${esc(q.small)}</small></div></div>`).join("")}
     </div>
+    ${diagnosisBannerHTML(ability)}
     ${bookingBannerHTML(ctx)}
     <div class="sec-head"><h2>${active || ctx.mode === "before" ? "今日任务" : "计划收尾"}</h2>${active ? `<a class="sec-link" href="#/plan/${ctx.dayNo}">完整计划 ${icon("right")}</a>` : `<a class="sec-link" href="#/plan/60">回看计划 ${icon("right")}</a>`}</div>
     <div class="task-list">${tasksHTML}</div>
@@ -295,6 +304,120 @@ function renderHome() {
     if (!res.ok) { toast(res.error); return; }
     toast("开始日已改成今天，Day 1 开始。");
     renderRoute();
+  });
+}
+
+
+// ---------- placement ----------
+
+function diagnosisBannerHTML(ability) {
+  if (!ability.diagnosticsDone) return "";
+  return `
+    <a class="diagnosis-banner" href="#/placement" aria-label="查看水平定位结果">
+      <span class="diag-copy">
+        <span class="kicker">YOUR STARTING POINT</span>
+        <strong>听 ${band(ability.bands.listening)} · 读 ${band(ability.bands.reading)} · 写 ${band(ability.bands.writing)} · 说 ${band(ability.bands.speaking)}</strong>
+        <small>当前总分 ${band(ability.overall)} → 目标 7.5 · 最该先补 ${esc(skillLabel(ability.weakest))} · 查看定位</small>
+      </span>
+      <span class="diag-go">${icon("right")}</span>
+    </a>`;
+}
+
+function renderPlacement() {
+  const state = getState();
+  const ctx = todayContext();
+  const ability = getAbility();
+  const stats = getStats();
+  const tasks = placementTasks();
+  const doneCount = tasks.filter((task) => isTaskDone(task.id)).length;
+  const pendingCount = tasks.length - doneCount;
+  const allDone = pendingCount === 0;
+  const summary = [
+    "【雅思神仙 · 水平定位】",
+    `日期：${ctx.date}`,
+    `听力 ${band(ability.bands.listening)}｜阅读 ${band(ability.bands.reading)}｜写作 ${band(ability.bands.writing)}｜口语 ${band(ability.bands.speaking)}`,
+    `综合 ${band(ability.overall)}｜目标 7.5${ability.gapOverall > 0 ? `，还差 ${band(ability.gapOverall)}` : "，已达到"}`,
+    `最该先补：${skillLabel(ability.weakest)}（目标 ${TARGET_COMBO[ability.weakest].toFixed(1)}）`,
+    "这是练习估分，不是官方成绩。"
+  ].join("\n");
+  const cards = tasks.map((task) => {
+    const done = isTaskDone(task.id);
+    const meta = TYPE_META[task.type] || TYPE_META.article;
+    return `
+      <a class="task-card ${done ? "done" : ""}" href="#/task/${task.id}">
+        <span class="task-icon tone-${meta.tone}">${icon(meta.icon)}</span>
+        <span class="task-main">
+          <span class="task-title">${esc(task.title)}</span>
+          <span class="task-meta"><span>${esc(meta.label)}</span><i class="dot"></i><span>${task.minutes} 分钟</span><i class="dot"></i><span>+${task.coins}</span><span class="day-badge">定位测</span></span>
+        </span>
+        <span class="task-status">${done ? icon("check") : ""}</span>
+      </a>`;
+  }).join("");
+  const gapPills = ["listening", "reading", "writing", "speaking"].map((skill) => `
+    <div class="placement-gap ${ability.gaps[skill] > 1 ? "wide" : ""}">
+      <span>${esc(skillLabel(skill))}</span>
+      <strong>${band(ability.bands[skill])}</strong>
+      <small>${ability.gaps[skill] > 0 ? `差 ${band(ability.gaps[skill])}` : "达标"}</small>
+    </div>`).join("");
+  const resultCard = `
+    ${abilityCardHTML(ability)}
+    <div class="card blue" style="margin-top:14px">
+      <div class="kicker">YOUR NEXT MOVE</div>
+      <h3 style="margin-top:4px">最该先补：${esc(skillLabel(ability.weakest))}</h3>
+      <p class="sub" style="margin-top:5px">你的起点已经用四项摸底的实际结果替换了背景预估。之后的今日复盘、能力估算和小蝶老师，都会以这组分数为起点。</p>
+      <div class="placement-gaps">${gapPills}</div>
+      <div class="placement-actions">
+        <a class="btn btn-primary btn-block" href="#/home">进入我的 60 天计划 ${icon("arrow")}</a>
+        <button class="btn btn-secondary btn-sm btn-block" type="button" data-copy-placement>${icon("clipboard")} 复制定位结果</button>
+      </div>
+      <p class="tiny" style="margin-top:10px">把定位结果发给我，我会按你的实际四科分数重排 60 天任务表和针对性内容。</p>
+    </div>
+    <p class="foot-note">四个摸底任务已经计入 Day 1–2 的进度。定位结果只保存在本机；这是练习估分，不是官方成绩。</p>`;
+  const introCard = `
+    <div class="card blue" style="margin-top:14px">
+      <div class="kicker">PLACEMENT FIRST</div>
+      <h2 style="margin-top:4px">4 项定位测 · 约 90 分钟</h2>
+      <p class="sub" style="margin-top:4px">听力、阅读、口语、写作各一项，可以分两次做完。先测出真实起点，再进入 60 天计划；全部完成前，不用背景预设分替你估分。</p>
+      <div class="placement-progress" aria-hidden="true"><i style="width:${tasks.length ? Math.round((doneCount / tasks.length) * 100) : 0}%"></i></div>
+      <div class="tiny" style="margin-top:7px">已完成 ${doneCount} / ${tasks.length} · 还差 ${pendingCount} 项</div>
+    </div>
+    <div class="sec-head"><h2>定位测</h2><span class="tiny">建议先听读，写作放最后</span></div>
+    <div class="task-list">${cards}</div>
+    <div class="tip">
+      <img class="tip-butterfly" src="./assets/butterfly.svg" alt="" />
+      <div class="tip-bubble"><span class="tip-label">小蝶老师</span>先做听力和阅读（约 35 分钟），再做口语和写作。写作需要一整块 40 分钟，别拆碎。中途退出没关系，进度会保存。</div>
+    </div>
+    <p class="foot-note">测试进度和结果只保存在本机。全部完成后才会出现四科估分和 60 天计划入口。</p>`;
+
+  view.innerHTML = `
+    <header class="topbar">
+      <div class="brand">
+        <img src="./assets/butterfly.svg" alt="" />
+        <div><div class="brand-name">雅思神仙</div><div class="brand-sub">60 天 · 向 7.5 飞升</div></div>
+      </div>
+      <div class="top-actions">
+        <span class="chip flame" title="连续打卡">${icon("flame")}${stats.streak} 天</span>
+        <span class="chip coin" title="金币">${icon("coin")}${state.coins}</span>
+        <a class="icon-btn" href="#/settings" aria-label="设置">${icon("gear")}</a>
+      </div>
+    </header>
+    <section class="home-top">
+      <div class="hello">
+        <div class="home-date">${allDone ? "定位完成" : "先测后学"}</div>
+        <h1 class="home-title">${allDone ? "你的起点已经测出来了" : "先测出你的雅思起点"}</h1>
+      </div>
+    </section>
+    ${bookingBannerHTML(ctx)}
+    ${allDone ? resultCard : introCard}
+  `;
+
+  view.querySelector("[data-copy-placement]")?.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(summary);
+      toast("定位结果已复制，可以发给老师。");
+    } catch {
+      toast("复制失败，可以截图结果页。");
+    }
   });
 }
 
@@ -383,7 +506,7 @@ function renderPlan() {
   view.innerHTML = `
     <div class="page-head">
       <div class="kicker">THE 60-DAY ROUTE</div>
-      <h1>60 天蝶变路线</h1>
+      <h1>60 天飞升路线</h1>
       <p class="sub">多数日子 55–65 分钟；Day 1 含报名约 75 分钟；真题日需要 1.5–2 小时。计划按日历走，漏掉的一天会显示在日历里。</p>
     </div>
     <div class="plan-summary">
@@ -397,6 +520,7 @@ function renderPlan() {
         <div class="meta"><span>已完成 ${stats.tasks} / ${totalTasks} 个任务</span><span>${progressPct}%</span></div>
       </div>
     </div>
+    ${diagnosisBannerHTML(getAbility())}
     ${bookingBannerHTML(ctx)}
     ${planDetail(selectedDay, ctx, state, today)}
     <div class="sec-head"><h2>9 周路线</h2><a class="sec-link" href="#/resources">资料与真题 ${icon("right")}</a></div>
@@ -634,9 +758,9 @@ function abilityCardHTML(ability) {
 }
 
 function themeBackground(themeId) {
-  if (themeId === "peach") return "linear-gradient(135deg,#ffd4bf,#f3a17e)";
-  if (themeId === "rose") return "linear-gradient(135deg,#ffc4dc,#e2769f)";
-  return "linear-gradient(135deg,#ffd7e7,#f08ab0)";
+  if (themeId === "starry") return "linear-gradient(135deg,#c8ccff,#8d9cf0)";
+  if (themeId === "moon") return "linear-gradient(135deg,#b1e8f7,#5aa8d2)";
+  return "linear-gradient(135deg,#a8dcff,#5faaf2)";
 }
 
 function renderMe() {
@@ -700,7 +824,7 @@ function renderMe() {
       <div class="profile-hero">
         <div class="avatar"><img src="./assets/butterfly.svg" alt="" /></div>
         <div class="grow">
-          <div class="kicker">60-DAY BUTTERFLY</div>
+          <div class="kicker">60-DAY IMMORTAL</div>
           <h2>备考中的你</h2>
           <p class="sub">Day ${esc(String(dayLabel))} / 60 · 目标 7.5</p>
         </div>
@@ -796,7 +920,7 @@ function renderSettings() {
   const statusLine = status.ready ? `已连接 · ${esc(status.model)}` : `未连接 · ${esc(status.reason || "还没有 AI 代理或 Key")}`;
   const proxyText = status.proxy === "local" ? "本机 /api" : status.proxy === "custom" ? "自定义代理" : "未配置";
   view.innerHTML = `
-    ${focusTopbar("SETTINGS", "设置", "#/me", "返回我的")}
+    ${focusTopbar("SETTINGS", "设置", diagnosticsIncomplete() ? "#/placement" : "#/me", diagnosticsIncomplete() ? "返回定位测" : "返回我的")}
     <div class="task-body">
       <div class="task-heading">
         <div class="kicker">YOUR SETTINGS</div>
@@ -819,7 +943,7 @@ function renderSettings() {
             <select id="set-goal">${[30, 45, 60, 75, 90, 120].map((n) => `<option value="${n}" ${Number(state.setup.goalMinutes) === n ? "selected" : ""}>${n} 分钟</option>`).join("")}</select>
           </div>
           <div class="section-label" style="margin-top:14px">${icon("target")} 起点估分（可改）</div>
-          <p class="desc">没有做过摸底时，App 用这组起点；做了 Day 1–2 的摸底或模考后，会自动以记录为准。专八 60、四六级 500+ 的背景预设为：听 6.0 / 读 7.0 / 写 6.5 / 说 5.5。</p>
+          <p class="desc">兜底起点（仅用于导入或尚未完成定位的数据；正常流程会先做 4 项定位测，完成后以实际摸底/模考/评分记录为准）。专八 60、四六级 500+ 的背景预设为：听 6.0 / 读 7.0 / 写 6.5 / 说 5.5。</p>
           <div class="form-grid" style="margin-top:9px">
             ${baselineField("listening", "听力", state.setup.baseline.listening)}
             ${baselineField("reading", "阅读", state.setup.baseline.reading)}
@@ -900,7 +1024,7 @@ function renderSettings() {
 
         <section class="card">
           <h3>关于</h3>
-          <p class="desc">蝶变 7.5 · 自用的 60 天雅思备考 PWA。App 内练习为原创仿真题，真题请购买剑桥雅思 21/20 并使用纸质书。AI 评分是练习参考，不是官方成绩。</p>
+          <p class="desc">雅思神仙 · 自用的 60 天雅思备考 PWA。App 内练习为原创仿真题，真题请购买剑桥雅思 21/20 并使用纸质书。AI 评分是练习参考，不是官方成绩。</p>
           <div class="data-actions" style="margin-top:10px">
             <a class="btn btn-soft btn-sm" href="#/resources">${icon("book")} 资料与真题</a>
             <a class="btn btn-secondary btn-sm" href="#/ai">${icon("ai")} AI 老师</a>
@@ -1021,8 +1145,8 @@ function renderSettings() {
     if (!ok) return;
     resetState();
     applyTheme();
-    toast("已清空。从 Day 1 重新开始。");
-    location.hash = "#/home";
+    toast("已清空。先做 4 项定位测，再重新开始 60 天计划。");
+    location.hash = "#/placement";
   });
 }
 
@@ -1079,13 +1203,14 @@ function renderResources() {
 
 function updateDocumentTitle(name) {
   const titles = {
-    home: "蝶变 7.5 · 60 天雅思备考",
-    plan: "60 天蝶变路线 · 蝶变 7.5",
-    ai: "AI 老师 · 蝶变 7.5",
-    me: "我的 · 蝶变 7.5",
-    task: "今日学习 · 蝶变 7.5",
-    settings: "设置 · 蝶变 7.5",
-    resources: "资料与真题 · 蝶变 7.5"
+    home: "雅思神仙 · 60 天雅思备考",
+    plan: "60 天飞升路线 · 雅思神仙",
+    ai: "AI 老师 · 雅思神仙",
+    me: "我的 · 雅思神仙",
+    task: "今日学习 · 雅思神仙",
+    settings: "设置 · 雅思神仙",
+    resources: "资料与真题 · 雅思神仙",
+    placement: "水平定位 · 雅思神仙"
   };
   document.title = titles[name] || titles.home;
 }
@@ -1099,7 +1224,17 @@ function closeRouteOverlays() {
 }
 
 function renderRoute(opts = {}) {
-  const next = routeInfo();
+  let next = routeInfo();
+  const gateActive = diagnosticsIncomplete();
+  const routeTask = next.name === "task" ? getTask(next.param) : null;
+  const allowedBeforePlacement = next.name === "placement"
+    || next.name === "settings"
+    || next.name === "resources"
+    || (next.name === "task" && routeTask && (routeTask.diagnostic || routeTask.type === "booking"));
+  if (gateActive && !allowedBeforePlacement) {
+    history.replaceState(null, "", `${location.pathname}${location.search}#/placement`);
+    next = { name: "placement", param: "" };
+  }
   const prev = lastRoute;
   const focus = ROUTE_FOCUS.has(next.name);
   const scrollBefore = window.scrollY;
@@ -1126,6 +1261,8 @@ function renderRoute(opts = {}) {
       renderSettings();
     } else if (next.name === "resources") {
       renderResources();
+    } else if (next.name === "placement") {
+      renderPlacement();
     }
   } catch (error) {
     console.error(error);
@@ -1170,7 +1307,8 @@ function boot() {
   initState();
   applyTheme();
   if (!location.hash || location.hash === "#") {
-    history.replaceState(null, "", `${location.pathname}${location.search}#/home`);
+    const initial = diagnosticsIncomplete() ? "#/placement" : "#/home";
+    history.replaceState(null, "", `${location.pathname}${location.search}${initial}`);
   }
   renderRoute();
   window.addEventListener("hashchange", () => renderRoute());

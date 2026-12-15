@@ -23,10 +23,10 @@ export const EXAM_DEFAULTS = {
 
 export const SKILLS = ["listening", "reading", "writing", "speaking"];
 export const SKILL_META = {
-  listening: { label: "听力", short: "听", color: "#e98fb1", icon: "headphones" },
-  reading: { label: "阅读", short: "读", color: "#c58ab9", icon: "book" },
-  writing: { label: "写作", short: "写", color: "#e6a26e", icon: "pen" },
-  speaking: { label: "口语", short: "说", color: "#ef8d9d", icon: "mic" }
+  listening: { label: "听力", short: "听", color: "#66b5f2", icon: "headphones" },
+  reading: { label: "阅读", short: "读", color: "#9698e6", icon: "book" },
+  writing: { label: "写作", short: "写", color: "#e4a75f", icon: "pen" },
+  speaking: { label: "口语", short: "说", color: "#76cfc2", icon: "mic" }
 };
 export const TYPE_META = {
   listening: { label: "听力", skill: "L", icon: "headphones", tone: "blue" },
@@ -41,9 +41,9 @@ export const TYPE_META = {
 };
 
 export const THEMES = [
-  { id: "blush", name: "樱花粉", cost: 0, desc: "默认的浅粉小蝶配色" },
-  { id: "peach", name: "蜜桃粉", cost: 180, desc: "暖一点的蜜桃粉" },
-  { id: "rose", name: "莓果粉", cost: 180, desc: "更浓一点的玫瑰粉" }
+  { id: "sky", name: "晴空蓝", cost: 0, desc: "默认的浅蓝星空配色" },
+  { id: "starry", name: "星河蓝", cost: 180, desc: "多一点薰衣草色的星河" },
+  { id: "moon", name: "月光蓝", cost: 180, desc: "更清冷的月光蓝" }
 ];
 
 export const SHOP_ITEMS = [

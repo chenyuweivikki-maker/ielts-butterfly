@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-蝶变 7.5 · 本地静态服务器 + Anthropic/OpenAI 兼容代理
+雅思神仙 · 本地静态服务器 + Anthropic/OpenAI 兼容代理
 
 用法:
     python3 server.py                 # http://127.0.0.1:4173
@@ -410,7 +410,7 @@ class Handler(BaseHTTPRequestHandler):
 
 def main() -> int:
     load_dotenv()
-    parser = argparse.ArgumentParser(description="蝶变 7.5 本地服务器")
+    parser = argparse.ArgumentParser(description="雅思神仙 本地服务器")
     parser.add_argument("--port", type=int, default=DEFAULT_PORT)
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--no-open", action="store_true")
@@ -418,7 +418,7 @@ def main() -> int:
     cfg = ai_env()
     server = ThreadingHTTPServer((args.host, args.port), Handler)
     url = f"http://{'127.0.0.1' if args.host in ('0.0.0.0', '::') else args.host}:{args.port}/"
-    print(f"\n🦋 蝶变 7.5 已启动：{url}")
+    print(f"\n🦋 雅思神仙 已启动：{url}")
     print(f"   AI: {'已配置 Key' if cfg['key'] else '未配置 Key（仍可使用本地模式）'} · 模型 {cfg['model']} · 格式 {cfg['format']} · 上游 {cfg['base']}")
     print("   按 Ctrl+C 结束\n")
     if not args.no_open:

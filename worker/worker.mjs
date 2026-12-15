@@ -1,5 +1,5 @@
 /**
- * 蝶变 7.5 · AI 代理 Worker（Cloudflare Workers）
+ * 雅思神仙 · AI 代理 Worker（Cloudflare Workers）
  *
  * 浏览器 → 这个 Worker → CCSub（Claude，Anthropic 格式）。
  * 默认只使用请求头 X-User-API-Key（App 设置里填的 CCSub Key），

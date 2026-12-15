@@ -1,6 +1,6 @@
 // Task screens: articles, listening, reading, writing, speaking, vocabulary,
 // paper practice and mock-test score sheets.
-import { getTask, getDay } from "./plan.js";
+import { getTask, getDay, TASKS } from "./plan.js";
 import { CONTENT } from "./content/index.js";
 import {
   getSubmission, saveSubmission, completeTask, isTaskDone, getState, tasksDoneForDay
@@ -58,10 +58,16 @@ function typePill(task) {
   return `<span class="type-pill">${icon(iconForType(task.type))}${esc(labelForType(task.type))}</span>`;
 }
 
+function diagnosticTasks() { return TASKS.filter((item) => item.diagnostic); }
+function diagnosticsPending() { return diagnosticTasks().some((item) => !isTaskDone(item.id)); }
+
 function topbar(task, done) {
+  const backToPlacement = (task.diagnostic || task.type === "booking") && diagnosticsPending();
+  const backHref = backToPlacement ? "#/placement" : "#/home";
+  const backLabel = backToPlacement ? "返回定位测" : "返回今日";
   return `
     <div class="task-top">
-      <a class="icon-btn" href="#/home" aria-label="返回今日">${icon("back")}</a>
+      <a class="icon-btn" href="${backHref}" aria-label="${backLabel}">${icon("back")}</a>
       <div class="tt-main">
         <div class="tt-kicker">DAY ${task.day} · ${esc(labelForType(task.type))}</div>
         <div class="tt-title">${esc(task.title)}</div>
@@ -126,29 +132,42 @@ function finishTask(root, taskId) {
 }
 
 function showSuccess(task, result) {
-  const next = nextIncomplete(task);
+  const pendingDiagnostics = diagnosticTasks().filter((item) => !isTaskDone(item.id));
+  const next = task.diagnostic ? pendingDiagnostics[0] || null : nextIncomplete(task);
   const badgeNames = (result.newBadges || []).map((id) => BADGES.find((b) => b.id === id)).filter(Boolean);
+  const lastDiagnostic = Boolean(task.diagnostic && !pendingDiagnostics.length);
   const body = `
     <div class="empty" style="padding:4px 0 8px">
       <img src="./assets/butterfly.svg" alt="" />
-      <h3>这一项完成啦</h3>
+      <h3>${lastDiagnostic ? "四项定位测完成啦" : "这一项完成啦"}</h3>
       <p>${esc(task.title)}</p>
+      ${lastDiagnostic ? `<p class="sub" style="margin-top:8px">听力、阅读、口语、写作都测完了，去看你的四科估分和起点。</p>` : (task.diagnostic ? `<p class="sub" style="margin-top:8px">定位测还剩 ${pendingDiagnostics.length} 项，完成后才会生成你的实际起点。</p>` : "")}
       <div class="cel-stats" style="margin-top:11px">
         <div class="cel-stat"><strong>+${result.taskReward}</strong><span>金币</span></div>
         <div class="cel-stat"><strong>${result.already ? "已计入" : "完成"}</strong><span>计划进度</span></div>
       </div>
       ${badgeNames.length ? `<p class="tiny" style="margin-top:10px">解锁徽章：${badgeNames.map((b) => esc(b.name)).join("、")}</p>` : ""}
     </div>`;
-  const footer = `${next
-    ? `<button class="btn btn-secondary" type="button" data-to-home>回今日</button><button class="btn btn-primary" type="button" data-to-next>下一项 ${icon("arrow")}</button>`
-    : `<button class="btn btn-primary btn-block" type="button" data-to-home>回今日</button>`}`;
+  let footer;
+  if (task.diagnostic) {
+    footer = lastDiagnostic
+      ? `<button class="btn btn-primary btn-block" type="button" data-to-placement>查看定位结果 ${icon("arrow")}</button>`
+      : `<button class="btn btn-secondary" type="button" data-to-placement>回定位测</button><button class="btn btn-primary" type="button" data-to-next>下一项 ${icon("arrow")}</button>`;
+  } else if (diagnosticsPending()) {
+    footer = `<button class="btn btn-primary btn-block" type="button" data-to-placement>回定位测 ${icon("arrow")}</button>`;
+  } else {
+    footer = `${next
+      ? `<button class="btn btn-secondary" type="button" data-to-home>回今日</button><button class="btn btn-primary" type="button" data-to-next>下一项 ${icon("arrow")}</button>`
+      : `<button class="btn btn-primary btn-block" type="button" data-to-home>回今日</button>`}`;
+  }
   openSheet({
-    title: "任务完成",
-    kicker: "TASK COMPLETE",
+    title: task.diagnostic ? (lastDiagnostic ? "定位测完成" : "定位测进度") : "任务完成",
+    kicker: task.diagnostic ? "PLACEMENT TEST" : "TASK COMPLETE",
     body,
     footer,
     onMount(sheet, close) {
       sheet.querySelector("[data-to-home]")?.addEventListener("click", () => { close(); location.hash = "#/home"; });
+      sheet.querySelector("[data-to-placement]")?.addEventListener("click", () => { close(); location.hash = "#/placement"; });
       sheet.querySelector("[data-to-next]")?.addEventListener("click", () => { close(); location.hash = `#/task/${next.id}`; });
     }
   });
@@ -166,6 +185,7 @@ function showCelebration(result, task) {
   const title = checkin.streak >= 60 ? "60 天，破茧成蝶了" : checkin.streak === 1 ? "第一片花瓣" : "今日打卡成功";
   const subtitle = mainGift?.line || "今天的小蝶，又往前飞了一点。";
   const root = document.getElementById("celebration-root");
+  const showPlacement = Boolean(task.diagnostic && !diagnosticsPending());
   root.innerHTML = `
     <div class="celebration" role="dialog" aria-modal="true" aria-label="今日打卡成功">
       <div class="confetti" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
@@ -186,7 +206,7 @@ function showCelebration(result, task) {
         ${badgeNames.length ? `<p class="tiny" style="margin-top:10px">解锁徽章：${badgeNames.map((b) => esc(b.name)).join("、")}</p>` : ""}
         <div class="cel-actions">
           <button class="btn btn-secondary" type="button" data-celebrate-ai>去 AI 老师</button>
-          <button class="btn btn-primary" type="button" data-celebrate-home>收下，回今日</button>
+          <button class="btn btn-primary" type="button" data-celebrate-home>${showPlacement ? "看定位结果" : "收下，回今日"}</button>
         </div>
       </div>
     </div>`;
@@ -196,7 +216,7 @@ function showCelebration(result, task) {
     document.body.classList.remove("no-scroll");
     if (go) location.hash = go;
   };
-  root.querySelector("[data-celebrate-home]")?.addEventListener("click", () => close("#/home"));
+  root.querySelector("[data-celebrate-home]")?.addEventListener("click", () => close(showPlacement ? "#/placement" : "#/home"));
   root.querySelector("[data-celebrate-ai]")?.addEventListener("click", () => close("#/ai"));
   root.querySelector("[data-celebrate-home]")?.focus();
 }

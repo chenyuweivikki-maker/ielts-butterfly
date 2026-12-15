@@ -42,7 +42,7 @@ function createDefaultState(now = todayISO()) {
         proxyUrl: ""
       },
       sound: true,
-      theme: "blush"
+      theme: "sky"
     },
     completedTasks: {},
     submissions: {},
@@ -51,7 +51,7 @@ function createDefaultState(now = todayISO()) {
     coins: 0,
     ledger: [],
     inventory: { repairCards: 0 },
-    themes: ["blush"],
+    themes: ["sky"],
     badges: {},
     milestones: {},
     gifts: [],
@@ -80,12 +80,12 @@ function normalizeState(saved) {
   const merged = mergeDeep(base, saved || {});
   merged.version = 1;
 
-  // Soft migration from the first whale/blue build to the pink butterfly skins (storage key stays for now).
-  const themeMap = { sky: "blush", mint: "peach", sunset: "rose" };
-  merged.themes = [...new Set(["blush", ...(Array.isArray(merged.themes) ? merged.themes : []).map((id) => themeMap[id] || id)])]
+  // Soft migration from earlier blue/pink theme builds to the current blue starry skins.
+  const themeMap = { blush: "sky", peach: "starry", rose: "moon", mint: "starry", sunset: "moon" };
+  merged.themes = [...new Set(["sky", ...(Array.isArray(merged.themes) ? merged.themes : []).map((id) => themeMap[id] || id)])]
     .filter((id) => THEMES.some((theme) => theme.id === id));
   merged.settings.theme = themeMap[merged.settings.theme] || merged.settings.theme;
-  if (!merged.themes.includes(merged.settings.theme)) merged.themes.push(merged.settings.theme || "blush");
+  if (!merged.themes.includes(merged.settings.theme)) merged.themes.push(merged.settings.theme || "sky");
 
   // Guard against malformed imports.
   merged.completedTasks = merged.completedTasks && typeof merged.completedTasks === "object" ? merged.completedTasks : {};
@@ -114,7 +114,7 @@ function normalizeState(saved) {
     merged.setup.baseline[key] = clampBand(merged.setup.baseline?.[key] ?? INITIAL_BASELINE[key]);
   }
   merged.setup.goalMinutes = Math.max(30, Math.min(240, Number(merged.setup.goalMinutes) || 60));
-  if (!merged.settings.theme || !merged.themes.includes(merged.settings.theme)) merged.settings.theme = "blush";
+  if (!merged.settings.theme || !merged.themes.includes(merged.settings.theme)) merged.settings.theme = "sky";
   return merged;
 }
 

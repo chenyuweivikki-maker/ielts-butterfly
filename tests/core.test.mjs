@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   overallBand, listeningBand, readingBand, normalizeAnswer, isAnswerCorrect,
-  calcCurrentStreak, calcBestStreak, addDays, diffDays, TARGET_SUM, TARGET_COMBO, EXAM_DEFAULTS
+  calcCurrentStreak, calcBestStreak, addDays, diffDays, TARGET_SUM, TARGET_COMBO, EXAM_DEFAULTS, THEMES
 } from "../js/core.js";
 import { PLAN, TASKS } from "../js/plan.js";
 import { DATA } from "../js/content/index.js";
@@ -34,6 +34,18 @@ test("plan has 60 days and 152 tasks, with 10 mock days and a booking task", () 
   assert.ok(booking);
   assert.equal(booking.day, 1);
   assert.equal(booking.id, "d01-5");
+});
+
+test("placement uses four diagnostic tasks from the first two days", () => {
+  const diagnostics = TASKS.filter((task) => task.diagnostic);
+  assert.deepEqual(diagnostics.map((task) => task.id), ["d01-2", "d01-3", "d01-4", "d02-1"]);
+  assert.deepEqual(diagnostics.map((task) => task.type), ["listening", "reading", "speaking", "writing"]);
+  assert.equal(diagnostics.reduce((sum, task) => sum + task.minutes, 0), 90);
+});
+
+test("the theme shop is the three light-blue skins", () => {
+  assert.deepEqual(THEMES.map((theme) => theme.id), ["sky", "starry", "moon"]);
+  assert.deepEqual(THEMES.map((theme) => theme.name), ["晴空蓝", "星河蓝", "月光蓝"]);
 });
 
 test("every day has tasks and every resource ref validates", () => {
