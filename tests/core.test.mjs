@@ -6,6 +6,7 @@ import {
 } from "../js/core.js";
 import { PLAN, TASKS, getDay, setFocusSkillOrder } from "../js/plan.js";
 import { DATA } from "../js/content/index.js";
+import { FOCUS_DRILLS, focusDrillFor } from "../js/content/focus.js";
 
 test("overall band follows IELTS rounding", () => {
   assert.equal(overallBand(7.25), 7.5);
@@ -54,6 +55,23 @@ test("placement-driven focus ordering moves weak-skill tasks first without movin
     setFocusSkillOrder(null);
   }
   assert.deepEqual(getDay(1).tasks.map((task) => task.type), ["article", "listening", "reading", "speaking", "booking"]);
+});
+
+test("optional focus drills have both levels for every skill and follow the weakest skill", () => {
+  assert.equal(FOCUS_DRILLS.length, 24);
+  for (const skill of ["listening", "reading", "writing", "speaking"]) {
+    for (const tier of ["foundation", "refine"]) {
+      assert.equal(FOCUS_DRILLS.filter((drill) => drill.skill === skill && drill.tier === tier).length, 3);
+    }
+  }
+  const ability = { diagnosticsDone: true, weakest: "speaking", gaps: { listening: 1, reading: 1, writing: 0.5, speaking: 1.5 } };
+  const first = focusDrillFor(ability, 1);
+  const second = focusDrillFor(ability, 2);
+  assert.equal(first.skill, "speaking");
+  assert.equal(first.tier, "foundation");
+  assert.notEqual(first.id, second.id);
+  const polish = focusDrillFor({ ...ability, weakest: "writing", gaps: { writing: 0.5 } }, 1);
+  assert.equal(polish.tier, "refine");
 });
 
 test("the theme shop is the three light-blue skins", () => {

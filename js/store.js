@@ -57,7 +57,8 @@ function createDefaultState(now = todayISO()) {
     gifts: [],
     aiHistory: [],
     aiReports: {},
-    reflections: {}
+    reflections: {},
+    focusLog: {}
   };
 }
 
@@ -378,6 +379,26 @@ export function useRepairCard(dateISO = todayISO()) {
   const newBadges = unlockBadges();
   saveState();
   return { ok: true, streak, newBadges };
+}
+
+export function getFocusLog(dateISO = todayISO()) {
+  return getState().focusLog?.[dateISO] || null;
+}
+
+export function completeFocus(dateISO = todayISO(), drillId = "") {
+  const s = getState();
+  const ability = getAbility();
+  if (!ability.diagnosticsDone) return { ok: false, error: "先完成四项定位测，再开启每日补弱。" };
+  if (s.focusLog?.[dateISO]) return { ok: true, already: true, coins: 0, skill: ability.weakest };
+  if (!s.focusLog) s.focusLog = {};
+  const now = nowISO();
+  const coins = 5;
+  s.focusLog[dateISO] = { at: now, skill: ability.weakest, drillId: String(drillId || ""), coins };
+  s.coins += coins;
+  s.ledger.push({ at: now, amount: coins, reason: "完成今日补弱", type: "focus" });
+  s.ledger = s.ledger.slice(-200);
+  saveState();
+  return { ok: true, already: false, coins, skill: ability.weakest };
 }
 
 export function buyShopItem(itemId) {

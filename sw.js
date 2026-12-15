@@ -1,4 +1,4 @@
-const CACHE_NAME = "ielts-shenxian-v2";
+const CACHE_NAME = "ielts-shenxian-v3";
 const CORE = [
   "./",
   "./index.html",
@@ -25,6 +25,7 @@ const CORE = [
   "./js/content/papers.js",
   "./js/content/resources.js",
   "./js/content/booking.js",
+  "./js/content/focus.js",
   "./assets/butterfly.svg",
   "./assets/apple-touch-icon.png",
   "./assets/icon-192.png",

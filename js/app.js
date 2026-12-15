@@ -4,10 +4,11 @@ import {
   setAISettings, setBooleanSetting, equipTheme, buyShopItem, useRepairCard,
   canRepairYesterday, getAbility, getStats, getBadgeList, todayContext,
   dateForPlanDay, tasksDoneForDay, isTaskDone, saveAIReport, clearAIHistory,
-  appendAIHistory, syncFocusSkillOrder
+  appendAIHistory, syncFocusSkillOrder, getFocusLog, completeFocus
 } from "./store.js";
 import { PLAN, TASKS, PHASES, WEEKS, phaseOf, weekOf, getDay, getTask } from "./plan.js";
 import { DATA } from "./content/index.js";
+import { focusDrillFor } from "./content/focus.js";
 import {
   SHOP_ITEMS, THEMES, TARGET_COMBO, TARGET_SUM, SKILL_META, TYPE_META,
   WEEKDAYS_CN, parseISO, formatDateCN, formatDateLong, formatShortDate,
@@ -26,7 +27,7 @@ const app = $("#app");
 const view = $("#view");
 const tabbar = $("#tabbar");
 const ROUTE_MAIN = new Set(["home", "plan", "ai", "me"]);
-const ROUTE_FOCUS = new Set(["task", "settings", "resources", "placement"]);
+const ROUTE_FOCUS = new Set(["task", "settings", "resources", "placement", "focus"]);
 
 let lastRoute = null;
 let chatBusy = false;
@@ -41,7 +42,7 @@ function routeInfo() {
   const raw = (location.hash || "#/home").replace(/^#\/?/, "");
   const parts = raw.split("/");
   let name = parts[0] || "home";
-  if (!["home", "plan", "ai", "me", "task", "settings", "resources", "placement"].includes(name)) name = "home";
+  if (!["home", "plan", "ai", "me", "task", "settings", "resources", "placement", "focus"].includes(name)) name = "home";
   return { name, param: parts.slice(1).join("/") };
 }
 
@@ -280,6 +281,7 @@ function renderHome() {
     </div>
     ${diagnosisBannerHTML(ability)}
     ${bookingBannerHTML(ctx)}
+    ${focusCardHTML(ability, ctx)}
     <div class="sec-head"><h2>${active || ctx.mode === "before" ? "今日任务" : "计划收尾"}</h2>${active ? `<a class="sec-link" href="#/plan/${ctx.dayNo}">完整计划 ${icon("right")}</a>` : `<a class="sec-link" href="#/plan/60">回看计划 ${icon("right")}</a>`}</div>
     <div class="task-list">${tasksHTML}</div>
     <div class="card blue" style="margin-top:16px">
@@ -365,7 +367,7 @@ function renderPlacement() {
     <div class="card blue" style="margin-top:14px">
       <div class="kicker">YOUR NEXT MOVE</div>
       <h3 style="margin-top:4px">最该先补：${esc(skillLabel(ability.weakest))}</h3>
-      <p class="sub" style="margin-top:5px">你的起点已经用四项摸底的实际结果替换了背景预估。之后的今日复盘、能力估算和小蝶老师，都会以这组分数为起点；每天的技能练习会尽量先排你最弱的一科。</p>
+      <p class="sub" style="margin-top:5px">你的起点已经用四项摸底的实际结果替换了背景预估。之后的今日复盘、能力估算和小蝶老师，都会以这组分数为起点；每天的技能练习会尽量先排你最弱的一科，并生成一条可选的 10 分钟补弱。</p>
       <div class="placement-gaps">${gapPills}</div>
       <div class="placement-actions">
         <a class="btn btn-primary btn-block" href="#/home">进入我的 60 天计划 ${icon("arrow")}</a>
@@ -419,6 +421,75 @@ function renderPlacement() {
     } catch {
       toast("复制失败，可以截图结果页。");
     }
+  });
+}
+
+
+// ---------- optional daily focus ----------
+
+function focusCardHTML(ability, ctx) {
+  const drill = focusDrillFor(ability, ctx.dayNo);
+  if (!drill) return "";
+  const done = Boolean(getFocusLog(ctx.date));
+  const meta = SKILL_META[ability.weakest];
+  return `
+    <a class="focus-card ${done ? "done" : ""}" href="#/focus">
+      <span class="focus-ico">${icon(meta.icon)}</span>
+      <span class="grow">
+        <span class="kicker">OPTIONAL EXTRA · ${esc(meta.label)}补弱</span>
+        <strong>${esc(drill.title)}</strong>
+        <small>${drill.minutes} 分钟 · ${done ? "今天已完成" : "完成后 +5 金币"}</small>
+      </span>
+      ${icon("right")}
+    </a>`;
+}
+
+function renderFocus() {
+  const ability = getAbility();
+  const ctx = todayContext();
+  const drill = focusDrillFor(ability, ctx.dayNo);
+  if (!drill) {
+    view.innerHTML = `
+      ${focusTopbar("DAILY FOCUS", "今日补弱", "#/home", "返回今日")}
+      <div class="task-body">
+        <div class="card"><h1>先完成定位测</h1><p class="sub">四项定位测完成后，才会按你最弱的一科生成每日补弱练习。</p><a class="btn btn-primary btn-sm" href="#/placement">去定位测</a></div>
+      </div>`;
+    return;
+  }
+  const done = getFocusLog(ctx.date);
+  const meta = SKILL_META[ability.weakest];
+  const target = ctx.day.tasks.find((task) => abilitySkillOf(task) === ability.weakest);
+  view.innerHTML = `
+    ${focusTopbar("DAILY FOCUS", "今日补弱", "#/home", "返回今日")}
+    <div class="task-body">
+      <div class="task-heading">
+        <div class="article-meta">
+          <span class="type-pill">${icon(meta.icon)}${esc(meta.label)}</span>
+          <span class="pill">${icon("clock")}${drill.minutes} 分钟</span>
+          <span class="pill">${icon("coin")}+5</span>
+        </div>
+        <h1>${esc(drill.title)}</h1>
+        <p class="sub">${esc(drill.why)}</p>
+      </div>
+      ${done ? `<div class="info-note" style="margin-bottom:12px">${icon("check")} 今天已经完成这次补弱。可以做，但不用重复领金币。</div>` : ""}
+      <div class="card">
+        <div class="section-label">${icon("compass")} 今日怎么练</div>
+        <ol class="focus-steps">${drill.steps.map((step) => `<li>${esc(step)}</li>`).join("")}</ol>
+      </div>
+      <div class="card blue">
+        <div class="kicker">TODAY'S WIN</div>
+        <p class="sub" style="margin-top:5px">${esc(drill.win)}</p>
+      </div>
+      ${target ? `<a class="focus-target" href="#/task/${target.id}">${icon("right")} 配今天的任务：${esc(target.title)}</a>` : ""}
+      ${!done ? `<div class="task-sticky-action"><div class="task-actions"><button class="btn btn-primary btn-block" type="button" data-complete-focus>${icon("check")} 完成今日补弱 +5 金币</button></div></div>` : ""}
+      <p class="foot-note">这是可选的加练，不替代 60 天核心任务，也不影响打卡。时间不够就跳过，优先完成当天任务。</p>
+    </div>`;
+  view.querySelector("[data-complete-focus]")?.addEventListener("click", () => {
+    const res = completeFocus(ctx.date, drill.id);
+    if (!res.ok) { toast(res.error || "现在还不能完成"); return; }
+    if (!res.already && getState().settings.sound) playChime("success");
+    toast(res.already ? "今天的补弱已经完成了。" : "补弱完成，+5 金币。");
+    renderRoute({ keepScroll: true });
   });
 }
 
@@ -481,6 +552,7 @@ function renderPlan() {
   const route = routeInfo();
   const state = getState();
   const ctx = todayContext();
+  const ability = getAbility();
   const today = ctx.date;
   const currentDay = ctx.mode === "active" ? ctx.dayNo : ctx.mode === "after" ? 60 : 1;
   const selected = Math.min(60, Math.max(1, Number(route.param) || currentDay));
@@ -522,8 +594,9 @@ function renderPlan() {
         <div class="meta"><span>已完成 ${stats.tasks} / ${totalTasks} 个任务</span><span>${progressPct}%</span></div>
       </div>
     </div>
-    ${diagnosisBannerHTML(getAbility())}
+    ${diagnosisBannerHTML(ability)}
     ${bookingBannerHTML(ctx)}
+    ${focusCardHTML(ability, ctx)}
     ${planDetail(selectedDay, ctx, state, today)}
     <div class="sec-head"><h2>9 周路线</h2><a class="sec-link" href="#/resources">资料与真题 ${icon("right")}</a></div>
     ${weeksHTML}
@@ -1212,7 +1285,8 @@ function updateDocumentTitle(name) {
     task: "今日学习 · 雅思神仙",
     settings: "设置 · 雅思神仙",
     resources: "资料与真题 · 雅思神仙",
-    placement: "水平定位 · 雅思神仙"
+    placement: "水平定位 · 雅思神仙",
+    focus: "今日补弱 · 雅思神仙"
   };
   document.title = titles[name] || titles.home;
 }
@@ -1266,6 +1340,8 @@ function renderRoute(opts = {}) {
       renderResources();
     } else if (next.name === "placement") {
       renderPlacement();
+    } else if (next.name === "focus") {
+      renderFocus();
     }
   } catch (error) {
     console.error(error);
