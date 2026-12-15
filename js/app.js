@@ -827,13 +827,13 @@ function renderSettings() {
             </div>
             <div class="form-field">
               <label for="ai-proxy">AI 代理地址</label>
-              <input id="ai-proxy" type="url" value="${esc(ai.proxyUrl || "")}" placeholder="留空 = 本机 /api" autocomplete="off" />
+              <input id="ai-proxy" type="url" value="${esc(ai.proxyUrl || "")}" placeholder="https://你的代理.workers.dev" autocomplete="off" />
             </div>
           </div>
           <div class="form-field">
             <label for="ai-key">CCSub API Key（可选，只保存在本机）</label>
             <input id="ai-key" type="password" placeholder="${status.hasStoredKey ? "本机已保存，留空则不修改" : "sk-..."}" autocomplete="off" spellcheck="false" />
-            <div class="hint">${status.hasKey ? `当前 Key 来源：${status.hasStoredKey ? "本机" : "代理环境变量"}。` : "Key 可以填在这里，也可以放在 server.py / Worker 的环境变量里。公网环境推荐放代理里，不要放在前端。"} 导出备份时会自动去掉 Key。</div>
+            <div class="hint">${status.hasKey ? `当前 Key 来源：${status.hasStoredKey ? "本机" : "代理环境变量"}。` : "Key 可以填在这里，也可以放在 server.py 的环境变量里。公网版请填 Worker 的根地址（不要加 /api/ai），Key 放在这里，只保存在当前浏览器。"} 导出备份时会自动去掉 Key。</div>
           </div>
           <p class="desc" style="margin-top:9px">本机部署：在项目里创建 <b>.env</b>，再由 <b>server.py</b> 代理；公网静态页需要单独的 AI 代理（见 README）。当前代理：${esc(proxyText)}；CCSub 上游地址：<b>${esc(ai.baseUrl || "https://www.ccsub.net")}</b>。</p>
           <div class="code-line">AI_API_KEY=sk-...<br>AI_BASE_URL=https://www.ccsub.net<br>AI_MODEL=claude-sonnet-5-5<br>AI_FORMAT=anthropic</div>

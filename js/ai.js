@@ -245,6 +245,12 @@ export function learnerContext() {
   const completedNames = day ? day.tasks.filter((t) => s.completedTasks[t.id]).map((t) => t.title) : [];
   const pendingNames = day ? day.tasks.filter((t) => !s.completedTasks[t.id]).map((t) => t.title) : [];
   const targetCombo = `听力 ${TARGET_COMBO.listening} / 阅读 ${TARGET_COMBO.reading} / 写作 ${TARGET_COMBO.writing} / 口语 ${TARGET_COMBO.speaking}（合计 ${TARGET_COMBO.listening + TARGET_COMBO.reading + TARGET_COMBO.writing + TARGET_COMBO.speaking}）`;
+  const latestFeedback = (type) => Object.values(s.submissions)
+    .filter((sub) => sub.type === type && sub.feedback && Number.isFinite(Number(sub.feedback.overall)))
+    .sort((a, b) => String(a.at || "").localeCompare(String(b.at || "")))
+    .slice(-1)[0];
+  const recentWriting = latestFeedback("writing");
+  const recentSpeaking = latestFeedback("speaking");
   const lines = [
     `目标：雅思总分 ${s.setup.targetOverall}，目标组合：${targetCombo}。`,
     `背景：${s.setup.background}。`,
@@ -253,7 +259,8 @@ export function learnerContext() {
     `今日提示：${day?.tip || "—"}`,
     `当前估分：听力 ${ability.bands.listening}、阅读 ${ability.bands.reading}、写作 ${ability.bands.writing}、口语 ${ability.bands.speaking}，总分约 ${ability.overall}；四科合计 ${ability.sum}（目标合计 29.5）。`,
     `预估来源：${Object.entries(ability.sources).map(([k, v]) => `${k}=${v}`).join("；")}；置信度：${ability.confidence}。`,
-    `弱项优先级：${ability.weakest}；累计完成 ${stats.tasks} 个任务，约 ${formatMinutes(stats.minutes)}，连续打卡 ${currentStreak()} 天。`
+    `弱项优先级：${ability.weakest}；累计完成 ${stats.tasks} 个任务，约 ${formatMinutes(stats.minutes)}，连续打卡 ${currentStreak()} 天。`,
+    `最近写作反馈：${recentWriting ? `${recentWriting.feedback.overall} 分 · ${recentWriting.feedback.headline || ""}` : "暂无"}；最近口语反馈：${recentSpeaking ? `${recentSpeaking.feedback.overall} 分 · ${recentSpeaking.feedback.headline || ""}` : "暂无"}。`
   ];
   if (ctx.mode === "after") lines.push("60 天主计划已经走完，现在是考前/考后复盘模式。");
   return lines.join("\n");
