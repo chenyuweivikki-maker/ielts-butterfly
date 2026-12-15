@@ -15,7 +15,7 @@ export const RESOURCES = {
         {
           id: "cam20", tag: "加练", title: "Cambridge IELTS 20 Academic",
           detail: "2025 年出版。计划第 58 天使用 Test 1 听力；如果没有，可改用剑桥 21 Test 4 的听力重做或官方免费听力练习。",
-          url: "https://www.cambridge.org/ag/cambridgeenglish/catalog/cambridge-english-exams-ielts/ielts-20-practice-tests"
+          url: "https://www.cambridge.org/gb/cambridgeenglish/catalog/cambridge-english-exams-ielts/ielts-20-practice-test"
         }
       ]
     },

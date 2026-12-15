@@ -1,0 +1,8 @@
+#!/bin/bash
+URL="https://chenyuweivikki-maker.github.io/ielts-whale/"
+CHROME="/Applications/Google Chrome.app"
+if [ -d "$CHROME" ]; then
+  open -na "$CHROME" --args --app="$URL" --window-size=500,860
+else
+  open "$URL"
+fi

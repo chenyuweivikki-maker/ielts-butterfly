@@ -477,16 +477,19 @@ function writingGuideHTML(content) {
     </details>`;
 }
 
-function setupCountdown(button, seconds) {
+function setupCountdown(button, seconds, options = {}) {
   if (!button) return;
   const display = button.querySelector("[data-timer-time]");
   const label = button.querySelector("[data-timer-label]");
+  const idleLabel = options.idleLabel || "开始";
+  const doneMessage = options.doneMessage || "时间到，开始检查：审题、段落、语法和拼写。";
   let remaining = seconds;
   let running = false;
+  let started = false;
   let timer = null;
   const paint = () => {
     if (display) display.textContent = clock(remaining);
-    if (label) label.textContent = running ? "暂停" : remaining <= 0 ? "时间到" : remaining === seconds ? "开始" : "继续";
+    if (label) label.textContent = running ? "暂停" : remaining <= 0 ? "时间到" : started ? "继续" : idleLabel;
     button.classList.toggle("running", running);
   };
   const tick = () => {
@@ -497,13 +500,14 @@ function setupCountdown(button, seconds) {
       clearInterval(timer);
       timer = null;
       paint();
-      toast("时间到，开始检查：审题、段落、语法和拼写。", 3200);
+      toast(doneMessage, 3200);
       return;
     }
     paint();
   };
   button.addEventListener("click", () => {
     if (remaining <= 0) return;
+    started = true;
     running = !running;
     if (running && !timer) timer = setInterval(tick, 1000);
     if (!running && timer) { clearInterval(timer); timer = null; }
@@ -689,6 +693,7 @@ function renderSpeaking(root, task, item, submission, done) {
         ${cuesHTML(item)}
         ${speakingGuideHTML(item)}
         <div class="recorder" data-recorder>
+          ${item.prepSeconds ? `<button class="timer-chip" type="button" data-prep-timer style="margin-bottom:8px">${icon("clock")}<span data-timer-time>${clock(item.prepSeconds)}</span><span data-timer-label>开始准备</span></button>` : ""}
           <div class="rec-state" data-rec-state>点一下，开始说</div>
           <div class="rec-time" data-rec-time>00:00</div>
           <div class="rec-hint" data-rec-hint>目标约 ${Math.round(item.speakSeconds)} 秒 · 录音只在本次打开期间可回听</div>
@@ -721,6 +726,9 @@ function renderSpeaking(root, task, item, submission, done) {
   };
   paintCount();
   textarea?.addEventListener("input", paintCount);
+  if (item.prepSeconds) {
+    setupCountdown(root.querySelector("[data-prep-timer]"), item.prepSeconds, { idleLabel: "开始准备", doneMessage: "准备时间到，开始说。" });
+  }
 
   if (recorderRoot) {
     recorder = setupRecorder(recorderRoot, {

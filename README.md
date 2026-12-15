@@ -1,0 +1,215 @@
+# 鲸跃 7.5 · 60 天雅思备考 PWA
+
+> 一只小鲸，陪你用 60 天每天约 1 小时，向雅思 7.5 游过去。  
+> 专为 iPhone 15 Pro Max 做的单页 PWA：计划、听说读写任务、真题日、打卡金币、连续天数、礼物、徽章和 Claude AI 老师。
+
+**线上地址**：https://chenyuweivikki-maker.github.io/ielts-whale/  
+**仓库**：https://github.com/chenyuweivikki-maker/ielts-whale  
+**Mac 桌面启动器**：`~/Desktop/鲸跃 7.5.app`（源码在 `desktop/鲸跃 7.5.app`）  
+**详细计划（可打印）**：[`docs/60天学习计划.md`](./docs/60天学习计划.md)
+
+![首页预览](./preview.png)
+
+---
+
+## 先说清楚：这个 App 能做什么、不能保证什么
+
+- 你的背景是专八 60、四六级 500+、发音尚可但很少开口、听力久未练，阅读写作相对强但没有系统学过雅思。
+- 计划的起始估分是 **听 6.0 / 读 7.0 / 写 6.5 / 说 5.5，总分约 6.5**；做完 Day 1–2 的摸底后会更新。
+- 目标组合建议 **听 7.5 / 读 8.0 / 写 7.0 / 说 7.0，合计 29.5**。雅思总分是四科平均后进位；四科合计 29.0 是擦线。
+- **没有人能保证你 60 天后一定 7.5**。这个 App 保证的是：每天打开就知道做什么、怎么打卡、错在哪、下一步做什么。1 小时是这条计划的底线；如果某天能多给 15–20 分钟，优先加在听力或口语。
+- App 内的练习题是**原创仿真题**，不是考场原题。剑桥真题需要购买纸质书；资料页给出了官方购买/免费练习链接。
+- AI 评分是练习参考，不是官方成绩；口语发音项无法仅凭转写准确判断，App 会明确提醒你回听录音。
+
+## 60 天计划怎么排
+
+| 阶段 | 天数 | 主题 | 重点 |
+|---|---|---|---|
+| 1 · 找坐标 | Day 1–7 | 诊断与题型地图 | 四科摸底、T/F/NG、Part 1、Task 2 骨架 |
+| 2 · 补短板 | Day 8–21 | 听力与口语先成形 | Part 2 故事线、Part 4 笔记、Task 2 全文 |
+| 3 · 合起来 | Day 22–35 | 限时、Task 1 与 Part 2 | 图表题、地图/流程、限时写作、口语 Part 3 |
+| 4 · 上真题 | Day 36–49 | 每周一套，拆开吃透 | 每周一次 L+R 或 W+S，周一复盘 |
+| 5 · 收口 | Day 50–60 | 全真冲刺与考前 24 小时 | 剑桥 21 Test 4、剑桥 20 听力、终局模考 |
+
+- 普通日 **约 55–65 分钟**；个别长练日 70–80 分钟。
+- 真题日 **90–110 分钟**，建议放周末或拆成两天。
+- Week 1 的 Day 1 先把四项摸底拆开：Day 1 听/读/说，Day 2 写作，避免第一天过载。
+- 每天的任务都写在 App 的「今日任务」里；计划页能看完整 60 天。
+- 内置 27 个写作任务（16 个 Task 2 + 11 个 Task 1）、8 套听力、4 篇阅读、24 组口语、8 组语块、11 张方法卡；计划排入了其中 15 个 Task 2。
+- 10 个真题/模考日全部标在日历上：Day 7/14/21/28/35/42/49/56/58/59。
+
+## 学习资料（2026-12-15 核对）
+
+| 用途 | 资料 | 说明 |
+|---|---|---|
+| 主用真题 | **Cambridge IELTS 21 Academic**（2026 年 7 月出版） | 4 套完整学术类真题；Day 7/14/21/28/35/42/49/56 使用 Test 1–4 |
+| 加练真题 | **Cambridge IELTS 20 Academic**（2025 年 7 月出版） | Day 58 使用 Test 1 听力；没有就换官方免费练习。[购买/查看](https://www.cambridge.org/gb/cambridgeenglish/catalog/cambridge-english-exams-ielts/ielts-20-practice-test) |
+| 官方免费 | [British Council Academic 免费练习](https://takeielts.britishcouncil.org/prepare/ielts-free-practice-mock-tests/academic) | 听说读写题型和 Mini Mock |
+| 官方样题 | [IELTS Sample Test Questions](https://ielts.org/take-a-test/preparation-resources/sample-test-questions) | 核对真实题型 |
+| 评分标准 | [British Council: How is IELTS assessed](https://takeielts.britishcouncil.org/results/how-is-ielts-assessed) | 四项 Band descriptors |
+| 官方教师指南 | [IELTS Teachers' Guide](https://ielts.org/cdn/ielts-downloadable-assets/ielts-guidance-and-support/ielts-for-teachers/ielts-teachers-guide.pdf) | 写作/口语描述摘要 |
+| 近期话题 | [IELTS-Blog Recent Exams](https://www.ielts-blog.com/category/recent-ielts-exams/) | 非官方回忆，只用来了解话题分布，不背答案 |
+
+买书链接和这些资料都在 App 的「资料与真题」页里。剑桥 21 的出版信息可查 [Cambridge University Press](https://www.cambridge.org/ga/cambridgeenglish/catalog/cambridge-english-exams-ielts/ielts-21-practice-tests)。
+
+## 功能
+
+- **首页**：今天第几天、距考试天数、今日任务进度、连续打卡、金币、当前估分、一键开始/继续。
+- **计划**：5 个阶段、9 周、60 天日历；点任意一天查看目标、任务和提醒。
+- **任务**：
+  - 方法课（带一个检查题）
+  - 听力（内嵌音频，可重播、变速、看原文）
+  - 阅读（原创学术文章 + 判断题/选择题/填空/匹配）
+  - 写作（Task 1 图表由 SVG 生成，Task 2；计时、字数统计、草稿保存）
+  - 口语（准备/回答提示，浏览器录音，可选转写；录音不上传）
+  - 语块闪卡 + 小测
+  - 真题日（记录剑桥听读分数/写作自评）
+  - 纸面/官方练习（步骤清单、外部链接、完成勾选）
+- **AI 老师**：
+  - 写作按 TR/TA、CC、LR、GRA 四项评分 + 逐句改写建议
+  - 口语按 FC、LR、GRA、Pronunciation 四项给反馈（发音只能保守估计并明确说明）
+  - 每日复盘、明日建议、聊天追问
+  - 默认接 **Claude Sonnet 5.5**，通过 CCSub 中转；模型和接口格式可在设置里改
+  - **无 Key 时自动回退本地估算，并标明“本地估算 · 非官方”**
+- **游戏化**：完成任务得金币、完成当日全部任务自动打卡、连续天数、里程碑礼物、14 个徽章、皮肤小铺、补签卡。
+- **数据**：全部存在当前浏览器 `localStorage`；设置里能导出/导入 JSON（导出会去掉 API Key）、清空数据。
+- **PWA**：离线壳（导航 network-first、静态 cache-first、API 不缓存）；iPhone 可加到主屏幕；有启动图和安全区适配。
+
+## 手机上怎么装（iPhone 15 Pro Max）
+
+1. 用 Safari 打开：https://chenyuweivikki-maker.github.io/ielts-whale/
+2. 点底部分享按钮 → **添加到主屏幕** → 添加。
+3. 从主屏幕打开，才是 standalone 模式；建议第一次先在联网状态打开，让离线壳缓存好。
+4. App 内更新缓存：每次发版会改 `sw.js` 的 `CACHE_NAME`；如果看到旧界面，关掉后台再打开，或在 Safari 网站数据里清除该站点。
+
+麦克风录音需要 HTTPS（线上地址是 HTTPS）；如果没有麦克风权限，也可以直接用键盘语音输入或手动输入口语转写。AI 只能看到转写文字，不会收到录音。
+
+## 在本机运行
+
+```bash
+cd ielts-whale
+python3 server.py
+# 打开 http://127.0.0.1:4173/
+```
+
+- `server.py` 只监听 `127.0.0.1`；会阻止访问 `.env`、`server.py`、`scripts/` 等。
+- 双击 `start.command` 也可以启动。
+- `--port 4176`、`--no-open` 可用；`--host 0.0.0.0` 可以让同 Wi-Fi 的手机访问，但 iOS 麦克风和部分功能仍建议 HTTPS。
+
+## 接入 CCSub / Claude
+
+### 方式 A：本机 server.py（最简单）
+
+在项目目录创建 `.env`：
+
+```dotenv
+AI_API_KEY=sk-your-ccsub-key
+AI_BASE_URL=https://www.ccsub.net
+AI_MODEL=claude-sonnet-5-5
+AI_FORMAT=anthropic
+```
+
+重新启动 `server.py`。页面里 `/api/status` 会显示已配置 Key，AI 老师自动可用。
+
+- 也支持 OpenAI 兼容格式：`AI_FORMAT=openai`，并把 `AI_BASE_URL` 设为对应 base，例如 `https://www.ccsub.net/api/v1`。
+- Key 也可以在 App 的「我的 → 设置 → AI 老师」里填写；它只存当前浏览器，并通过 `X-User-API-Key` 发给本机代理。
+- CCSub 的 Anthropic 接口默认 Base URL 是 `https://www.ccsub.net`，不要加 `/v1`。文档：https://www.ccsub.net/docs
+
+### 方式 B：公网静态页（需要 AI 代理）
+
+GitHub Pages 是纯静态，浏览器直连 CCSub 会被 CORS 拦住；所以公网版需要一个代理。仓库里已经带了 Cloudflare Worker：
+
+```bash
+cd worker
+npm install
+npx wrangler login          # 或 npx wrangler deploy --temporary
+npx wrangler deploy
+```
+
+部署后把 Worker URL 填进 App 的「设置 → AI 代理地址」即可，例如：
+
+```text
+https://ielts-whale-ai.你的子域.workers.dev
+```
+
+- Worker 默认接收 App 发来的 `X-User-API-Key`，用它调用 CCSub；**不需要在 Worker 里存 Key**。
+- 也可以设置 `AI_API_KEY` secret，但这会让知道 Worker URL 的任何人消耗你的额度；公开部署时更推荐让用户在 App 里填自己的 Key。
+- `worker/wrangler.jsonc` 里默认 `AI_BASE_URL=https://www.ccsub.net`、`AI_MODEL=claude-sonnet-5-5`、`AI_FORMAT=anthropic`。
+- `wrangler api` 的临时账户/认领流程见 https://developers.cloudflare.com/workers/platform/claim-deployments/；认领后才能长期保留。
+- **尚未配置**：目前仓库里没有真实 CCSub Key，也没有把公网 Worker 的地址写成默认值；线上版在设置之前会以本地估算运行。把 Key 给我，或按上面步骤部署/填写后即可点亮。
+
+### 安全
+
+- 不要把真实 Key 提交到 Git；`.env`、`.dev.vars` 已在 `.gitignore`。
+- 导出备份会自动清空 `settings.ai.apiKey`。
+- 页面不引第三方统计、广告或外部字体；音频、图标全部本地化。
+- 服务端/Worker 不记录提示词正文和 Key。
+
+## 数据在哪里
+
+- 键：`localStorage["ielts-whale-v1"]`。
+- 换设备前在「设置 → 数据与备份」导出 JSON，在新设备导入。
+- 数据包含：任务完成、提交/反馈、打卡、金币流水、徽章、里程碑、AI 对话和复盘、设置、反思。
+- 清空全部数据需要二次确认；导出/导入都在本机完成。
+
+## 验证记录
+
+- Plan 校验：60 天、151 个任务；普通日平均约 59 分钟（真题/长练日更长）。
+- 430×932、DPR 3 下 Chrome headless 完整跑过：首页 → 方法课 → 听力 6/6 → 阅读 6/6 → 口语本地反馈 → 完成全部任务 → 打卡弹层 → 刷新后连续天数和金币仍在。
+- 另外验证过：写作本地/AI 批改、口语 AI 反馈、每日复盘、Mock 记分（听力 34 / 阅读 35 → 7.5 / 8.0）、金币小铺、补签卡、主题、导出/导入、Service Worker 离线。
+- 360px 宽：无横向溢出，输入框字号 16px，iOS 不自动放大。
+- AI 代理：本地 mock 上游验证过 chat、写作 JSON、口语 JSON、每日复盘、连接测试；客户端填 Key（不写 `server.py` 的 env）也走通了。
+- 离线：注册 Service Worker 后断网刷新仍能打开首页和听力任务，音频缓存 200。
+- PWA 资源：manifest、SW、图标、启动图、音频、地图都返回 200。
+- 公网：https://chenyuweivikki-maker.github.io/ielts-whale/ 已上线并检查。
+
+## 目录
+
+```text
+ielts-whale/
+  index.html                 页面壳 + SVG 图标
+  manifest.webmanifest       PWA manifest
+  sw.js                      离线壳
+  server.py                  本地静态服务器 + AI 代理
+  css/styles.css             移动优先样式
+  js/app.js                  首页/计划/AI/我的/设置/资料页
+  js/plan.js                 60 天计划数据与校验
+  js/store.js                本地持久化、打卡、金币、能力估算
+  js/ai.js                   Claude 调用 + 本地兜底
+  js/tasks.js                各类任务页面
+  js/core.js                 日期、分数换算、奖励定义
+  js/ui.js / charts.js / audio.js / recorder.js
+  js/content/                原创题库与方法课
+  data/listening.json        听力脚本源文件
+  scripts/make_listening.py  生成听力音频和 JS 模块
+  scripts/make_icons.py      生成图标和启动图
+  assets/                    图标、音频、地图
+  worker/                    Cloudflare Worker AI 代理
+  docs/60天学习计划.md        可打印的详细计划
+  desktop/                   Mac 图标、icns、启动器
+```
+
+## 本地测试
+
+```bash
+node --test tests/core.test.mjs
+```
+
+覆盖分数进位、听读换算、计划完整性、答案规范化、连续打卡和 7.5 目标组合。
+
+## 重新生成资源
+
+```bash
+python3 scripts/make_listening.py l1 l2 l3 l4 l5 l6 l7 l8   # 需要 macOS say + afconvert
+python3 scripts/make_icons.py                              # 需要 rsvg-convert + iconutil
+node scripts/make_plan_md.mjs                              # 重新生成 docs/60天学习计划.md（若加了脚本）
+```
+
+## 已知限制
+
+- 没有账号/云同步；数据只在这个浏览器里。请用备份。
+- 语音转写依赖浏览器能力（Chrome/部分 Safari），不可用时会提示；可以手动/键盘语音输入转写。录音不保存到磁盘，只在本次打开期间可回听。
+- AI 评分不是官方评分；口语发音项永远是估算。模型偶发不稳定时 App 会回退本地并标注。
+- 阅读/听力文章的“原文”是原创仿真文章，不是剑桥文章。
+- **线上 AI 代理尚未配置默认 URL 和真实 Key**；需要按上面的“方式 B”完成。静态版当前会自动用本地估算，功能不崩。
+- 7.5 是一个有挑战的目标；请用真题分数校准，不要只看 App 内部估分。
