@@ -9,7 +9,7 @@ import {
   clampBand, overallBand, safeStorageGet, safeStorageSet, SHOP_ITEMS, THEMES, BADGES
 } from "./core.js";
 
-const STORAGE_KEY = "ielts-whale-v1";
+const STORAGE_KEY = "ielts-butterfly-v1";
 let state = null;
 let memoryBackup = null;
 

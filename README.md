@@ -3,8 +3,8 @@
 > 一只小蝶，陪你用 60 天每天约 1 小时，破茧向雅思 7.5。  
 > 专为 iPhone 15 Pro Max 做的单页 PWA：计划、听说读写任务、真题日、打卡金币、连续天数、礼物、徽章和 Claude AI 老师。
 
-**线上地址**：https://chenyuweivikki-maker.github.io/ielts-whale/  
-**仓库**：https://github.com/chenyuweivikki-maker/ielts-whale  
+**线上地址**：https://chenyuweivikki-maker.github.io/ielts-butterfly/  
+**仓库**：https://github.com/chenyuweivikki-maker/ielts-butterfly  
 **Mac 桌面启动器**：`~/Desktop/蝶变 7.5.app`（源码在 `desktop/蝶变 7.5.app`）  
 **详细计划（可打印）**：[`docs/60天学习计划.md`](./docs/60天学习计划.md)
 
@@ -112,7 +112,7 @@
 
 ## 手机上怎么装（iPhone 15 Pro Max）
 
-1. 用 Safari 打开：https://chenyuweivikki-maker.github.io/ielts-whale/
+1. 用 Safari 打开：https://chenyuweivikki-maker.github.io/ielts-butterfly/
 2. 点底部分享按钮 → **添加到主屏幕** → 添加。
 3. 从主屏幕打开，才是 standalone 模式；建议第一次先在联网状态打开，让离线壳缓存好。
 4. App 内更新缓存：每次发版会改 `sw.js` 的 `CACHE_NAME`；如果看到旧界面，关掉后台再打开，或在 Safari 网站数据里清除该站点。
@@ -122,7 +122,7 @@
 ## 在本机运行
 
 ```bash
-cd ielts-whale
+cd ielts-butterfly
 python3 server.py
 # 打开 http://127.0.0.1:4173/
 ```
@@ -182,7 +182,7 @@ https://ielts-butterfly-ai.你的子域.workers.dev
 
 ## 数据在哪里
 
-- 键：`localStorage["ielts-whale-v1"]`。
+- 键：`localStorage["ielts-butterfly-v1"]`。
 - 换设备前在「设置 → 数据与备份」导出 JSON，在新设备导入。
 - 数据包含：任务完成、提交/反馈、打卡、金币流水、徽章、里程碑、AI 对话和复盘、设置、反思。
 - 清空全部数据需要二次确认；导出/导入都在本机完成。
@@ -197,12 +197,12 @@ https://ielts-butterfly-ai.你的子域.workers.dev
 - 离线：注册 Service Worker 后断网刷新仍能打开首页和听力任务，音频缓存 200。
 - PWA 资源：manifest、SW、图标、启动图、音频、地图都返回 200。
 - IDP 官方：2026-12-15 查询显示成都武侯 A 类 2027-02-13 14:00 尚有考位；BC/NEEA 官方 2027 年 1–3 月表里 2/13 无场次、最近 2/15。
-- 公网：https://chenyuweivikki-maker.github.io/ielts-whale/ 已上线并检查。
+- 公网：https://chenyuweivikki-maker.github.io/ielts-butterfly/ 已上线并检查。
 
 ## 目录
 
 ```text
-ielts-whale/
+ielts-butterfly/
   index.html                 页面壳 + SVG 图标
   manifest.webmanifest       PWA manifest
   sw.js                      离线壳
