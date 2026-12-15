@@ -1,4 +1,4 @@
-// 鲸跃 7.5 — shell, home, 60-day plan, AI teacher, profile, settings, resources.
+// 蝶变 7.5 — shell, home, 60-day plan, AI teacher, profile, settings, resources.
 import {
   initState, getState, exportPayload, importPayload, resetState, updateSetup,
   setAISettings, setBooleanSetting, equipTheme, buyShopItem, useRepairCard,
@@ -46,10 +46,11 @@ function routeInfo() {
 }
 
 function applyTheme() {
-  const theme = getState().settings.theme || "sky";
+  const theme = getState().settings.theme || "blush";
   document.body.dataset.theme = theme;
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute("content", theme === "mint" ? "#EEFBF7" : theme === "sunset" ? "#FFF7F2" : "#EAF7FF");
+  const colors = { blush: "#FFF6FA", peach: "#FFF7F1", rose: "#FFF4F8" };
+  if (meta) meta.setAttribute("content", colors[theme] || colors.blush);
 }
 
 function todayContextSafe() { return todayContext(); }
@@ -134,7 +135,7 @@ function homeHero(ctx, state, status, checkedIn, stats, ability) {
       ? "DAY 60+ · 主计划完成"
       : `DAY ${ctx.dayNo} / 60 · ${phaseOf(ctx.dayNo)?.name || ""}`;
   const title = ctx.mode === "before"
-    ? "先看一眼 60 天航线"
+    ? "先看一眼 60 天蝶变路线"
     : ctx.mode === "after"
       ? (ctx.examIn === 0 ? "今天考试，稳住节奏" : "60 天主计划已经走完")
       : (ctx.examIn === 0 ? "今天考试，稳住节奏" : day.title);
@@ -162,7 +163,7 @@ function homeHero(ctx, state, status, checkedIn, stats, ability) {
     </div>` : "";
   return `
     <div class="hero ${allDone ? "done" : ""}">
-      <img class="hero-whale" src="./assets/whale.svg" alt="" />
+      <img class="hero-butterfly" src="./assets/butterfly.svg" alt="" />
       <div class="hero-inner">
         <div class="hero-kicker">${icon("calendar")} ${esc(kicker)}</div>
         <div class="hero-count"><strong>${esc(String(countValue))}</strong><span>${esc(countLabel)}</span></div>
@@ -172,6 +173,29 @@ function homeHero(ctx, state, status, checkedIn, stats, ability) {
       <div class="hero-actions">${actions}</div>
       ${progress}
     </div>`;
+}
+
+function bookingBannerHTML(ctx) {
+  const state = getState();
+  const booking = TASKS.find((task) => task.type === "booking");
+  if (!booking || isTaskDone(booking.id)) return "";
+  if (ctx.date > state.setup.examDate) return "";
+  const deadlinePassed = ctx.date > state.setup.registrationDeadline;
+  const days = diffDays(ctx.date, state.setup.registrationDeadline);
+  const deadline = deadlinePassed
+    ? "报名已截止"
+    : days === 0
+      ? "今天是报名截止日"
+      : `报名截止 ${formatShortDate(state.setup.registrationDeadline)}（还剩 ${days} 天）`;
+  const note = deadlinePassed
+    ? "如果系统仍放开，立即去试；同时确认是否能改到后面的场次。"
+    : "IDP 2/13 14:00 成都武侯尚有考位；BC 2/13 无场次、最近 2/15。建议今天报。";
+  return `
+    <a class="booking-banner ${deadlinePassed ? "urgent" : ""}" href="#/task/${booking.id}" data-booking-banner>
+      <span class="booking-ico">${icon("calendar")}</span>
+      <span class="grow"><span class="kicker">EXAM BOOKING · ${esc(state.setup.examCity)}</span><strong>考试 ${esc(formatShortDate(state.setup.examDate))} · 先把考位占住</strong><small>${deadline} · ${note}</small></span>
+      <span class="booking-go">${icon("right")}</span>
+    </a>`;
 }
 
 function renderHome() {
@@ -226,8 +250,8 @@ function renderHome() {
   view.innerHTML = `
     <header class="topbar">
       <div class="brand">
-        <img src="./assets/whale.svg" alt="" />
-        <div><div class="brand-name">鲸跃 7.5</div><div class="brand-sub">60 天 · 向 7.5 游过去</div></div>
+        <img src="./assets/butterfly.svg" alt="" />
+        <div><div class="brand-name">蝶变 7.5</div><div class="brand-sub">60 天 · 破茧向 7.5</div></div>
       </div>
       <div class="top-actions">
         <span class="chip flame" title="连续打卡">${icon("flame")}${stats.streak} 天</span>
@@ -238,26 +262,27 @@ function renderHome() {
     <section class="home-top">
       <div class="hello">
         <div class="home-date">${esc(formatDateCN(ctx.date))}</div>
-        <h1 class="home-title">${ctx.mode === "active" ? (status.all ? "今天已经游到岸边了" : status.done ? "继续，游一点是一点" : "今天也向 7.5 游一点") : ctx.mode === "before" ? "先把航线看清楚" : "已经走完 60 天"}</h1>
+        <h1 class="home-title">${ctx.mode === "active" ? (status.all ? "今天已经飞过一程了" : status.done ? "继续，飞一点是一点" : "今天也向 7.5 飞一点") : ctx.mode === "before" ? "先看清要飞的方向" : "已经走完 60 天"}</h1>
       </div>
     </section>
     ${homeHero(ctx, state, status, checkedIn, stats, ability)}
     <div class="quick-strip">
       ${quick.map((q) => `<div class="quick-item"><div class="q-label">${icon(q.iconName, "sm")}${esc(q.label)}</div><div class="q-val">${esc(q.value)} <small>${esc(q.small)}</small></div></div>`).join("")}
     </div>
+    ${bookingBannerHTML(ctx)}
     <div class="sec-head"><h2>${active || ctx.mode === "before" ? "今日任务" : "计划收尾"}</h2>${active ? `<a class="sec-link" href="#/plan/${ctx.dayNo}">完整计划 ${icon("right")}</a>` : `<a class="sec-link" href="#/plan/60">回看计划 ${icon("right")}</a>`}</div>
     <div class="task-list">${tasksHTML}</div>
     <div class="card blue" style="margin-top:16px">
       <div class="between" style="align-items:flex-start">
-        <div><div class="kicker">小鲸老师</div><h3 style="margin-top:3px">${esc(aiTitle)}</h3></div>
+        <div><div class="kicker">小蝶老师</div><h3 style="margin-top:3px">${esc(aiTitle)}</h3></div>
         <div class="task-icon tone-sky">${icon("ai")}</div>
       </div>
       <p class="sub" style="margin-top:7px">${esc(aiText)}</p>
       <div class="task-actions" style="margin-top:11px"><a class="btn btn-soft btn-sm" href="#/ai">${storedReport ? "看今日复盘" : "去 AI 老师"} ${icon("arrow")}</a>${!aiStatus.ready ? `<a class="btn btn-secondary btn-sm" href="#/settings">接通 AI</a>` : ""}</div>
     </div>
     <div class="tip">
-      <img class="tip-whale" src="./assets/whale.svg" alt="" />
-      <div class="tip-bubble"><span class="tip-label">小鲸提醒</span>${esc(tip)}</div>
+      <img class="tip-butterfly" src="./assets/butterfly.svg" alt="" />
+      <div class="tip-bubble"><span class="tip-label">小蝶提醒</span>${esc(tip)}</div>
     </div>
     <p class="foot-note">练习题为原创仿真题，不是考场原题。真题请用剑桥雅思 21 / 20，详见<a href="#/resources" style="color:var(--blue-deep);font-weight:800">资料与真题</a>。</p>
   `;
@@ -340,6 +365,8 @@ function renderPlan() {
   const progressPct = totalTasks ? Math.round((stats.tasks / totalTasks) * 100) : 0;
   const currentWeek = weekOf(currentDay);
   const selectedDay = getDay(selected) || getDay(1);
+  const planEnd = dateForPlanDay(60);
+  const bufferDays = diffDays(planEnd, state.setup.examDate);
   const weeksHTML = WEEKS.map((week) => {
     const days = PLAN.filter((d) => d.day >= week.from && d.day <= week.to);
     const testWeek = days.some((d) => d.mock);
@@ -356,19 +383,21 @@ function renderPlan() {
   view.innerHTML = `
     <div class="page-head">
       <div class="kicker">THE 60-DAY ROUTE</div>
-      <h1>60 天航线</h1>
-      <p class="sub">每天 55–65 分钟；真题日需要 1.5–2 小时。计划按日历走，漏掉的一天会显示在日历里。</p>
+      <h1>60 天蝶变路线</h1>
+      <p class="sub">多数日子 55–65 分钟；Day 1 含报名约 75 分钟；真题日需要 1.5–2 小时。计划按日历走，漏掉的一天会显示在日历里。</p>
     </div>
     <div class="plan-summary">
       <div class="plan-top">${icon("compass")} 当前阶段 · ${currentPhase.id} ${esc(currentPhase.name)}</div>
       <h2>${esc(currentPhase.subtitle)}</h2>
-      <p class="sub">Day ${currentDay} / 60 · 考试日 ${esc(formatDateLong(state.setup.examDate))}</p>
+      <p class="sub">Day ${currentDay} / 60 · 考试日 ${esc(formatDateLong(state.setup.examDate))} · ${esc(state.setup.examCity || "成都")}</p>
+      <p class="sub">报名截止 ${esc(formatDateLong(state.setup.registrationDeadline))}${bufferDays > 1 ? ` · 计划结束后到考试还有 ${bufferDays} 天（缓冲日 ${formatShortDate(addDays(planEnd, 1))}–${formatShortDate(addDays(state.setup.examDate, -1))}）` : bufferDays === 1 ? " · 考试在计划结束次日" : ""}</p>
       <div class="phase-pills">${phasePills(currentDay)}</div>
       <div class="plan-progress">
         <div class="bar"><i style="width:${progressPct}%"></i></div>
         <div class="meta"><span>已完成 ${stats.tasks} / ${totalTasks} 个任务</span><span>${progressPct}%</span></div>
       </div>
     </div>
+    ${bookingBannerHTML(ctx)}
     ${planDetail(selectedDay, ctx, state, today)}
     <div class="sec-head"><h2>9 周路线</h2><a class="sec-link" href="#/resources">资料与真题 ${icon("right")}</a></div>
     ${weeksHTML}
@@ -407,8 +436,8 @@ function aiMessageHTML(message) {
 function aiGreetingHTML(status, ctx) {
   const progress = tasksDoneForDay(ctx.day);
   const intro = status.ready
-    ? `我是小鲸老师，已经接通 **${esc(status.model)}**。今天是 Day ${ctx.mode === "active" ? ctx.dayNo : ctx.mode === "after" ? "60+" : "1"}《${esc(ctx.day.title)}》，今日任务 ${progress.done}/${progress.total} 项。\n\n你可以让我：\n- 看今天的进度和最该补的弱项\n- 精批一段写作或口语转写\n- 用英文追问你的 Part 3\n\nAI 评分是练习参考，不是官方成绩；口语发音我只能从文字间接判断。`
-    : `我是小鲸老师。现在还没接通 AI，我先用本地判断陪你。今天是 Day ${ctx.mode === "active" ? ctx.dayNo : ctx.mode === "after" ? "60+" : "1"}《${esc(ctx.day.title)}》，今日任务 ${progress.done}/${progress.total} 项。\n\n接上 CCSub 后，我可以按四项标准看你的作文、口语转写，并给出逐句改写。现在也可以问我进度、弱项和今天怎么复盘。`;
+    ? `我是小蝶老师，已经接通 **${esc(status.model)}**。今天是 Day ${ctx.mode === "active" ? ctx.dayNo : ctx.mode === "after" ? "60+" : "1"}《${esc(ctx.day.title)}》，今日任务 ${progress.done}/${progress.total} 项。\n\n你可以让我：\n- 看今天的进度和最该补的弱项\n- 精批一段写作或口语转写\n- 用英文追问你的 Part 3\n\nAI 评分是练习参考，不是官方成绩；口语发音我只能从文字间接判断。`
+    : `我是小蝶老师。现在还没接通 AI，我先用本地判断陪你。今天是 Day ${ctx.mode === "active" ? ctx.dayNo : ctx.mode === "after" ? "60+" : "1"}《${esc(ctx.day.title)}》，今日任务 ${progress.done}/${progress.total} 项。\n\n接上 CCSub 后，我可以按四项标准看你的作文、口语转写，并给出逐句改写。现在也可以问我进度、弱项和今天怎么复盘。`;
   return `<div class="msg assistant">${mdToHtml(intro)}<div class="msg-meta"><span class="source-tag">本地问候</span></div></div>`;
 }
 
@@ -452,9 +481,9 @@ function renderAIView() {
     <div class="page-head">
       <div class="kicker">YOUR IELTS TEACHER</div>
       <div class="ai-head" style="padding-top:3px">
-        <div class="ai-avatar"><img src="./assets/whale.svg" alt="" /></div>
+        <div class="ai-avatar"><img src="./assets/butterfly.svg" alt="" /></div>
         <div class="grow">
-          <h2>小鲸老师</h2>
+          <h2>小蝶老师</h2>
           <p class="sub">${status.ready ? "Claude via CCSub · 已接通" : "本地判断模式 · 还没有接通 AI"}</p>
           <div class="ai-status ${status.ready ? "online" : ""}"><span class="dot"></span>${status.ready ? `${esc(status.model)} · 真话，不哄你` : `${esc(status.reason || "AI 未连接")} · 现在用本地规则`}</div>
         </div>
@@ -463,7 +492,7 @@ function renderAIView() {
     </div>
     ${reportHTML(report, stored, status, ctx)}
     <div class="sec-head">
-      <h2>和小鲸老师聊聊</h2>
+      <h2>和小蝶老师聊聊</h2>
       ${hasHistory ? `<button class="sec-link" type="button" data-clear-chat>清空对话</button>` : ""}
     </div>
     <div class="quick-prompts">
@@ -476,7 +505,7 @@ function renderAIView() {
     <div class="chat-composer">
       ${!status.ready ? `<div class="chat-disabled-note">${icon("info")}<span>AI 还没接通：${esc(status.reason || "在设置里填 CCSub Key / 代理地址")}。现在会用本地建议。 <a class="text-link" href="#/settings">去设置</a></span></div>` : ""}
       <div class="composer-box">
-        <textarea data-ai-input rows="1" placeholder="${status.ready ? "问小鲸老师：今天学什么、怎么改这一句…" : "先问本地判断：今天怎么复盘、最该补什么…"}" ${chatBusy ? "disabled" : ""}>${esc(aiDraft)}</textarea>
+        <textarea data-ai-input rows="1" placeholder="${status.ready ? "问小蝶老师：今天学什么、怎么改这一句…" : "先问本地判断：今天怎么复盘、最该补什么…"}" ${chatBusy ? "disabled" : ""}>${esc(aiDraft)}</textarea>
         <button class="composer-send" type="button" data-ai-send aria-label="发送" ${chatBusy || !aiDraft.trim() ? "disabled" : ""}>${icon("send")}</button>
       </div>
     </div>`;
@@ -605,9 +634,9 @@ function abilityCardHTML(ability) {
 }
 
 function themeBackground(themeId) {
-  if (themeId === "mint") return "linear-gradient(135deg,#a8f0df,#3fb7a0)";
-  if (themeId === "sunset") return "linear-gradient(135deg,#ffc1b8,#ee8f92)";
-  return "linear-gradient(135deg,#9adcff,#4fa8e8)";
+  if (themeId === "peach") return "linear-gradient(135deg,#ffd4bf,#f3a17e)";
+  if (themeId === "rose") return "linear-gradient(135deg,#ffc4dc,#e2769f)";
+  return "linear-gradient(135deg,#ffd7e7,#f08ab0)";
 }
 
 function renderMe() {
@@ -669,9 +698,9 @@ function renderMe() {
     </div>
     <div class="card" style="margin-top:14px">
       <div class="profile-hero">
-        <div class="avatar"><img src="./assets/whale.svg" alt="" /></div>
+        <div class="avatar"><img src="./assets/butterfly.svg" alt="" /></div>
         <div class="grow">
-          <div class="kicker">60-DAY SWIMMER</div>
+          <div class="kicker">60-DAY BUTTERFLY</div>
           <h2>备考中的你</h2>
           <p class="sub">Day ${esc(String(dayLabel))} / 60 · 目标 7.5</p>
         </div>
@@ -763,6 +792,7 @@ function renderSettings() {
   const state = getState();
   const ai = state.settings.ai;
   const status = getAIStatus();
+  const bookingInfo = DATA.booking?.[0];
   const statusLine = status.ready ? `已连接 · ${esc(status.model)}` : `未连接 · ${esc(status.reason || "还没有 AI 代理或 Key")}`;
   const proxyText = status.proxy === "local" ? "本机 /api" : status.proxy === "custom" ? "自定义代理" : "未配置";
   view.innerHTML = `
@@ -780,7 +810,10 @@ function renderSettings() {
           <div class="form-grid" style="margin-top:11px">
             <div class="form-field"><label for="set-start">开始日期</label><input id="set-start" type="date" value="${esc(state.setup.startDate)}" /></div>
             <div class="form-field"><label for="set-exam">考试日期</label><input id="set-exam" type="date" value="${esc(state.setup.examDate)}" /></div>
+            <div class="form-field"><label for="set-exam-city">考试城市</label><input id="set-exam-city" type="text" value="${esc(state.setup.examCity || "")}" placeholder="成都" autocomplete="off" /></div>
+            <div class="form-field"><label for="set-reg-deadline">报名截止日</label><input id="set-reg-deadline" type="date" value="${esc(state.setup.registrationDeadline || "")}" /></div>
           </div>
+          <p class="hint">默认按 <b>IDP</b> 的 2027-02-13（周六）14:00 成都武侯 A 类场：<b>IDP 2/13 有场次</b>，BC/NEEA 2/13 无场次、最近 2/15。IDP 2027 年 1–3 月报名已开放；按官方规则最晚约 <b>2/8 24:00</b>（以系统为准），建议今天报。改考试日时请同步改报名截止日。 <a href="${esc(bookingInfo?.idpDatesUrl || "https://www.idpielts.cn/")}" target="_blank" rel="noopener" style="color:var(--blue-deep);font-weight:800">打开 IDP 成都 A 类考位</a></p>
           <div class="form-field">
             <label for="set-goal">每日核心时长</label>
             <select id="set-goal">${[30, 45, 60, 75, 90, 120].map((n) => `<option value="${n}" ${Number(state.setup.goalMinutes) === n ? "selected" : ""}>${n} 分钟</option>`).join("")}</select>
@@ -802,7 +835,7 @@ function renderSettings() {
 
         <section class="card ai-settings">
           <h3>AI 老师 · Claude via CCSub</h3>
-          <p class="desc">小鲸老师用 Claude 看你的写作、口语转写和每日记录。没有 Key 也能用，所有评分会标注“本地估算 · 非官方”。</p>
+          <p class="desc">小蝶老师用 Claude 看你的写作、口语转写和每日记录。没有 Key 也能用，所有评分会标注“本地估算 · 非官方”。</p>
           <div class="status-line ${status.ready ? "online" : "offline"}" style="margin-top:10px">${icon(status.ready ? "check" : "info")} ${statusLine}</div>
           <label class="checkbox-row"><input type="checkbox" id="ai-enabled" ${ai.enabled ? "checked" : ""} /> <span>启用 AI 老师</span></label>
           <div class="form-field">
@@ -867,7 +900,7 @@ function renderSettings() {
 
         <section class="card">
           <h3>关于</h3>
-          <p class="desc">鲸跃 7.5 · 自用的 60 天雅思备考 PWA。App 内练习为原创仿真题，真题请购买剑桥雅思 21/20 并使用纸质书。AI 评分是练习参考，不是官方成绩。</p>
+          <p class="desc">蝶变 7.5 · 自用的 60 天雅思备考 PWA。App 内练习为原创仿真题，真题请购买剑桥雅思 21/20 并使用纸质书。AI 评分是练习参考，不是官方成绩。</p>
           <div class="data-actions" style="margin-top:10px">
             <a class="btn btn-soft btn-sm" href="#/resources">${icon("book")} 资料与真题</a>
             <a class="btn btn-secondary btn-sm" href="#/ai">${icon("ai")} AI 老师</a>
@@ -880,9 +913,11 @@ function renderSettings() {
   view.querySelector("[data-save-setup]")?.addEventListener("click", () => {
     const startDate = field("set-start")?.value;
     const examDate = field("set-exam")?.value;
-    if (!startDate || !examDate) { toast("请把开始日和考试日都填上。"); return; }
+    const registrationDeadline = field("set-reg-deadline")?.value;
+    if (!startDate || !examDate || !registrationDeadline) { toast("请把开始日、考试日和报名截止日都填上。"); return; }
     const patch = {
-      startDate, examDate,
+      startDate, examDate, registrationDeadline,
+      examCity: field("set-exam-city")?.value?.trim() || "成都",
       goalMinutes: Number(field("set-goal")?.value) || 60,
       background: field("set-background")?.value?.trim() || state.setup.background,
       baseline: { listening: Number(field("base-listening")?.value), reading: Number(field("base-reading")?.value), writing: Number(field("base-writing")?.value), speaking: Number(field("base-speaking")?.value) }
@@ -942,7 +977,7 @@ function renderSettings() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `ielts-whale-${todayISO()}.json`;
+    a.download = `ielts-butterfly-${todayISO()}.json`;
     document.body.appendChild(a);
     a.click();
     a.remove();
@@ -1044,13 +1079,13 @@ function renderResources() {
 
 function updateDocumentTitle(name) {
   const titles = {
-    home: "鲸跃 7.5 · 60 天雅思备考",
-    plan: "60 天航线 · 鲸跃 7.5",
-    ai: "AI 老师 · 鲸跃 7.5",
-    me: "我的 · 鲸跃 7.5",
-    task: "今日学习 · 鲸跃 7.5",
-    settings: "设置 · 鲸跃 7.5",
-    resources: "资料与真题 · 鲸跃 7.5"
+    home: "蝶变 7.5 · 60 天雅思备考",
+    plan: "60 天蝶变路线 · 蝶变 7.5",
+    ai: "AI 老师 · 蝶变 7.5",
+    me: "我的 · 蝶变 7.5",
+    task: "今日学习 · 蝶变 7.5",
+    settings: "设置 · 蝶变 7.5",
+    resources: "资料与真题 · 蝶变 7.5"
   };
   document.title = titles[name] || titles.home;
 }

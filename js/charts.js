@@ -1,7 +1,7 @@
 // SVG/HTML renderers for IELTS Task 1 prompts. No external libraries.
 import { escapeHTML } from "./core.js";
 
-const COLORS = ["#4fa8e8", "#7ed9c6", "#f3b44a", "#ff8e8e", "#8d92e8", "#5ab7c9"];
+const COLORS = ["#ef8ab0", "#e5b16f", "#b99ad9", "#f2a6b8", "#c986a9", "#e59a7e"];
 const esc = escapeHTML;
 
 function niceMax(max) {
@@ -26,8 +26,8 @@ function lineChart(chart) {
   const y = (v) => top + plotH - (v / max) * plotH;
   const grid = [0, 0.25, 0.5, 0.75, 1].map((r) => {
     const gy = top + plotH - r * plotH;
-    return `<line x1="${left}" y1="${gy}" x2="${width - right}" y2="${gy}" stroke="#e5f2fa" stroke-width="1"/>` +
-      `<text x="${left - 8}" y="${gy + 4}" text-anchor="end" font-family="Arial, sans-serif" font-size="10" fill="#7c9ab0">${chart.unit === "$" ? "$" : ""}${Math.round(max * r)}${chart.unit === "$" ? "" : esc(chart.unit || "")}</text>`;
+    return `<line x1="${left}" y1="${gy}" x2="${width - right}" y2="${gy}" stroke="#f4e0e8" stroke-width="1"/>` +
+      `<text x="${left - 8}" y="${gy + 4}" text-anchor="end" font-family="Arial, sans-serif" font-size="10" fill="#a47d91">${chart.unit === "$" ? "$" : ""}${Math.round(max * r)}${chart.unit === "$" ? "" : esc(chart.unit || "")}</text>`;
   }).join("");
   const lines = chart.series.map((s, si) => {
     const color = COLORS[si % COLORS.length];
@@ -35,7 +35,7 @@ function lineChart(chart) {
     const dots = s.values.map((v, i) => `<circle cx="${x(i)}" cy="${y(v)}" r="3.4" fill="#fff" stroke="${color}" stroke-width="2.4"/>`).join("");
     return `<polyline points="${points}" fill="none" stroke="${color}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>${dots}`;
   }).join("");
-  const labels = chart.xLabels.map((label, i) => `<text x="${x(i)}" y="${height - 12}" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" fill="#60809a">${esc(label)}</text>`).join("");
+  const labels = chart.xLabels.map((label, i) => `<text x="${x(i)}" y="${height - 12}" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" fill="#947183">${esc(label)}</text>`).join("");
   return `
     <div class="chart-box">
       <div class="chart-title">${esc(chart.title)}</div>
@@ -62,8 +62,8 @@ function barChart(chart) {
   const y = (v) => top + plotH - (v / max) * plotH;
   const grid = [0, 0.25, 0.5, 0.75, 1].map((r) => {
     const gy = top + plotH - r * plotH;
-    return `<line x1="${left}" y1="${gy}" x2="${width - right}" y2="${gy}" stroke="#e5f2fa" stroke-width="1"/>` +
-      `<text x="${left - 8}" y="${gy + 4}" text-anchor="end" font-family="Arial, sans-serif" font-size="10" fill="#7c9ab0">${chart.unit === "$" ? "$" : ""}${Math.round(max * r)}${chart.unit === "$" ? "" : esc(chart.unit || "")}</text>`;
+    return `<line x1="${left}" y1="${gy}" x2="${width - right}" y2="${gy}" stroke="#f4e0e8" stroke-width="1"/>` +
+      `<text x="${left - 8}" y="${gy + 4}" text-anchor="end" font-family="Arial, sans-serif" font-size="10" fill="#a47d91">${chart.unit === "$" ? "$" : ""}${Math.round(max * r)}${chart.unit === "$" ? "" : esc(chart.unit || "")}</text>`;
   }).join("");
   let bars = "";
   chart.categories.forEach((cat, ci) => {
@@ -74,9 +74,9 @@ function barChart(chart) {
       const by = y(v);
       const color = COLORS[si % COLORS.length];
       bars += `<rect x="${bx}" y="${by}" width="${barW}" height="${top + plotH - by}" rx="4" fill="${color}"/>`;
-      bars += `<text x="${bx + barW / 2}" y="${by - 4}" text-anchor="middle" font-family="Arial, sans-serif" font-size="9.5" fill="#51708a">${v}</text>`;
+      bars += `<text x="${bx + barW / 2}" y="${by - 4}" text-anchor="middle" font-family="Arial, sans-serif" font-size="9.5" fill="#8a6477">${v}</text>`;
     });
-    bars += `<text x="${left + groupW * ci + groupW / 2}" y="${height - 18}" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" fill="#60809a">${esc(cat)}</text>`;
+    bars += `<text x="${left + groupW * ci + groupW / 2}" y="${height - 18}" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" fill="#947183">${esc(cat)}</text>`;
   });
   return `
     <div class="chart-box">
@@ -110,7 +110,7 @@ function pieCharts(chart) {
     const total = pie.values.reduce((a, b) => a + b, 0) || 1;
     let angle = 0;
     const titleY = pi === 0 ? 28 : 28;
-    svg += `<text x="${cx}" y="${titleY}" text-anchor="middle" font-family="Arial, sans-serif" font-size="15" font-weight="700" fill="#3d5f7c">${esc(pie.name)}</text>`;
+    svg += `<text x="${cx}" y="${titleY}" text-anchor="middle" font-family="Arial, sans-serif" font-size="15" font-weight="700" fill="#5a3b4c">${esc(pie.name)}</text>`;
     pie.values.forEach((v, i) => {
       const slice = (v / total) * 360;
       const start = angle, end = angle + slice;

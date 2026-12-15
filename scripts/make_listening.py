@@ -24,7 +24,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SOURCE = ROOT / "data" / "listening.json"
 JS_OUT = ROOT / "js" / "content" / "listening.js"
 AUDIO_DIR = ROOT / "assets" / "audio"
-TMP = Path(tempfile.mkdtemp(prefix="ielts-whale-audio-"))
+TMP = Path(tempfile.mkdtemp(prefix="ielts-butterfly-audio-"))
 RATE = 168
 SILENCE_MS = 380
 SAMPLE_RATE = 22050

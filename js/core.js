@@ -8,12 +8,25 @@ export const TARGET_RAW = { listening: "32–34 / 40", reading: "35–36 / 40" }
 
 export const INITIAL_BASELINE = { listening: 6.0, reading: 7.0, writing: 6.5, speaking: 5.5 };
 
+// The user is in Chengdu and wants to sit the test 60 days from 2026-12-15.
+// BC/NEEA has no 13 February session, but IDP Chengdu Wuhou does: 2027-02-13 14:00.
+// IDP's official rule is a deadline of 24:00 four days before the test; its
+// published examples work out to 2027-02-08 24:00 for this date.
+export const EXAM_DEFAULTS = {
+  city: "成都",
+  provider: "IDP",
+  examDate: "2027-02-13",
+  registrationDeadline: "2027-02-08",
+  registrationOpened: "2026-11-24",
+  examType: "IELTS Academic · 机考"
+};
+
 export const SKILLS = ["listening", "reading", "writing", "speaking"];
 export const SKILL_META = {
-  listening: { label: "听力", short: "听", color: "#5aa9e6", icon: "headphones" },
-  reading: { label: "阅读", short: "读", color: "#62b7a5", icon: "book" },
-  writing: { label: "写作", short: "写", color: "#e9a25d", icon: "pen" },
-  speaking: { label: "口语", short: "说", color: "#e98b9c", icon: "mic" }
+  listening: { label: "听力", short: "听", color: "#e98fb1", icon: "headphones" },
+  reading: { label: "阅读", short: "读", color: "#c58ab9", icon: "book" },
+  writing: { label: "写作", short: "写", color: "#e6a26e", icon: "pen" },
+  speaking: { label: "口语", short: "说", color: "#ef8d9d", icon: "mic" }
 };
 export const TYPE_META = {
   listening: { label: "听力", skill: "L", icon: "headphones", tone: "blue" },
@@ -23,13 +36,14 @@ export const TYPE_META = {
   vocab: { label: "语块", skill: "V", icon: "cards", tone: "violet" },
   article: { label: "方法", skill: "G", icon: "compass", tone: "sky" },
   mock: { label: "真题日", skill: "M", icon: "flag", tone: "navy" },
-  paper: { label: "纸面练习", skill: "M", icon: "clipboard", tone: "sea" }
+  paper: { label: "纸面练习", skill: "M", icon: "clipboard", tone: "sea" },
+  booking: { label: "报名", skill: "M", icon: "calendar", tone: "amber" }
 };
 
 export const THEMES = [
-  { id: "sky", name: "晴空蓝", cost: 0, desc: "默认的淡蓝小鲸配色" },
-  { id: "mint", name: "薄荷海", cost: 180, desc: "更清爽的薄荷绿" },
-  { id: "sunset", name: "晚霞粉", cost: 180, desc: "傍晚海面的珊瑚粉" }
+  { id: "blush", name: "樱花粉", cost: 0, desc: "默认的浅粉小蝶配色" },
+  { id: "peach", name: "蜜桃粉", cost: 180, desc: "暖一点的蜜桃粉" },
+  { id: "rose", name: "莓果粉", cost: 180, desc: "更浓一点的玫瑰粉" }
 ];
 
 export const SHOP_ITEMS = [
@@ -40,31 +54,31 @@ export const SHOP_ITEMS = [
 ];
 
 export const MILESTONES = [
-  { days: 1, coins: 20, title: "启航礼", line: "第一天的水花，已经溅起来了。" },
-  { days: 3, coins: 30, title: "三日小浪", line: "三天不断，节奏开始成形。" },
+  { days: 1, coins: 20, title: "初见礼", line: "第一片花瓣，已经落在你手里。" },
+  { days: 3, coins: 30, title: "三日微风", line: "三天不断，节奏开始成形。" },
   { days: 7, coins: 50, title: "一周顺风", line: "七天，足够让耳朵和嘴巴记住一点东西。" },
-  { days: 14, coins: 80, title: "双周稳游", line: "两周了，你已经在往前游，而不是原地踩水。" },
-  { days: 21, coins: 100, title: "习惯上岸", line: "21 天，学习开始变成生活的一部分。" },
-  { days: 30, coins: 150, title: "满月鲸喜", line: "一个月。回头看看，你已经游出去很远。" },
-  { days: 45, coins: 180, title: "冲刺浪花", line: "只剩最后两周，保持这个节奏。" },
-  { days: 60, coins: 300, title: "7.5 毕业鲸", line: "60 天走完。接下来是去考场把它写出来。" }
+  { days: 14, coins: 80, title: "双周稳飞", line: "两周了，你已经在往前飞，而不是原地打转。" },
+  { days: 21, coins: 100, title: "习惯成翼", line: "21 天，学习开始变成生活的一部分。" },
+  { days: 30, coins: 150, title: "满月蝶舞", line: "一个月。回头看看，你已经飞出去很远。" },
+  { days: 45, coins: 180, title: "冲刺花路", line: "只剩最后两周，保持这个节奏。" },
+  { days: 60, coins: 300, title: "破茧成蝶", line: "60 天走完。接下来去考场，把翅膀展开。" }
 ];
 
 export const BADGES = [
-  { id: "first-step", name: "第一滴海水", desc: "完成第一个任务", icon: "drop" },
+  { id: "first-step", name: "第一片花瓣", desc: "完成第一个任务", icon: "drop" },
   { id: "first-writing", name: "把笔拿起来", desc: "完成第一次写作", icon: "pen" },
   { id: "first-speaking", name: "先开口", desc: "完成第一次口语", icon: "mic" },
   { id: "listener-5", name: "耳朵醒了", desc: "完成 5 次听力练习", icon: "headphones" },
   { id: "first-mock", name: "真枪实弹", desc: "完成第一次真题模考", icon: "flag" },
-  { id: "four-skills", name: "四科同游", desc: "听说读写各练过一次", icon: "waves" },
+  { id: "four-skills", name: "四科同飞", desc: "听说读写各练过一次", icon: "butterfly" },
   { id: "writer-3", name: "写了三篇", desc: "完成 3 次写作任务", icon: "quill" },
-  { id: "streak-3", name: "三日小浪", desc: "连续学习 3 天", icon: "flame" },
+  { id: "streak-3", name: "三日微风", desc: "连续学习 3 天", icon: "flame" },
   { id: "streak-7", name: "一周顺风", desc: "连续学习 7 天", icon: "flame" },
-  { id: "streak-14", name: "双周稳游", desc: "连续学习 14 天", icon: "flame" },
-  { id: "streak-21", name: "习惯上岸", desc: "连续学习 21 天", icon: "flame" },
-  { id: "streak-30", name: "满月鲸喜", desc: "连续学习 30 天", icon: "flame" },
-  { id: "streak-45", name: "冲刺浪花", desc: "连续学习 45 天", icon: "flame" },
-  { id: "streak-60", name: "7.5 毕业鲸", desc: "连续学习 60 天", icon: "flame" }
+  { id: "streak-14", name: "双周稳飞", desc: "连续学习 14 天", icon: "flame" },
+  { id: "streak-21", name: "习惯成翼", desc: "连续学习 21 天", icon: "flame" },
+  { id: "streak-30", name: "满月蝶舞", desc: "连续学习 30 天", icon: "flame" },
+  { id: "streak-45", name: "冲刺花路", desc: "连续学习 45 天", icon: "flame" },
+  { id: "streak-60", name: "破茧成蝶", desc: "连续学习 60 天", icon: "flame" }
 ];
 
 export const WEEKDAYS_CN = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];

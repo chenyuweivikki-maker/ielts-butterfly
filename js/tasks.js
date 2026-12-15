@@ -7,7 +7,7 @@ import {
 } from "./store.js";
 import {
   TYPE_META, BADGES, wordCount, isAnswerCorrect, correctAnswerText, escapeHTML,
-  listeningBand, readingBand
+  listeningBand, readingBand, formatDateLong, formatShortDate, diffDays, todayISO, addDays
 } from "./core.js";
 import {
   icon, toast, openSheet, feedbackHTML, playChime
@@ -130,7 +130,7 @@ function showSuccess(task, result) {
   const badgeNames = (result.newBadges || []).map((id) => BADGES.find((b) => b.id === id)).filter(Boolean);
   const body = `
     <div class="empty" style="padding:4px 0 8px">
-      <img src="./assets/whale.svg" alt="" />
+      <img src="./assets/butterfly.svg" alt="" />
       <h3>这一项完成啦</h3>
       <p>${esc(task.title)}</p>
       <div class="cel-stats" style="margin-top:11px">
@@ -163,14 +163,14 @@ function showCelebration(result, task) {
   const day = getDay(task.day);
   const doneCount = tasksDoneForDay(task.day);
   const mainGift = gifts[gifts.length - 1];
-  const title = checkin.streak >= 60 ? "60 天，游到终点了" : checkin.streak === 1 ? "第一天的水花" : "今日打卡成功";
-  const subtitle = mainGift?.line || "今天的小鲸，又往前游了一点。";
+  const title = checkin.streak >= 60 ? "60 天，破茧成蝶了" : checkin.streak === 1 ? "第一片花瓣" : "今日打卡成功";
+  const subtitle = mainGift?.line || "今天的小蝶，又往前飞了一点。";
   const root = document.getElementById("celebration-root");
   root.innerHTML = `
     <div class="celebration" role="dialog" aria-modal="true" aria-label="今日打卡成功">
       <div class="confetti" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
       <div class="celebration-card">
-        <img class="celebration-whale" src="./assets/whale.svg" alt="" />
+        <img class="celebration-butterfly" src="./assets/butterfly.svg" alt="" />
         <h2>${esc(title)}</h2>
         <p class="cel-line">${esc(subtitle)}</p>
         <div class="cel-stats">
@@ -1050,6 +1050,108 @@ function renderPaper(root, task, content, submission, done) {
   bindFinish(root, task);
 }
 
+// ---------- exam registration ----------
+
+function renderBooking(root, task, content, submission, done) {
+  const state = getState();
+  const examDate = state.setup.examDate;
+  const deadline = state.setup.registrationDeadline;
+  const city = state.setup.examCity || "成都";
+  const today = todayISO();
+  const days = diffDays(today, deadline);
+  const pastDeadline = days < 0;
+  const deadlineText = pastDeadline ? "已过报名截止" : days === 0 ? "今天截止" : `还剩 ${days} 天`;
+  const steps = (content.steps || []).map((step, index) => `<div class="step-item"><span class="s-num">${index + 1}</span><span>${esc(step)}</span></div>`).join("");
+  const fallback = (content.fallbackDates || []).map((date) => `<span class="pill">${esc(formatShortDate(date))}</span>`).join("");
+  const centres = (content.bcCentres || []).map((name) => `<span class="pill">${esc(name)}</span>`).join("");
+  const savedCentre = submission?.centre || "";
+  const savedSession = submission?.session || "";
+  const savedRegNo = submission?.regNo || "";
+  const savedLine = done && (savedCentre || savedSession || savedRegNo)
+    ? `<p class="sub" style="margin-top:8px">已记录：${esc([savedCentre, savedSession, savedRegNo].filter(Boolean).join(" · "))}</p>` : "";
+  root.innerHTML = `
+    ${topbar(task, done)}
+    <div class="task-body">
+      ${heading(task, `<p class="sub">IDP 成都武侯 A 类场；报名已开放（${esc(content.registrationOpened)} 起）。建议今天就占位。</p>`)}
+      ${done ? doneBanner() : ""}
+      <div class="stack">
+        <div class="card booking-card">
+          <div class="kicker">YOUR TEST · IDP · ${esc(city)}</div>
+          <h2>${esc(formatDateLong(examDate))}</h2>
+          <div class="booking-facts">
+            <div><span>考试类型</span><strong>A 类 · 机考</strong></div>
+            <div><span>报名截止</span><strong>${esc(formatDateLong(deadline))}</strong></div>
+            <div><span>报名费</span><strong>${esc(content.fee)}</strong></div>
+            <div><span>报名状态</span><strong>${esc(deadlineText)}</strong></div>
+          </div>
+          ${savedLine}
+          <div class="info-note" style="margin-top:10px">${icon("info")} ${esc(content.availabilityNote)}</div>
+          ${pastDeadline ? `<div class="warning-note" style="margin-top:10px">${icon("info")} 官方报名已经截止。如果系统还允许报，马上试；否则确认是否还能改到后面的场次。</div>` : ""}
+        </div>
+        <div class="card">
+          <div class="section-label">${icon("clipboard")} 现在按顺序做</div>
+          <div class="step-list">${steps}</div>
+          <div class="booking-links">
+            <a class="btn btn-primary btn-sm" href="${esc(content.idpDatesUrl)}" target="_blank" rel="noopener">${icon("external")} 打开 IDP 成都 A 类考位</a>
+            <a class="btn btn-soft btn-sm" href="${esc(content.idpUrl)}" target="_blank" rel="noopener">${icon("external")} IDP 报名官网</a>
+          </div>
+        </div>
+        <div class="card">
+          <div class="section-label">${icon("compass")} 成都考点</div>
+          <p class="sub"><b>IDP（首选）：</b><a href="${esc(content.idpCentreUrl)}" target="_blank" rel="noopener" style="color:var(--blue-deep);font-weight:800">${esc(content.idpCentreName)}</a><br><span class="tiny">${esc(content.idpAddress)}</span></p>
+          <p class="sub" style="margin-top:9px"><b>BC/NEEA（备用）：</b></p>
+          <div class="pill-wrap" style="margin-top:5px">${centres}</div>
+          <p class="tiny" style="margin-top:9px">BC/NEEA 2/13 无场次，最近为 <b>2/15（周一）</b>；BC 报名截止 <b>2/12</b>。如果换到 BC，请到设置里同步改考试日和报名截止日。BC 和 IDP 是两套报名入口，挑一个即可。</p>
+        </div>
+        <div class="card">
+          <div class="section-label">${icon("info")} 官方规则与备选</div>
+          <p class="sub">${esc(content.deadlineNote)}</p>
+          <p class="sub" style="margin-top:8px">${esc(content.scheduleNote)}</p>
+          <p class="sub" style="margin-top:9px"><b>如果 2/13 没位：</b>优先看 IDP 的 2/14、2/15 等日期；BC/NEEA 2/15 是备用。</p>
+          <div class="pill-wrap" style="margin-top:8px">${fallback}</div>
+          <p class="tiny" style="margin-top:8px">以 IDP 报名系统实时考位为准；选考位后请在 30 分钟内完成支付。官方规则与示例可查看 <a href="${esc(content.idpFaqUrl)}" target="_blank" rel="noopener" style="color:var(--blue-deep);font-weight:800">IDP 常见问题</a>。</p>
+        </div>
+        <div class="card">
+          <div class="section-label">${icon("check")} 报名回执（可选，方便以后查看）</div>
+          <div class="form-field" style="margin-top:0">
+            <label for="booking-centre">你报的考点</label>
+            <input id="booking-centre" type="text" value="${esc(savedCentre)}" placeholder="例如：IDP 成都武侯区考点" ${done ? "readonly" : ""} />
+          </div>
+          <div class="form-field">
+            <label for="booking-session">你报的场次</label>
+            <input id="booking-session" type="text" value="${esc(savedSession)}" placeholder="例如：2/13 14:00" ${done ? "readonly" : ""} />
+          </div>
+          <div class="form-field">
+            <label for="booking-regno">报名号（可选）</label>
+            <input id="booking-regno" type="text" value="${esc(savedRegNo)}" placeholder="报名确认邮件里的一串编号" ${done ? "readonly" : ""} />
+          </div>
+          ${done ? "" : `<label class="checkbox-row"><input type="checkbox" data-booking-check> <span>我已拿到报名确认 / 付款成功。</span></label>`}
+        </div>
+        ${done ? "" : `
+          <div class="task-sticky-action">
+            <div class="task-actions"><button class="btn btn-primary btn-block" type="button" data-booking-finish disabled>${icon("check")} 完成报名任务 <span style="font-size:12px;opacity:.86">+${task.coins} 金币</span></button></div>
+          </div>`}
+      </div>
+    </div>`;
+
+  const checkbox = root.querySelector("[data-booking-check]");
+  const finishBtn = root.querySelector("[data-booking-finish]");
+  checkbox?.addEventListener("change", () => {
+    if (finishBtn) finishBtn.disabled = !checkbox.checked;
+  });
+  finishBtn?.addEventListener("click", () => {
+    if (!checkbox?.checked) return;
+    saveSubmission(task.id, {
+      type: "booking", ref: task.ref, examDate: getState().setup.examDate, city: getState().setup.examCity,
+      centre: root.querySelector("#booking-centre")?.value?.trim() || "",
+      session: root.querySelector("#booking-session")?.value?.trim() || "",
+      regNo: root.querySelector("#booking-regno")?.value?.trim() || ""
+    });
+    finishTask(root, task.id);
+  });
+  bindFinish(root, task);
+}
+
 // ---------- dispatcher ----------
 
 export function renderTask(root, taskId) {
@@ -1063,7 +1165,7 @@ export function renderTask(root, taskId) {
   }
   const submission = getSubmission(taskId);
   const done = isTaskDone(taskId);
-  const map = { listening: "listening", reading: "reading", writing: "writing", speaking: "speaking", vocab: "vocab", article: "articles", mock: "mocks", paper: "papers" };
+  const map = { listening: "listening", reading: "reading", writing: "writing", speaking: "speaking", vocab: "vocab", article: "articles", mock: "mocks", paper: "papers", booking: "booking" };
   const content = CONTENT[map[task.type]]?.[task.ref];
   if (!content) {
     root.innerHTML = `${topbar(task, done)}<div class="task-body"><div class="card"><h1>内容暂时不可用</h1><p class="sub">这个任务的题库没有找到，回到计划里换一个吧。</p></div></div>`;
@@ -1078,6 +1180,7 @@ export function renderTask(root, taskId) {
     case "vocab": renderVocab(root, task, content, submission, done); break;
     case "mock": renderMock(root, task, content, submission, done); break;
     case "paper": renderPaper(root, task, content, submission, done); break;
+    case "booking": renderBooking(root, task, content, submission, done); break;
     default: root.innerHTML = `${topbar(task, done)}<div class="task-body"><div class="card"><h1>未知任务类型</h1></div></div>`;
   }
 }

@@ -2,85 +2,120 @@
     <svg xmlns="http://www.w3.org/2000/svg" width="1290" height="2796" viewBox="0 0 1290 2796">
       <defs>
         <linearGradient id="bg" x1="0" y1="0" x2="0.4" y2="1">
-          <stop offset="0" stop-color="#f7fdff"/>
-          <stop offset=".48" stop-color="#e6f7ff"/>
-          <stop offset="1" stop-color="#c8edff"/>
+          <stop offset="0" stop-color="#fff8fb"/>
+          <stop offset=".48" stop-color="#ffe8f2"/>
+          <stop offset="1" stop-color="#f7bfd8"/>
         </linearGradient>
         <radialGradient id="glow" cx=".5" cy=".28" r=".7">
-          <stop offset="0" stop-color="#ffffff" stop-opacity=".95"/>
+          <stop offset="0" stop-color="#ffffff" stop-opacity=".96"/>
           <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
         </radialGradient>
       </defs>
       <rect width="1290" height="2796" fill="url(#bg)"/>
       <circle cx="1080" cy="340" r="460" fill="url(#glow)"/>
-      <ellipse cx="170" cy="520" rx="380" ry="100" fill="#ffffff" opacity=".55"/>
-      <ellipse cx="1010" cy="720" rx="330" ry="88" fill="#ffffff" opacity=".45"/>
-      <circle cx="190" cy="1160" r="22" fill="none" stroke="#7fc7ea" stroke-width="4" opacity=".35"/>
-      <circle cx="1070" cy="1330" r="14" fill="#fff" opacity=".55"/>
-      <circle cx="176" cy="1540" r="10" fill="#7ed9c6" opacity=".45"/>
-      <circle cx="1112" cy="1600" r="30" fill="none" stroke="#7fc7ea" stroke-width="4" opacity=".3"/>
-      <path d="M-60 2360 C200 2240 420 2480 670 2360 C920 2240 1120 2320 1350 2240 L1350 2800 L-60 2800Z" fill="#9bdbf8" opacity=".4"/>
-      <path d="M-60 2470 C200 2380 430 2600 690 2490 C920 2390 1110 2460 1350 2400 L1350 2800 L-60 2800Z" fill="#66bdec" opacity=".26"/>
+      <ellipse cx="170" cy="520" rx="380" ry="100" fill="#ffffff" opacity=".5"/>
+      <ellipse cx="1010" cy="720" rx="330" ry="88" fill="#ffffff" opacity=".4"/>
+      <circle cx="190" cy="1160" r="22" fill="none" stroke="#f3a5c3" stroke-width="4" opacity=".45"/>
+      <circle cx="1070" cy="1330" r="14" fill="#ffffff" opacity=".65"/>
+      <circle cx="176" cy="1540" r="10" fill="#f19dbe" opacity=".45"/>
+      <circle cx="1112" cy="1600" r="30" fill="none" stroke="#f3a5c3" stroke-width="4" opacity=".35"/>
+      <path d="M-60 2360 C200 2240 420 2480 670 2360 C920 2240 1120 2320 1350 2240 L1350 2800 L-60 2800Z" fill="#f7b0cb" opacity=".35"/>
+      <path d="M-60 2470 C200 2380 430 2600 690 2490 C920 2390 1110 2460 1350 2400 L1350 2800 L-60 2800Z" fill="#ef90b5" opacity=".22"/>
       <g transform="translate(155 720) scale(3.76)">
   <defs>
-    <linearGradient id="w-body" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#a7e1ff"/>
-      <stop offset=".58" stop-color="#65bced"/>
-      <stop offset="1" stop-color="#3f95d6"/>
+    <linearGradient id="bf-upper" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffe2ee"/>
+      <stop offset=".55" stop-color="#f8aac7"/>
+      <stop offset="1" stop-color="#ec7da6"/>
     </linearGradient>
-    <linearGradient id="w-belly" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#ffffff"/>
-      <stop offset="1" stop-color="#e3f5ff"/>
+    <linearGradient id="bf-lower" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffd6e6"/>
+      <stop offset=".6" stop-color="#f6a0c1"/>
+      <stop offset="1" stop-color="#e878a2"/>
     </linearGradient>
-    <filter id="w-soft" x="-20%" y="-20%" width="140%" height="140%">
-      <feDropShadow dx="0" dy="5" stdDeviation="6" flood-color="#2b7fb8" flood-opacity=".18"/>
+    <linearGradient id="bf-body" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8d5a73"/>
+      <stop offset="1" stop-color="#6a3e55"/>
+    </linearGradient>
+    <filter id="bf-soft" x="-25%" y="-20%" width="150%" height="150%">
+      <feDropShadow dx="0" dy="5" stdDeviation="6" flood-color="#c06087" flood-opacity=".2"/>
     </filter>
   </defs>
 
-  <!-- water ring -->
-  <ellipse cx="132" cy="176" rx="90" ry="10" fill="#c6ecff" opacity=".65"/>
-  <ellipse cx="132" cy="176" rx="56" ry="5" fill="#e9f8ff" opacity=".85"/>
+  <!-- soft shadow -->
+  <ellipse cx="130" cy="178" rx="64" ry="9" fill="#ffcddf" opacity=".55"/>
 
-  <!-- tail -->
-  <path d="M72 91 C49 86 32 72 19 51 C11 70 15 90 32 105 C17 112 8 128 6 149 C26 142 49 131 65 115 Z" fill="url(#w-body)"/>
+  <!-- wings -->
+  <g filter="url(#bf-soft)">
+    <!-- left upper -->
+    <path d="M126 86 C112 55 87 25 59 18 C35 13 17 32 23 59 C31 92 71 116 117 109 C124 108 128 99 126 86 Z" fill="url(#bf-upper)"/>
+    <!-- right upper -->
+    <g transform="translate(260 0) scale(-1 1)">
+      <path d="M126 86 C112 55 87 25 59 18 C35 13 17 32 23 59 C31 92 71 116 117 109 C124 108 128 99 126 86 Z" fill="url(#bf-upper)"/>
+    </g>
+    <!-- left lower -->
+    <path d="M124 108 C103 123 77 137 62 156 C49 173 61 190 83 187 C104 184 122 162 130 133 Z" fill="url(#bf-lower)"/>
+    <!-- right lower -->
+    <g transform="translate(260 0) scale(-1 1)">
+      <path d="M124 108 C103 123 77 137 62 156 C49 173 61 190 83 187 C104 184 122 162 130 133 Z" fill="url(#bf-lower)"/>
+    </g>
+  </g>
+
+  <!-- wing petal details -->
+  <g opacity=".72">
+    <path d="M112 80 C98 59 78 41 57 35 C57 53 73 74 104 91 Z" fill="#fff3f8"/>
+    <g transform="translate(260 0) scale(-1 1)">
+      <path d="M112 80 C98 59 78 41 57 35 C57 53 73 74 104 91 Z" fill="#fff3f8"/>
+    </g>
+    <circle cx="78" cy="69" r="7" fill="#fff4d9"/>
+    <circle cx="182" cy="69" r="7" fill="#fff4d9"/>
+    <circle cx="93" cy="98" r="4.5" fill="#fff4d9"/>
+    <circle cx="167" cy="98" r="4.5" fill="#fff4d9"/>
+    <circle cx="86" cy="153" r="5.5" fill="#fff4d9"/>
+    <circle cx="174" cy="153" r="5.5" fill="#fff4d9"/>
+    <circle cx="99" cy="170" r="3" fill="#fff4d9"/>
+    <circle cx="161" cy="170" r="3" fill="#fff4d9"/>
+  </g>
 
   <!-- body -->
-  <g filter="url(#w-soft)">
-    <path d="M65 72 C73 45 108 31 146 40 C178 48 202 74 204 101 C207 128 184 145 149 148 C110 151 77 137 62 110 C56 96 58 83 65 72 Z" fill="url(#w-body)"/>
-    <path d="M78 117 C104 134 145 138 176 119 C166 136 140 146 111 144 C94 142 84 132 78 117 Z" fill="url(#w-belly)" opacity=".94"/>
-    <path d="M119 121 C124 136 137 146 155 149 C146 134 141 119 138 108 Z" fill="#5fb4e7" opacity=".98"/>
-    <path d="M88 78 C105 66 122 63 136 66" fill="none" stroke="#c4ecff" stroke-width="4" stroke-linecap="round" opacity=".6"/>
+  <g filter="url(#bf-soft)">
+    <ellipse cx="130" cy="100" rx="11" ry="43" fill="url(#bf-body)"/>
+    <path d="M126 65 C127 84 127 120 130 138" fill="none" stroke="#f4c1d4" stroke-width="3" opacity=".45" stroke-linecap="round"/>
+    <circle cx="130" cy="46" r="17" fill="#80506a"/>
+    <circle cx="130" cy="46" r="17" fill="none" stroke="#e7a1bf" stroke-width="2" opacity=".55"/>
   </g>
 
-  <!-- spout -->
-  <g fill="#b9e9ff">
-    <path d="M117 41 C113 27 103 24 98 12 C108 17 120 17 126 7 C130 19 140 22 151 27 C141 31 132 35 127 43 Z"/>
-    <circle cx="84" cy="26" r="5" opacity=".75"/>
-    <circle cx="68" cy="15" r="3.4" opacity=".55"/>
-    <circle cx="152" cy="10" r="3.6" opacity=".55"/>
-    <circle cx="165" cy="23" r="2.6" opacity=".45"/>
+  <!-- antennae -->
+  <g fill="none" stroke="#70465d" stroke-width="3" stroke-linecap="round">
+    <path d="M124 34 C119 22 109 16 102 7"/>
+    <path d="M136 34 C141 22 151 16 158 7"/>
   </g>
+  <circle cx="102" cy="7" r="4" fill="#e982aa"/>
+  <circle cx="158" cy="7" r="4" fill="#e982aa"/>
 
   <!-- face -->
-  <circle cx="168" cy="88" r="6.6" fill="#17395a"/>
-  <circle cx="170.5" cy="85.6" r="2.1" fill="#ffffff"/>
-  <path d="M165 106 C171 113 183 112 188 104" fill="none" stroke="#17395a" stroke-width="3.4" stroke-linecap="round"/>
-  <ellipse cx="154" cy="103" rx="8.5" ry="4.4" fill="#ffb4b4" opacity=".65"/>
-  <path d="M192 86 C198 88 202 91 205 95" fill="none" stroke="#effbff" stroke-width="2.2" stroke-linecap="round" opacity=".65"/>
+  <circle cx="124" cy="45" r="3.2" fill="#3e2435"/>
+  <circle cx="136" cy="45" r="3.2" fill="#3e2435"/>
+  <circle cx="125" cy="44" r="1" fill="#fff"/>
+  <circle cx="137" cy="44" r="1" fill="#fff"/>
+  <path d="M125 53 C128 57 132 57 135 53" fill="none" stroke="#3e2435" stroke-width="2.2" stroke-linecap="round"/>
+  <ellipse cx="116" cy="52" rx="4" ry="2.2" fill="#ffb3c9" opacity=".75"/>
+  <ellipse cx="144" cy="52" rx="4" ry="2.2" fill="#ffb3c9" opacity=".75"/>
 
   <!-- sparkles -->
-  <g fill="#f6c96c">
-    <path d="M216 51 c1 7 4 10 11 11 -7 1 -10 4 -11 11 -1 -7 -4 -10 -11 -11 7 -1 10 -4 11 -11z"/>
-    <path d="M48 34 c.7 4.8 2.8 6.9 7.6 7.6 -4.8.7 -6.9 2.8 -7.6 7.6 -.7 -4.8 -2.8 -6.9 -7.6 -7.6 4.8 -.7 6.9 -2.8 7.6 -7.6z" opacity=".75"/>
+  <g fill="#ffd77a">
+    <path d="M215 32 c1 7 4 10 11 11 -7 1 -10 4 -11 11 -1 -7 -4 -10 -11 -11 7 -1 10 -4 11 -11z"/>
+    <path d="M35 143 c.7 4.8 2.8 6.9 7.6 7.6 -4.8.7 -6.9 2.8 -7.6 7.6 -.7 -4.8 -2.8 -6.9 -7.6 -7.6 4.8 -.7 6.9 -2.8 7.6 -7.6z" opacity=".8"/>
   </g>
-  <g fill="#7ed9c6">
-    <circle cx="31" cy="42" r="2.6" opacity=".7"/>
-    <circle cx="229" cy="123" r="3.2" opacity=".55"/>
-    <circle cx="45" cy="133" r="2.4" opacity=".55"/>
+  <g fill="#fff">
+    <circle cx="34" cy="89" r="3.4" opacity=".85"/>
+    <circle cx="222" cy="120" r="2.5" opacity=".7"/>
+    <circle cx="203" cy="169" r="2.8" opacity=".6"/>
   </g>
 </g>
-      <text x="645" y="1860" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, sans-serif" font-size="112" font-weight="900" fill="#17395a" letter-spacing="2">鲸跃 7.5</text>
-      <text x="645" y="1974" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, sans-serif" font-size="46" font-weight="500" fill="#4f86ab">60 天 · 向 7.5 游过去</text>
-      <text x="645" y="2608" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, sans-serif" font-size="30" fill="#6c9cb8">每天一小时，把耳朵和嘴巴叫醒</text>
+      <text x="645" y="1860" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, sans-serif" font-size="112" font-weight="900" fill="#4a2c3d" letter-spacing="2">蝶变 7.5</text>
+      <text x="645" y="1974" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, sans-serif" font-size="46" font-weight="500" fill="#b85a82">60 天 · 破茧向 7.5</text>
+      <text x="645" y="2608" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, sans-serif" font-size="30" fill="#b78399">每天一小时，把耳朵和嘴巴叫醒</text>
+      <path d="M210 226 c8 46 25 63 71 71 -46 8 -63 25 -71 71 -8 -46 -25 -63 -71 -71 46 -8 63 -25 71 -71z" fill="#ffffff" opacity=".45"/>
     </svg>
     

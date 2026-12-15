@@ -7,7 +7,7 @@ export const PHASES = [
   { id: 2, name: "补短板", subtitle: "听力与口语先成形", from: 8, to: 21 },
   { id: 3, name: "合起来", subtitle: "限时、Task 1 与 Part 2", from: 22, to: 35 },
   { id: 4, name: "上真题", subtitle: "每周一套，拆开吃透", from: 36, to: 49 },
-  { id: 5, name: "收口", subtitle: "全真冲刺与考前 24 小时", from: 50, to: 60 }
+  { id: 5, name: "收口", subtitle: "全真冲刺与考前收口", from: 50, to: 60 }
 ];
 
 export const WEEKS = [
@@ -30,14 +30,16 @@ const write = (ref, title, min, extra = {}) => ({ type: "writing", ref, title, m
 const vocab = (ref, min, title = "语块闪卡") => ({ type: "vocab", ref, title, minutes: min });
 const mock = (ref, min) => ({ type: "mock", ref, minutes: min });
 const paper = (ref, min) => ({ type: "paper", ref, minutes: min });
+const booking = (ref, min) => ({ type: "booking", ref, minutes: min });
 
 const days = [
   // ---------------- Week 1 · 找坐标 ----------------
-  { day: 1, week: 1, phase: 1, title: "先看清 7.5 长什么样", goal: "完成听力、阅读、口语三项摸底，校准起点。", tip: "摸底不查词；口语先开口，录音留档。写作摸底放到明天，避免第一天过载。", tasks: [
+  { day: 1, week: 1, phase: 1, title: "先看清 7.5，再把考位占住", goal: "完成三项摸底校准起点；今天顺手把 2/13 成都 IDP 考位报上。", tip: "摸底不查词；口语先开口，录音留档。写作摸底放到明天。IDP 2/13 14:00 成都武侯有场次；BC 2/13 无场次、最近 2/15。", tasks: [
     article("a1", 10),
     listen("l1", "摸底听力 · Part 1：摄影课报名", 15, { diagnostic: true }),
     read("r1", "摸底阅读 · T/F/NG：城市降温", 20, { diagnostic: true }),
-    speak("s1", "摸底口语 · Work or study", 15, { diagnostic: true })
+    speak("s1", "摸底口语 · Work or study", 15, { diagnostic: true }),
+    booking("b1", 15)
   ]},
   { day: 2, week: 1, phase: 1, title: "把写作底子摊开", goal: "40 分钟完成 Task 2 摸底，学会安排每天 60 分钟。", tip: "先写完整，不要在开头耗太久；之后 AI 反馈只挑一个最影响分数的问题改。", tasks: [
     { type: "writing", ref: "w1", title: "摸底写作 · Task 2：AI 会取代课堂吗", minutes: 40, mode: "full", diagnostic: true },
@@ -315,7 +317,7 @@ const days = [
     speak("s12", "口语 · Part 2：未来计划（模拟）", 20),
     speak("s17", "口语 · Part 3：科技与教育", 20)
   ]},
-  { day: 60, week: 9, phase: 5, title: "考前 24 小时：只做 5 件事", goal: "轻量热身，稳住节奏。", tip: "不刷新题；核对证件、路线、睡眠。今天的任务 40 分钟就够。", tasks: [
+  { day: 60, week: 9, phase: 5, title: "考前轻学：只做 5 件事", goal: "轻量热身，稳住节奏；把体力留给考试。", tip: "不刷新题；核对证件、路线、睡眠。今天的任务 40 分钟就够；考前缓冲日只回看错题。", tasks: [
     article("a11", 15),
     vocab("v6", 15, "高频语块 · 总复习"),
     speak("s1", "口语 · 轻量热身：Work or study", 10, { warmup: true })
@@ -333,6 +335,7 @@ function resolveTitle(task) {
     case "vocab": return c.vocab[task.ref]?.title;
     case "mock": return c.mocks[task.ref]?.title;
     case "paper": return c.papers[task.ref]?.title;
+    case "booking": return c.booking[task.ref]?.title;
     default: return null;
   }
 }

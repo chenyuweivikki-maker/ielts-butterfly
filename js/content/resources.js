@@ -5,6 +5,41 @@ export const RESOURCES = {
   note: "计划里的真题日使用剑桥雅思 21 Academic Test 1–4，另用剑桥 20 Test 1 做听力加练。App 内的练习题是原创仿真题，不是考场原题；最新真题请以纸质书和官方免费练习为准。",
   groups: [
     {
+      title: "考试报名 · 成都（2027 年 2 月 13 日 IDP 场）",
+      items: [
+        {
+          id: "idp-chengdu-dates", tag: "首选 · 2/13 14:00", title: "IDP 成都武侯 A 类考位（已按成都/考点/学术类筛选）",
+          detail: "截至 2026-12-15 查询，IDP 官网显示 2027-02-13（周六）14:00 成都武侯 A 类尚有考位。IDP 2027 年 1–3 月报名已开放，建议今天锁定；以系统实时余位为准。",
+          url: "https://www.idpielts.cn/test-dates/?pro=510000&city=510100&kdId=73fc2b95-5621-6101-9186-b14d86f033e9&testType=22"
+        },
+        {
+          id: "idp-faq", tag: "报名规则", title: "IDP 雅思常见问题（含报名截止规则）",
+          detail: "IDP 官方规则：考试日前 4 日（含）24:00 截止；按其官方示例，2/13 场最晚为 2027-02-08 24:00。选考位后通常需在 30 分钟内支付。以报名系统为准。",
+          url: "https://www.idpielts.cn/common-questions/"
+        },
+        {
+          id: "idp-register", tag: "IDP 报名", title: "IDP 雅思报名官网",
+          detail: "IDP 是另一套官方报名入口；成都有武侯机考中心。BC 和 IDP 二选一即可，不要重复注册。",
+          url: "https://www.idpielts.cn/"
+        },
+        {
+          id: "idp-wuhou", tag: "成都考点", title: "IDP 成都武侯机考中心",
+          detail: "成都市武侯区人民南路四段三号来福士广场 T2 塔 6 层。BC/NEEA 常见考点：四川大学、电子科技大学、成都大学、西南财经大学；以报名系统实时显示为准。",
+          url: "https://ielts.org/test-centres/idp-ielts-china-chengdu-wuhou"
+        },
+        {
+          id: "neea-register", tag: "BC 备用", title: "BC/NEEA 报名官网（备用：2/15 场）",
+          detail: "BC/NEEA 2027 年 2 月没有 2/13 场次，最近是 2/15（周一）；2/15 场报名截止 2/12。若 IDP 2/13 没位，才切到 BC，并在设置里同步改考试日。",
+          url: "https://ielts.neea.edu.cn/"
+        },
+        {
+          id: "neea-2027", tag: "BC 官方日程", title: "2027 年 BC/NEEA 雅思考试报名安排",
+          detail: "BC 机考 2027 年 1–3 月：2/15–2/21、2/23–2/26 有场次；2/13 无场次。2/15 场报名截止 2/12。",
+          url: "https://news.neea.cn/IELTS/zh_CN/61CA5649DF14AA9DE063C446C80ABCED.html"
+        }
+      ]
+    },
+    {
       title: "纸质真题（建议买这两本）",
       items: [
         {

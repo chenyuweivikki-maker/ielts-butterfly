@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-鲸跃 7.5 · 本地静态服务器 + Anthropic/OpenAI 兼容代理
+蝶变 7.5 · 本地静态服务器 + Anthropic/OpenAI 兼容代理
 
 用法:
     python3 server.py                 # http://127.0.0.1:4173
@@ -132,7 +132,7 @@ def clean_messages(messages) -> list[dict]:
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = "WhaleIELTS/1.0"
+    server_version = "ButterflyIELTS/1.0"
 
     def log_message(self, fmt, *args):
         if self.path.startswith("/api/"):
@@ -230,7 +230,7 @@ class Handler(BaseHTTPRequestHandler):
                 "x-api-key": key,
                 "anthropic-version": "2023-06-01",
                 "Accept": "application/json",
-                "User-Agent": "ielts-whale/1.0"
+                "User-Agent": "ielts-butterfly/1.0"
             }
         else:
             url = openai_url(cfg["base"])
@@ -240,7 +240,7 @@ class Handler(BaseHTTPRequestHandler):
                 "Content-Type": "application/json",
                 "Authorization": f"Bearer {key}",
                 "Accept": "application/json",
-                "User-Agent": "ielts-whale/1.0"
+                "User-Agent": "ielts-butterfly/1.0"
             }
 
         request = urllib.request.Request(url, data=json.dumps(payload).encode("utf-8"), headers=headers, method="POST")
@@ -314,7 +314,7 @@ class Handler(BaseHTTPRequestHandler):
             self.api_status()
             return
         if parsed.path == "/api/health":
-            self.send_json(200, {"ok": True, "service": "ielts-whale"})
+            self.send_json(200, {"ok": True, "service": "ielts-butterfly"})
             return
         self.serve_static(parsed.path)
 
@@ -410,7 +410,7 @@ class Handler(BaseHTTPRequestHandler):
 
 def main() -> int:
     load_dotenv()
-    parser = argparse.ArgumentParser(description="鲸跃 7.5 本地服务器")
+    parser = argparse.ArgumentParser(description="蝶变 7.5 本地服务器")
     parser.add_argument("--port", type=int, default=DEFAULT_PORT)
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--no-open", action="store_true")
@@ -418,7 +418,7 @@ def main() -> int:
     cfg = ai_env()
     server = ThreadingHTTPServer((args.host, args.port), Handler)
     url = f"http://{'127.0.0.1' if args.host in ('0.0.0.0', '::') else args.host}:{args.port}/"
-    print(f"\n🐳 鲸跃 7.5 已启动：{url}")
+    print(f"\n🦋 蝶变 7.5 已启动：{url}")
     print(f"   AI: {'已配置 Key' if cfg['key'] else '未配置 Key（仍可使用本地模式）'} · 模型 {cfg['model']} · 格式 {cfg['format']} · 上游 {cfg['base']}")
     print("   按 Ctrl+C 结束\n")
     if not args.no_open:

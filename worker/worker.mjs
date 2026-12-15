@@ -1,5 +1,5 @@
 /**
- * 鲸跃 7.5 · AI 代理 Worker（Cloudflare Workers）
+ * 蝶变 7.5 · AI 代理 Worker（Cloudflare Workers）
  *
  * 浏览器 → 这个 Worker → CCSub（Claude，Anthropic 格式）。
  * 默认只使用请求头 X-User-API-Key（App 设置里填的 CCSub Key），
@@ -196,7 +196,7 @@ export default {
       return handleAI(request, env);
     }
     if (url.pathname === "/" && request.method === "GET") {
-      return json({ ok: true, service: "ielts-whale-ai", hint: "Frontend: /api/status and /api/ai on this origin" });
+      return json({ ok: true, service: "ielts-butterfly-ai", hint: "Frontend: /api/status and /api/ai on this origin" });
     }
     return json({ ok: false, error: "Not found", code: "NOT_FOUND" }, 404);
   }

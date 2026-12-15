@@ -4,7 +4,7 @@ import {
 } from "./plan.js";
 import {
   CHECKIN_BONUS, MILESTONES, TARGET_SUM, TARGET_OVERALL, TARGET_COMBO,
-  INITIAL_BASELINE, addDays, diffDays, todayISO, listeningBand, readingBand,
+  INITIAL_BASELINE, EXAM_DEFAULTS, addDays, diffDays, todayISO, listeningBand, readingBand,
   diagnosticListeningBand, diagnosticReadingBand, calcCurrentStreak, calcBestStreak,
   clampBand, overallBand, safeStorageGet, safeStorageSet, SHOP_ITEMS, THEMES, BADGES
 } from "./core.js";
@@ -18,12 +18,15 @@ function nowISO() {
 }
 
 function createDefaultState(now = todayISO()) {
+  const defaultExamDate = EXAM_DEFAULTS.examDate >= now ? EXAM_DEFAULTS.examDate : addDays(now, 60);
   return {
     version: 1,
     createdAt: nowISO(),
     setup: {
       startDate: now,
-      examDate: addDays(now, 60),
+      examDate: defaultExamDate,
+      examCity: EXAM_DEFAULTS.city,
+      registrationDeadline: defaultExamDate === EXAM_DEFAULTS.examDate ? EXAM_DEFAULTS.registrationDeadline : addDays(defaultExamDate, -3),
       targetOverall: TARGET_OVERALL,
       goalMinutes: 60,
       baseline: { ...INITIAL_BASELINE },
@@ -39,7 +42,7 @@ function createDefaultState(now = todayISO()) {
         proxyUrl: ""
       },
       sound: true,
-      theme: "sky"
+      theme: "blush"
     },
     completedTasks: {},
     submissions: {},
@@ -48,7 +51,7 @@ function createDefaultState(now = todayISO()) {
     coins: 0,
     ledger: [],
     inventory: { repairCards: 0 },
-    themes: ["sky"],
+    themes: ["blush"],
     badges: {},
     milestones: {},
     gifts: [],
@@ -77,6 +80,13 @@ function normalizeState(saved) {
   const merged = mergeDeep(base, saved || {});
   merged.version = 1;
 
+  // Soft migration from the first whale/blue build to the pink butterfly skins (storage key stays for now).
+  const themeMap = { sky: "blush", mint: "peach", sunset: "rose" };
+  merged.themes = [...new Set(["blush", ...(Array.isArray(merged.themes) ? merged.themes : []).map((id) => themeMap[id] || id)])]
+    .filter((id) => THEMES.some((theme) => theme.id === id));
+  merged.settings.theme = themeMap[merged.settings.theme] || merged.settings.theme;
+  if (!merged.themes.includes(merged.settings.theme)) merged.themes.push(merged.settings.theme || "blush");
+
   // Guard against malformed imports.
   merged.completedTasks = merged.completedTasks && typeof merged.completedTasks === "object" ? merged.completedTasks : {};
   merged.submissions = merged.submissions && typeof merged.submissions === "object" ? merged.submissions : {};
@@ -85,7 +95,6 @@ function normalizeState(saved) {
   merged.coins = Math.max(0, Number(merged.coins) || 0);
   merged.ledger = Array.isArray(merged.ledger) ? merged.ledger.slice(-200) : [];
   merged.inventory = { repairCards: Math.max(0, Math.min(3, Number(merged.inventory?.repairCards) || 0)) };
-  merged.themes = [...new Set(["sky", ...(Array.isArray(merged.themes) ? merged.themes : [])])];
   merged.badges = merged.badges && typeof merged.badges === "object" ? merged.badges : {};
   merged.milestones = merged.milestones && typeof merged.milestones === "object" ? merged.milestones : {};
   merged.gifts = Array.isArray(merged.gifts) ? merged.gifts : [];
@@ -94,11 +103,18 @@ function normalizeState(saved) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(merged.setup.startDate)) merged.setup.startDate = todayISO();
   if (!/^\d{4}-\d{2}-\d{2}$/.test(merged.setup.examDate)) merged.setup.examDate = addDays(merged.setup.startDate, 60);
   if (diffDays(merged.setup.startDate, merged.setup.examDate) < 0) merged.setup.examDate = addDays(merged.setup.startDate, 60);
+  merged.setup.examCity = String(merged.setup.examCity || EXAM_DEFAULTS.city).trim() || EXAM_DEFAULTS.city;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(merged.setup.registrationDeadline || "")) {
+    merged.setup.registrationDeadline = addDays(merged.setup.examDate, -3);
+  }
+  if (diffDays(merged.setup.registrationDeadline, merged.setup.examDate) < 0) {
+    merged.setup.registrationDeadline = addDays(merged.setup.examDate, -3);
+  }
   for (const key of Object.keys(INITIAL_BASELINE)) {
     merged.setup.baseline[key] = clampBand(merged.setup.baseline?.[key] ?? INITIAL_BASELINE[key]);
   }
   merged.setup.goalMinutes = Math.max(30, Math.min(240, Number(merged.setup.goalMinutes) || 60));
-  if (!merged.settings.theme || !merged.themes.includes(merged.settings.theme)) merged.settings.theme = "sky";
+  if (!merged.settings.theme || !merged.themes.includes(merged.settings.theme)) merged.settings.theme = "blush";
   return merged;
 }
 
@@ -147,7 +163,7 @@ export function exportPayload() {
   const copy = JSON.parse(JSON.stringify(getState()));
   if (copy.settings?.ai) copy.settings.ai.apiKey = "";
   copy.exportedAt = new Date().toISOString();
-  copy.app = "ielts-whale";
+  copy.app = "ielts-butterfly";
   return copy;
 }
 
@@ -405,6 +421,16 @@ export function updateSetup(patch) {
   if (/^\d{4}-\d{2}-\d{2}$/.test(next.examDate)) s.setup.examDate = next.examDate;
   if (diffDays(s.setup.startDate, s.setup.examDate) < 0) {
     return { ok: false, error: "考试日不能早于开始日。" };
+  }
+  if (typeof next.examCity === "string") s.setup.examCity = next.examCity.trim() || EXAM_DEFAULTS.city;
+  if (next.registrationDeadline !== undefined) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(next.registrationDeadline)) {
+      return { ok: false, error: "报名截止日格式不对。" };
+    }
+    s.setup.registrationDeadline = next.registrationDeadline;
+  }
+  if (diffDays(s.setup.registrationDeadline, s.setup.examDate) < 0) {
+    return { ok: false, error: "报名截止日不能晚于考试日。" };
   }
   if (next.goalMinutes) s.setup.goalMinutes = Math.max(30, Math.min(240, Number(next.goalMinutes) || 60));
   for (const key of Object.keys(INITIAL_BASELINE)) {

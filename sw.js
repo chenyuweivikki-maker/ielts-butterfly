@@ -1,4 +1,4 @@
-const CACHE_NAME = "ielts-whale-v3";
+const CACHE_NAME = "ielts-butterfly-v2";
 const CORE = [
   "./",
   "./index.html",
@@ -24,7 +24,8 @@ const CORE = [
   "./js/content/mocks.js",
   "./js/content/papers.js",
   "./js/content/resources.js",
-  "./assets/whale.svg",
+  "./js/content/booking.js",
+  "./assets/butterfly.svg",
   "./assets/apple-touch-icon.png",
   "./assets/icon-192.png",
   "./assets/icon-512.png",

@@ -1,21 +1,35 @@
 // Regenerate docs/60天学习计划.md from the same plan data the app uses.
 import fs from 'node:fs';
 import { PLAN, PHASES, WEEKS } from '../js/plan.js';
-import { TARGET_COMBO, formatMinutes, TYPE_META } from '../js/core.js';
+import { TARGET_COMBO, EXAM_DEFAULTS, addDays, formatMinutes, TYPE_META } from '../js/core.js';
 
 const target = `听力 ${TARGET_COMBO.listening.toFixed(1)} / 阅读 ${TARGET_COMBO.reading.toFixed(1)} / 写作 ${TARGET_COMBO.writing.toFixed(1)} / 口语 ${TARGET_COMBO.speaking.toFixed(1)}`;
 const out = [];
-out.push('# 鲸跃 7.5 · 60 天学习计划');
+out.push('# 蝶变 7.5 · 60 天学习计划');
 out.push('');
 out.push(`> 目标：雅思总分 7.5。建议目标组合：${target}（合计 29.5）。`);
 out.push('> 适用：专八 60、四六级 500+、发音尚可但很少开口、听力久未练、阅读写作相对强但久未系统学雅思。');
-out.push('> 每日约 55–65 分钟；个别长练日 70–80 分钟；真题日约 90–110 分钟。');
+out.push('> 多数日子 55–65 分钟；个别长练日 70–80 分钟；真题日约 90–110 分钟。Day 1 含报名任务，约 75 分钟。');
 out.push('');
 out.push('## 先说三句实话');
 out.push('');
 out.push('1. **7.5 不是“四科都 7.5”**：总分是四科平均后取最近 0.5。四科合计 29.0 是擦线，建议按 29.5 准备。');
 out.push('2. **1 小时/天是底线，不是舒适区**。按你的起点，60 天到 7.5 需要把听力和口语真正练起来；如果某天能多给 15–20 分钟，优先加在当天最弱的一科。');
 out.push('3. **计划不能保证 7.5**，但可以把“每天该做什么”变清楚。每两周用真题校准一次；如果连续两次听/读低于目标，减少刷新题，增加错因复盘。');
+out.push('');
+out.push('## 考试报名（成都 · 2027 年 2 月 13 日 · IDP）');
+out.push('');
+out.push('> 你计划 60 天后考试。按 2026-12-15 开始，60 天后正好是 **2027-02-13（周六）**。BC/NEEA 2/13 没有场次，但 **IDP 成都武侯有 2027-02-13 14:00 的 A 类机考**。');
+out.push('> 截至 2026-12-15 查询，IDP 官网显示成都武侯 A 类 2/13 14:00 尚有考位。IDP 2027 年 1–3 月报名自 2026-11-24 起已开放，建议 **现在就报**。');
+out.push('> IDP 官方报名截止规则：考试日前 4 日（含）24:00；按其官方示例（10/25 考试 → 10/20 24:00）折算，2/13 场最晚 **2027-02-08 24:00**。以报名系统为准；选考位后通常需在 30 分钟内支付。');
+out.push('> 按 2026-12-15 开始，60 天计划到 2027-02-12，**2/13 考试**；Day 60 正好是考前一天。若 IDP 2/13 没位，先看 IDP 2/14、2/15 等；BC/NEEA 2/15 是备用（截止 2/12），切到 BC 时把考试日和报名截止日一起改。');
+out.push('');
+out.push('- **IDP 成都武侯 A 类考位（已筛选）**：https://www.idpielts.cn/test-dates/?pro=510000&city=510100&kdId=73fc2b95-5621-6101-9186-b14d86f033e9&testType=22');
+out.push('- **IDP 报名官网**：https://www.idpielts.cn/ ；**IDP 常见问题/截止规则**：https://www.idpielts.cn/common-questions/');
+out.push('- **IDP 成都武侯机考中心**：https://ielts.org/test-centres/idp-ielts-china-chengdu-wuhou （成都市武侯区人民南路四段三号来福士广场 T2 塔 6 层）');
+out.push('- **BC/NEEA 备用**：https://ielts.neea.edu.cn/ ；BC 2027 年 2 月没有 2/13，最近是 2/15，报名截止 2/12。BC/NEEA 成都常见考点：四川大学（望江校区）、电子科技大学、成都大学、西南财经大学（光华校区）。');
+out.push('- **普通雅思 A 类机考报名费**：1,990 元（以官网实时为准）。BC 和 IDP 是两套报名入口，挑一个即可。');
+out.push('- **第一天的报名任务**：打开 IDP 成都考位页 → 找 2/13（周六）14:00 → 点「查看」→ 登录/注册 IDP → 填写信息并支付 → 保存确认邮件和报名号 → 回 App 的报名任务打勾。2/13 没位就试 IDP 2/14–2/21、2/23–2/26，或 BC 2/15。');
 out.push('');
 out.push('## 书和材料（2026-12-15 核对）');
 out.push('');
@@ -71,7 +85,7 @@ for (const week of WEEKS) {
       out.push(`- [ ] ${task.minutes} 分钟 · ${label}：${task.title}${task.diagnostic ? '（摸底）' : ''}`);
     }
     out.push('');
-    out.push(`**小鲸提醒**：${day.tip}`);
+    out.push(`**小蝶提醒**：${day.tip}`);
     out.push('');
   }
 }

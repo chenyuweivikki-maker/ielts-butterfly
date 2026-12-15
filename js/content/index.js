@@ -7,10 +7,11 @@ import { ARTICLES } from "./articles.js";
 import { MOCKS } from "./mocks.js";
 import { PAPERS } from "./papers.js";
 import { RESOURCES } from "./resources.js";
+import { BOOKING } from "./booking.js";
 
 const byId = (items) => Object.fromEntries(items.map((item) => [item.id, item]));
 
-export const DATA = { listening: LISTENING, reading: READING, writing: WRITING, speaking: SPEAKING, vocab: VOCAB, articles: ARTICLES, mocks: MOCKS, papers: PAPERS, resources: RESOURCES };
+export const DATA = { listening: LISTENING, reading: READING, writing: WRITING, speaking: SPEAKING, vocab: VOCAB, articles: ARTICLES, mocks: MOCKS, papers: PAPERS, resources: RESOURCES, booking: BOOKING };
 
 export const CONTENT = {
   listening: byId(LISTENING),
@@ -21,5 +22,6 @@ export const CONTENT = {
   articles: byId(ARTICLES),
   mocks: byId(MOCKS),
   papers: byId(PAPERS),
-  resources: RESOURCES
+  resources: RESOURCES,
+  booking: byId(BOOKING)
 };

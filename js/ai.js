@@ -253,6 +253,7 @@ export function learnerContext() {
   const recentSpeaking = latestFeedback("speaking");
   const lines = [
     `目标：雅思总分 ${s.setup.targetOverall}，目标组合：${targetCombo}。`,
+    `考试：${s.setup.examDate}，${s.setup.examCity || "成都"}；官方报名截止 ${s.setup.registrationDeadline}；报名任务${s.completedTasks["d01-5"] ? "已完成" : "未完成"}。`,
     `背景：${s.setup.background}。`,
     `今天：Day ${ctx.mode === "active" ? ctx.dayNo : ctx.mode === "after" ? "60+" : "1（未开始）"} / 60，日期 ${ctx.date}，距考试 ${ctx.examIn} 天。`,
     `今日计划：《${day?.title || "—"}》；已完成 ${status.done}/${status.total} 项：${completedNames.join("、") || "无"}；未完成：${pendingNames.join("、") || "无"}。`,
@@ -267,7 +268,7 @@ export function learnerContext() {
 }
 
 function chatSystem() {
-  return `你是「小鲸老师」，一位严格但温和的雅思老师，陪一位英语基础不错的中国学生备考雅思 7.5。你给具体、短、可执行的反馈，不说空话，不制造焦虑。
+  return `你是「小蝶老师」，一位严格但温和的雅思老师，陪一位英语基础不错的中国学生备考雅思 7.5。你给具体、短、可执行的反馈，不说空话，不制造焦虑。
 
 【学生当前情况】
 ${learnerContext()}
@@ -307,7 +308,7 @@ function speakingSystem() {
 }
 
 function dailySystem() {
-  return `你是「小鲸老师」，每天帮学生复盘雅思备考。根据学生今天的真实任务完成情况、得分/反馈、能力估算和明日计划，用中文做一个简短复盘。不要编造没完成的任务或分数。只输出 JSON，不要 markdown：
+  return `你是「小蝶老师」，每天帮学生复盘雅思备考。根据学生今天的真实任务完成情况、得分/反馈、能力估算和明日计划，用中文做一个简短复盘。不要编造没完成的任务或分数。只输出 JSON，不要 markdown：
 {"headline":"一句话标题","today":"今天实际完成了什么（含未完成项）","wins":["具体做得好的地方1","2"],"gaps":["需要补的地方1","2"],"tomorrow":["明天先做的一件事","第二件事"],"encouragement":"一句具体的鼓励，不要用空泛的‘加油’"}`;
 }
 
@@ -632,7 +633,7 @@ function localDailyReport() {
     gaps,
     tomorrow,
     encouragement: status.all
-      ? "今天的动作已经落在纸面上了。早点休息，明天再游。"
+      ? "今天的动作已经落在纸面上了。早点休息，明天再飞。"
       : "不必一次做到完美，先让今天留下一个完成的勾。",
     source: "local"
   };

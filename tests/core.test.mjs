@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   overallBand, listeningBand, readingBand, normalizeAnswer, isAnswerCorrect,
-  calcCurrentStreak, calcBestStreak, addDays, diffDays, TARGET_SUM, TARGET_COMBO
+  calcCurrentStreak, calcBestStreak, addDays, diffDays, TARGET_SUM, TARGET_COMBO, EXAM_DEFAULTS
 } from "../js/core.js";
 import { PLAN, TASKS } from "../js/plan.js";
 import { DATA } from "../js/content/index.js";
@@ -25,11 +25,15 @@ test("listening and academic reading raw score conversion", () => {
   assert.equal(readingBand(23), 6.0);
 });
 
-test("plan has 60 days and 151 tasks, with 10 mock days", () => {
+test("plan has 60 days and 152 tasks, with 10 mock days and a booking task", () => {
   assert.equal(PLAN.length, 60);
-  assert.equal(TASKS.length, 151);
+  assert.equal(TASKS.length, 152);
   assert.equal(PLAN.filter((d) => d.mock).length, 10);
-  assert.equal(PLAN.reduce((sum, d) => sum + d.tasks.length, 0), 151);
+  assert.equal(PLAN.reduce((sum, d) => sum + d.tasks.length, 0), 152);
+  const booking = TASKS.find((task) => task.type === "booking");
+  assert.ok(booking);
+  assert.equal(booking.day, 1);
+  assert.equal(booking.id, "d01-5");
 });
 
 test("every day has tasks and every resource ref validates", () => {
@@ -41,9 +45,9 @@ test("every day has tasks and every resource ref validates", () => {
   const contentCount = {
     listening: DATA.listening.length, reading: DATA.reading.length, writing: DATA.writing.length,
     speaking: DATA.speaking.length, vocab: DATA.vocab.length, articles: DATA.articles.length,
-    mocks: DATA.mocks.length, papers: DATA.papers.length
+    mocks: DATA.mocks.length, papers: DATA.papers.length, booking: DATA.booking.length
   };
-  assert.deepEqual(contentCount, { listening: 8, reading: 4, writing: 27, speaking: 24, vocab: 8, articles: 11, mocks: 9, papers: 22 });
+  assert.deepEqual(contentCount, { listening: 8, reading: 4, writing: 27, speaking: 24, vocab: 8, articles: 11, mocks: 9, papers: 22, booking: 1 });
 });
 
 test("full Task 2 days get 40 minutes and normal days stay near an hour", () => {
@@ -73,6 +77,15 @@ test("streak calculation handles today, yesterday and gaps", () => {
   assert.equal(calcCurrentStreak(["2026-12-13"], today), 0);
   assert.equal(calcBestStreak([...set, "2026-12-20", "2026-12-21"]), 4);
   assert.equal(diffDays("2026-12-15", addDays("2026-12-15", 60)), 60);
+});
+
+test("Chengdu exam defaults land on the IDP 2027-02-13 session, exactly 60 days out", () => {
+  assert.equal(EXAM_DEFAULTS.city, "成都");
+  assert.equal(EXAM_DEFAULTS.provider, "IDP");
+  assert.equal(EXAM_DEFAULTS.examDate, "2027-02-13");
+  assert.equal(EXAM_DEFAULTS.registrationDeadline, "2027-02-08");
+  assert.equal(diffDays("2026-12-15", EXAM_DEFAULTS.examDate), 60);
+  assert.equal(diffDays(EXAM_DEFAULTS.registrationDeadline, EXAM_DEFAULTS.examDate), 5);
 });
 
 test("target combination is 29.5 and reaches 7.5 overall", () => {
