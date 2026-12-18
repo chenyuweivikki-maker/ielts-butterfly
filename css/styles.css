@@ -1116,3 +1116,13 @@ button.menu-item { font-family: inherit; color: inherit; }
 .sec-link-group { display: inline-flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
 .exam-checkin { display: flex; align-items: center; gap: 5px; margin: 8px 0 0; color: var(--blue-deep); font-size: 11px; font-weight: 800; line-height: 1.5; }
 .exam-checkin .icon { width: 15px; height: 15px; flex: 0 0 auto; }
+
+.shift-home-btn { margin-top: 12px; }
+.shift-day-list { display: grid; gap: 8px; margin: 12px 0; }
+.shift-option { display: flex; align-items: flex-start; gap: 10px; padding: 11px 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--card-solid); cursor: pointer; }
+.shift-option:has(input:checked) { border-color: var(--blue); background: var(--blue-wash); box-shadow: 0 0 0 2px rgba(101, 180, 244, .12); }
+.shift-option input { width: 19px; height: 19px; margin-top: 2px; accent-color: var(--blue); flex: 0 0 auto; }
+.shift-option-main { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.shift-option-main strong { font-size: 13px; line-height: 1.4; }
+.shift-option-main small { font-size: 11px; color: var(--ink-3); line-height: 1.45; }
+.shift-preview { margin: 10px 0 0; padding: 10px 12px; border-radius: 12px; background: var(--blue-soft); color: var(--ink-2); font-size: 12px; line-height: 1.55; }

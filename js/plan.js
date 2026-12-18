@@ -30,11 +30,11 @@ const write = (ref, title, min, extra = {}) => ({ type: "writing", ref, title, m
 const vocab = (ref, min, title = "语块闪卡") => ({ type: "vocab", ref, title, minutes: min });
 const mock = (ref, min) => ({ type: "mock", ref, minutes: min });
 const paper = (ref, min) => ({ type: "paper", ref, minutes: min });
-const booking = (ref, min) => ({ type: "booking", ref, minutes: min });
+const booking = (ref, min) => ({ type: "booking", ref, minutes: min, optional: true });
 
 const days = [
   // ---------------- Week 1 · 找坐标 ----------------
-  { day: 1, week: 1, phase: 1, title: "先看清 8.0，再把考位占住", goal: "完成三项摸底校准起点；今天顺手把 2/13 成都 IDP 考位报上。", tip: "摸底不查词；口语先开口，录音留档。写作摸底放到明天。IDP 2/13 14:00 成都武侯有场次；BC 2/13 无场次、最近 2/15。", tasks: [
+  { day: 1, week: 1, phase: 1, title: "先看清 8.0，按自己的节奏开始", goal: "完成三项摸底校准起点；考位可以稍后再报，先把学习跑起来。", tip: "摸底不查词；口语先开口，录音留档。写作摸底放到明天。目标场是 IDP 2/17 14:00 成都武侯；2/16 没有 IDP 场次，计划结束后的 2/16 留作缓冲。报名任务不挡打卡。", tasks: [
     article("a1", 10),
     listen("l1", "摸底听力 · Part 1：摄影课报名", 15, { diagnostic: true }),
     read("r1", "摸底阅读 · T/F/NG：城市降温", 20, { diagnostic: true }),

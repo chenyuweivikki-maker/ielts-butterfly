@@ -84,7 +84,7 @@ function doneBanner() {
 function heading(task, metaRows = "") {
   return `
     <div class="task-heading">
-      <div class="article-meta">${typePill(task)}<span class="pill">${icon("clock")}${task.minutes} 分钟</span><span class="pill">${icon("coin")}+${task.coins}</span></div>
+      <div class="article-meta">${typePill(task)}<span class="pill">${icon("clock")}${task.minutes} 分钟</span><span class="pill">${icon("coin")}+${task.coins}</span>${task.optional ? `<span class="pill">可选</span>` : ""}</div>
       <h1>${esc(task.title)}</h1>
       ${metaRows}
     </div>`;
@@ -1109,7 +1109,7 @@ function renderBooking(root, task, content, submission, done) {
   root.innerHTML = `
     ${topbar(task, done)}
     <div class="task-body">
-      ${heading(task, `<p class="sub">IDP 成都武侯 A 类场；报名已开放（${esc(content.registrationOpened)} 起）。建议今天就占位。</p>`)}
+      ${heading(task, `<p class="sub">IDP 成都武侯 A 类场；报名已开放（${esc(content.registrationOpened)} 起）。报名可选、不急，先按计划学习。${examDate !== "2027-02-17" ? "当前目标日已顺延/改期，下面 2/17 的考位说明不再适用。" : ""}</p>`)}
       ${done ? doneBanner() : ""}
       <div class="stack">
         <div class="card booking-card">
@@ -1122,6 +1122,7 @@ function renderBooking(root, task, content, submission, done) {
             <div><span>报名状态</span><strong>${esc(deadlineText)}</strong></div>
           </div>
           ${savedLine}
+          ${examDate !== "2027-02-17" ? `<div class="warning-note" style="margin-top:10px">${icon("info")} 当前目标日已改成 ${esc(formatDateLong(examDate))}。请按新日期到 IDP 系统重新确认考位；下面 2/17 的考位说明只对应原目标日。</div>` : ""}
           <div class="info-note" style="margin-top:10px">${icon("info")} ${esc(content.availabilityNote)}</div>
           ${pastDeadline ? `<div class="warning-note" style="margin-top:10px">${icon("info")} 官方报名已经截止。如果系统还允许报，马上试；否则确认是否还能改到后面的场次。</div>` : ""}
         </div>
@@ -1138,13 +1139,13 @@ function renderBooking(root, task, content, submission, done) {
           <p class="sub"><b>IDP（首选）：</b><a href="${esc(content.idpCentreUrl)}" target="_blank" rel="noopener" style="color:var(--blue-deep);font-weight:800">${esc(content.idpCentreName)}</a><br><span class="tiny">${esc(content.idpAddress)}</span></p>
           <p class="sub" style="margin-top:9px"><b>BC/NEEA（备用）：</b></p>
           <div class="pill-wrap" style="margin-top:5px">${centres}</div>
-          <p class="tiny" style="margin-top:9px">BC/NEEA 2/13 无场次，最近为 <b>2/15（周一）</b>；BC 报名截止 <b>2/12</b>。如果换到 BC，请到设置里同步改考试日和报名截止日。BC 和 IDP 是两套报名入口，挑一个即可。</p>
+          <p class="tiny" style="margin-top:9px">BC/NEEA 2/13、2/14 无场次，2/15 起有场次；2/16（周二）正好是 12/18 起算 60 天，报名截止 2/13。如果换到 BC，请到设置里同步改考试日和报名截止日。BC 和 IDP 是两套报名入口，挑一个即可。</p>
         </div>
         <div class="card">
           <div class="section-label">${icon("info")} 官方规则与备选</div>
           <p class="sub">${esc(content.deadlineNote)}</p>
           <p class="sub" style="margin-top:8px">${esc(content.scheduleNote)}</p>
-          <p class="sub" style="margin-top:9px"><b>如果 2/13 没位：</b>优先看 IDP 的 2/14、2/15 等日期；BC/NEEA 2/15 是备用。</p>
+          <p class="sub" style="margin-top:9px"><b>如果 2/17 没位：</b>优先看 IDP 的 2/14、2/18、2/19 等日期；BC/NEEA 2/16 是正好 60 天的备用。</p>
           <div class="pill-wrap" style="margin-top:8px">${fallback}</div>
           <p class="tiny" style="margin-top:8px">以 IDP 报名系统实时考位为准；选考位后请在 30 分钟内完成支付。官方规则与示例可查看 <a href="${esc(content.idpFaqUrl)}" target="_blank" rel="noopener" style="color:var(--blue-deep);font-weight:800">IDP 常见问题</a>。</p>
         </div>
@@ -1156,7 +1157,7 @@ function renderBooking(root, task, content, submission, done) {
           </div>
           <div class="form-field">
             <label for="booking-session">你报的场次</label>
-            <input id="booking-session" type="text" value="${esc(savedSession)}" placeholder="例如：2/13 14:00" ${done ? "readonly" : ""} />
+            <input id="booking-session" type="text" value="${esc(savedSession)}" placeholder="例如：2/17 14:00" ${done ? "readonly" : ""} />
           </div>
           <div class="form-field">
             <label for="booking-regno">报名号（可选）</label>

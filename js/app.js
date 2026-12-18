@@ -5,7 +5,8 @@ import {
   canRepairYesterday, getAbility, getStats, getBadgeList, todayContext,
   dateForPlanDay, tasksDoneForDay, isTaskDone, saveAIReport, clearAIHistory,
   appendAIHistory, syncFocusSkillOrder, getFocusLog, completeFocus,
-  getAnswerSheet, setAnswerSheetAnswer, setWritingAnswer, clearAnswerSheetSection, restorePlacement
+  getAnswerSheet, setAnswerSheetAnswer, setWritingAnswer, clearAnswerSheetSection, restorePlacement,
+  shiftPlanFromDay
 } from "./store.js";
 import { PLAN, TASKS, PHASES, WEEKS, phaseOf, weekOf, getDay, getTask } from "./plan.js";
 import { DATA } from "./content/index.js";
@@ -128,7 +129,7 @@ function focusTopbar(kicker, title, href, ariaLabel) {
 
 function homeHero(ctx, state, status, checkedIn, stats, ability) {
   const day = ctx.day;
-  const first = day.tasks.find((task) => !isTaskDone(task.id));
+  const first = day.tasks.find((task) => !task.optional && !isTaskDone(task.id));
   const active = ctx.mode === "active";
   const allDone = active && status.all;
   const startIn = diffDays(ctx.date, state.setup.startDate);
@@ -177,7 +178,7 @@ function homeHero(ctx, state, status, checkedIn, stats, ability) {
   const progress = active ? `
     <div class="hero-progress">
       <div class="bar"><i style="width:${status.total ? Math.round((status.done / status.total) * 100) : 0}%"></i></div>
-      <div class="meta"><span>今日 ${status.done}/${status.total} 项</span><span>${checkedIn ? "已打卡" : status.all ? "今日已完成" : "全部完成即可打卡"}</span></div>
+      <div class="meta"><span>今日 ${status.done}/${status.total} 项</span><span>${checkedIn ? "已打卡" : status.all ? "今日已完成" : "核心完成即可打卡"}</span></div>
     </div>` : "";
   return `
     <div class="hero ${allDone ? "done" : ""}">
@@ -207,13 +208,79 @@ function bookingBannerHTML(ctx) {
       : `报名截止 ${formatShortDate(state.setup.registrationDeadline)}（还剩 ${days} 天）`;
   const note = deadlinePassed
     ? "如果系统仍放开，立即去试；同时确认是否能改到后面的场次。"
-    : "IDP 2/13 14:00 成都武侯尚有考位；BC 2/13 无场次、最近 2/15。建议今天报。";
+    : "还没报名也可以先学；计划可顺延，考试目标会跟着调整。报名场次请在 IDP 官网确认。";
   return `
     <a class="booking-banner ${deadlinePassed ? "urgent" : ""}" href="#/task/${booking.id}" data-booking-banner>
       <span class="booking-ico">${icon("calendar")}</span>
-      <span class="grow"><span class="kicker">EXAM BOOKING · ${esc(state.setup.examCity)}</span><strong>考试 ${esc(formatShortDate(state.setup.examDate))} · 先把考位占住</strong><small>${deadline} · ${note}</small></span>
+      <span class="grow"><span class="kicker">EXAM BOOKING · 可选</span><strong>考试 ${esc(formatShortDate(state.setup.examDate))} · 报名可以稍后</strong><small>${deadline} · ${note}</small></span>
       <span class="booking-go">${icon("right")}</span>
     </a>`;
+}
+
+function openShiftPlanSheet(missedDays, ctx) {
+  const state = getState();
+  const bookingTask = TASKS.find((task) => task.type === "booking");
+  const bookingDone = Boolean(bookingTask && state.completedTasks[bookingTask.id]);
+  const raw = ctx.raw;
+  const rows = missedDays.map((day, index) => {
+    const status = tasksDoneForDay(day);
+    const date = dateForPlanDay(day.day);
+    return `
+      <label class="shift-option">
+        <input type="radio" name="shift-day" value="${day.day}" ${index === 0 ? "checked" : ""} />
+        <span class="shift-option-main">
+          <strong>Day ${day.day} · ${esc(day.title)}</strong>
+          <small>原计划 ${esc(formatShortDate(date))} · 核心 ${status.done}/${status.total} 已完成</small>
+        </span>
+      </label>`;
+  }).join("");
+  openSheet({
+    title: "顺延计划",
+    kicker: "RESCHEDULE",
+    body: `
+      <p class="sub">选一天重新接上：选好后，这一天就是今天，后面的日子整体往后顺延。之前完成的任务、打卡、金币和定位记录都不会被清空。</p>
+      <div class="shift-day-list">${rows}</div>
+      <label class="checkbox-row">
+        <input id="shift-exam" type="checkbox" ${bookingDone ? "" : "checked"} />
+        <span>考试目标日也一起顺延${bookingDone ? "（你已标记报名，默认不改；改期需先处理转考）" : "（你还没报名，默认一起顺延）"}</span>
+      </label>
+      <p class="sub shift-preview" id="shift-preview"></p>
+      <div class="info-note" style="margin-top:9px">${icon("info")} 顺延只改计划日期，不会重置学习进度。考试日期若顺延，只是学习目标；报名前仍需在 IDP 官网确认新日期有考位。</div>
+    `,
+    footer: `
+      <button class="btn btn-secondary" type="button" data-shift-cancel>先不顺延</button>
+      <button class="btn btn-primary" type="button" data-shift-save>顺延并继续</button>
+    `,
+    onMount(sheet, close) {
+      const preview = sheet.querySelector("#shift-preview");
+      const examCheckbox = sheet.querySelector("#shift-exam");
+      const updatePreview = () => {
+        const selected = Number(sheet.querySelector('input[name="shift-day"]:checked')?.value || missedDays[0].day);
+        const shiftDays = raw - selected;
+        const newStart = addDays(state.setup.startDate, shiftDays);
+        const newExam = examCheckbox?.checked ? addDays(state.setup.examDate, shiftDays) : state.setup.examDate;
+        const newPlanEnd = addDays(newStart, 59);
+        let line = `Day ${selected} 会变成今天（${formatShortDate(ctx.date)}），整个计划顺延 ${shiftDays} 天。`;
+        line += examCheckbox?.checked
+          ? `考试目标日变为 ${formatShortDate(newExam)}。`
+          : `考试目标日仍是 ${formatShortDate(newExam)}。`;
+        if (!examCheckbox?.checked && newPlanEnd > newExam) line += "注意：顺延后 60 天计划会超过考试目标日。";
+        if (preview) preview.textContent = line;
+      };
+      sheet.querySelectorAll('input[name="shift-day"]').forEach((input) => input.addEventListener("change", updatePreview));
+      examCheckbox?.addEventListener("change", updatePreview);
+      updatePreview();
+      sheet.querySelector("[data-shift-cancel]")?.addEventListener("click", close);
+      sheet.querySelector("[data-shift-save]")?.addEventListener("click", () => {
+        const selected = Number(sheet.querySelector('input[name="shift-day"]:checked')?.value || missedDays[0].day);
+        const res = shiftPlanFromDay(selected, { shiftExam: Boolean(examCheckbox?.checked), dateISO: ctx.date });
+        if (!res.ok) { toast(res.error || "现在不能顺延。"); return; }
+        close();
+        toast(`已从 Day ${selected} 重新接上，计划顺延 ${res.shiftDays} 天。`);
+        renderRoute();
+      });
+    }
+  });
 }
 
 function renderHome() {
@@ -225,7 +292,9 @@ function renderHome() {
   const status = tasksDoneForDay(ctx.day);
   const checkedIn = state.checkedIn.includes(ctx.date);
   const active = ctx.mode === "active";
-  const firstIncomplete = day.tasks.find((task) => !isTaskDone(task.id));
+  const firstIncomplete = day.tasks.find((task) => !task.optional && !isTaskDone(task.id));
+  const shiftLimit = ctx.mode === "active" ? ctx.dayNo - 1 : ctx.mode === "after" ? 60 : 0;
+  const missedShiftDays = PLAN.filter((d) => d.day <= shiftLimit && !tasksDoneForDay(d).all);
   const storedReport = state.aiReports[ctx.date];
   const aiStatus = getAIStatus();
   const quick = active ? [
@@ -245,7 +314,7 @@ function renderHome() {
         <span class="task-icon tone-${meta.tone}">${icon(meta.icon)}</span>
         <span class="task-main">
           <span class="task-title">${esc(task.title)}</span>
-          <span class="task-meta"><span>${esc(meta.label)}</span><i class="dot"></i><span>${task.minutes} 分钟</span><i class="dot"></i><span>+${task.coins}</span>${task.diagnostic ? `<span class="day-badge">摸底</span>` : ""}${ability.diagnosticsDone && (ability.weakestSkills || [ability.weakest]).includes(abilitySkillOf(task)) ? `<span class="day-badge focus">重点</span>` : ""}</span>
+          <span class="task-meta"><span>${esc(meta.label)}</span><i class="dot"></i><span>${task.minutes} 分钟</span><i class="dot"></i><span>+${task.coins}</span>${task.diagnostic ? `<span class="day-badge">摸底</span>` : ""}${task.optional ? `<span class="day-badge">可选</span>` : ""}${ability.diagnosticsDone && (ability.weakestSkills || [ability.weakest]).includes(abilitySkillOf(task)) ? `<span class="day-badge focus">重点</span>` : ""}</span>
         </span>
         <span class="task-status">${done ? icon("check") : ""}</span>
       </a>`;
@@ -284,6 +353,7 @@ function renderHome() {
       </div>
     </section>
     ${homeHero(ctx, state, status, checkedIn, stats, ability)}
+    ${missedShiftDays.length ? `<button class="btn btn-soft btn-block shift-home-btn" type="button" data-open-shift>${icon("calendar")} 顺延计划 · 有 ${missedShiftDays.length} 天没完成</button>` : ""}
     <div class="quick-strip">
       ${quick.map((q) => `<div class="quick-item"><div class="q-label">${icon(q.iconName, "sm")}${esc(q.label)}</div><div class="q-val">${esc(q.value)} <small>${esc(q.small)}</small></div></div>`).join("")}
     </div>
@@ -317,6 +387,7 @@ function renderHome() {
     toast("开始日已改成今天，Day 1 开始。");
     renderRoute();
   });
+  view.querySelector("[data-open-shift]")?.addEventListener("click", () => openShiftPlanSheet(missedShiftDays, ctx));
 }
 
 
@@ -553,7 +624,7 @@ function renderFocus() {
 
 function planDayCell(day, ctx, selected, today) {
   const date = dateForPlanDay(day.day);
-  const allDone = day.tasks.every((task) => isTaskDone(task.id));
+  const allDone = day.tasks.filter((task) => !task.optional).every((task) => isTaskDone(task.id));
   const isToday = ctx.mode === "active" && day.day === ctx.dayNo;
   const isPast = date < today;
   const classes = ["day-cell"];
@@ -573,8 +644,8 @@ function planDayCell(day, ctx, selected, today) {
 function planDetail(day, ctx, state, today) {
   const date = dateForPlanDay(day.day);
   const ability = getAbility();
-  const allDone = day.tasks.every((task) => isTaskDone(task.id));
-  const first = day.tasks.find((task) => !isTaskDone(task.id));
+  const allDone = day.tasks.filter((task) => !task.optional).every((task) => isTaskDone(task.id));
+  const first = day.tasks.find((task) => !task.optional && !isTaskDone(task.id));
   const isToday = ctx.mode === "active" && day.day === ctx.dayNo;
   const isPast = date < today;
   const label = isToday ? (allDone ? "回看 AI 复盘" : day.tasks.some((t) => isTaskDone(t.id)) ? "继续这一天" : "开始这一天") : isPast ? (allDone ? "已完成" : "补学这一天") : (allDone ? "已完成" : "提前学");
@@ -584,7 +655,7 @@ function planDetail(day, ctx, state, today) {
   const tasks = day.tasks.map((task) => {
     const done = isTaskDone(task.id);
     const meta = TYPE_META[task.type] || TYPE_META.article;
-    return `<div class="task-mini ${done ? "done" : ""}"><span>${icon(done ? "check" : meta.icon)}</span><span class="grow">${esc(task.title)}</span>${ability.diagnosticsDone && (ability.weakestSkills || [ability.weakest]).includes(abilitySkillOf(task)) ? `<span class="day-badge focus">重点</span>` : ""}<span class="tiny">${task.minutes} 分钟</span></div>`;
+    return `<div class="task-mini ${done ? "done" : ""}"><span>${icon(done ? "check" : meta.icon)}</span><span class="grow">${esc(task.title)}</span>${task.optional ? `<span class="day-badge">可选</span>` : ""}${ability.diagnosticsDone && (ability.weakestSkills || [ability.weakest]).includes(abilitySkillOf(task)) ? `<span class="day-badge focus">重点</span>` : ""}<span class="tiny">${task.minutes} 分钟</span></div>`;
   }).join("");
   return `
     <div class="day-detail" id="plan-detail">
@@ -1212,7 +1283,7 @@ function renderSettings() {
             <div class="form-field"><label for="set-exam-city">考试城市</label><input id="set-exam-city" type="text" value="${esc(state.setup.examCity || "")}" placeholder="成都" autocomplete="off" /></div>
             <div class="form-field"><label for="set-reg-deadline">报名截止日</label><input id="set-reg-deadline" type="date" value="${esc(state.setup.registrationDeadline || "")}" /></div>
           </div>
-          <p class="hint">默认按 <b>IDP</b> 的 2027-02-13（周六）14:00 成都武侯 A 类场：<b>IDP 2/13 有场次</b>，BC/NEEA 2/13 无场次、最近 2/15。IDP 2027 年 1–3 月报名已开放；按官方规则最晚约 <b>2/8 24:00</b>（以系统为准），建议今天报。改考试日时请同步改报名截止日。 <a href="${esc(bookingInfo?.idpDatesUrl || "https://www.idpielts.cn/")}" target="_blank" rel="noopener" style="color:var(--blue-deep);font-weight:800">打开 IDP 成都 A 类考位</a></p>
+          <p class="hint">当前目标是 <b>IDP</b> 的 2027-02-17（周三）14:00 成都武侯 A 类场：2/16 没有 IDP 场次；按官方规则最晚约 <b>2/12 24:00</b> 报名（以系统为准）。你还没报名，可以按自己的节奏稍后再报；使用顺延时考试目标日会跟着调整。改考试日时请同步改报名截止日。 <a href="${esc(bookingInfo?.idpDatesUrl || "https://www.idpielts.cn/")}" target="_blank" rel="noopener" style="color:var(--blue-deep);font-weight:800">打开 IDP 成都 A 类考位</a></p>
           <div class="form-field">
             <label for="set-goal">每日核心时长</label>
             <select id="set-goal">${[30, 45, 60, 75, 90, 120].map((n) => `<option value="${n}" ${Number(state.setup.goalMinutes) === n ? "selected" : ""}>${n} 分钟</option>`).join("")}</select>
@@ -1436,7 +1507,7 @@ function examSourceLinks(ids = []) {
 function examTargetHTML() {
   const state = getState();
   const booking = DATA.booking?.[0];
-  const isDefault = state.setup.examDate === "2027-02-13" && state.setup.examCity === "成都";
+  const isDefault = state.setup.examDate === "2027-02-17" && state.setup.examCity === "成都";
   const bookingTask = TASKS.find((task) => task.type === "booking");
   const bookingDone = bookingTask ? isTaskDone(bookingTask.id) : false;
   const daysLeft = diffDays(todayISO(), state.setup.examDate);

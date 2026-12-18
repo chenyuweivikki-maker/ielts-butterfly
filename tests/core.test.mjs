@@ -9,7 +9,7 @@ import { DATA } from "../js/content/index.js";
 import { FOCUS_DRILLS, focusDrillFor, focusDrillsFor } from "../js/content/focus.js";
 import { STRATEGIES, STRATEGY_GROUPS, STRATEGY_SOURCES, strategyForDay, strategyForTask } from "../js/content/strategies.js";
 import { EXAM_KEYS, EXAM_FLOW, EXAM_SOURCES, ANSWER_GROUPS, OFFICIAL_ANSWERS } from "../js/content/exam.js";
-import { initState, getState, replaceState, getAbility, getAnswerSheet, setAnswerSheetAnswer, setWritingAnswer, clearAnswerSheetSection, restorePlacement } from "../js/store.js";
+import { initState, getState, replaceState, getAbility, getAnswerSheet, setAnswerSheetAnswer, setWritingAnswer, clearAnswerSheetSection, restorePlacement, tasksDoneForDay, syncTodayCheckin, shiftPlanFromDay } from "../js/store.js";
 
 test("overall band follows IELTS rounding", () => {
   assert.equal(overallBand(7.25), 7.5);
@@ -38,6 +38,8 @@ test("plan has 60 days and 152 tasks, with 10 mock days and a booking task", () 
   assert.ok(booking);
   assert.equal(booking.day, 1);
   assert.equal(booking.id, "d01-5");
+  assert.equal(booking.optional, true);
+  assert.equal(tasksDoneForDay(1).total, 4);
 });
 
 test("placement uses four diagnostic tasks from the first two days", () => {
@@ -268,13 +270,78 @@ test("streak calculation handles today, yesterday and gaps", () => {
   assert.equal(diffDays("2026-12-15", addDays("2026-12-15", 60)), 60);
 });
 
-test("Chengdu exam defaults land on the IDP 2027-02-13 session, exactly 60 days out", () => {
+test("the 12/18 restart targets IDP 2/17 with one buffer day", () => {
   assert.equal(EXAM_DEFAULTS.city, "成都");
   assert.equal(EXAM_DEFAULTS.provider, "IDP");
-  assert.equal(EXAM_DEFAULTS.examDate, "2027-02-13");
-  assert.equal(EXAM_DEFAULTS.registrationDeadline, "2027-02-08");
-  assert.equal(diffDays("2026-12-15", EXAM_DEFAULTS.examDate), 60);
+  assert.equal(EXAM_DEFAULTS.examDate, "2027-02-17");
+  assert.equal(EXAM_DEFAULTS.registrationDeadline, "2027-02-12");
+  assert.equal(diffDays("2026-12-18", EXAM_DEFAULTS.examDate), 61);
   assert.equal(diffDays(EXAM_DEFAULTS.registrationDeadline, EXAM_DEFAULTS.examDate), 5);
+  // Day 60 from 12/18 is 2/15, leaving 2/16 as the buffer before 2/17.
+  assert.equal(addDays("2026-12-18", 59), "2027-02-15");
+});
+
+test("old 12/15 and 2/13 saved windows migrate without clearing placement", () => {
+  const original = JSON.parse(JSON.stringify(getState()));
+  try {
+    const next = JSON.parse(JSON.stringify(original));
+    next.setup.startDate = "2026-12-15";
+    next.setup.examDate = "2027-02-13";
+    next.setup.registrationDeadline = "2027-02-08";
+    delete next.setup.planDates20261218;
+    next.completedTasks = { "d01-2": { completedAt: "2026-12-15T08:00:00.000Z", coins: 8 } };
+    replaceState(next);
+    assert.equal(getState().setup.startDate, "2026-12-18");
+    assert.equal(getState().setup.examDate, "2027-02-17");
+    assert.equal(getState().setup.registrationDeadline, "2027-02-12");
+    assert.ok(getState().completedTasks["d01-2"]);
+  } finally {
+    replaceState(original);
+  }
+});
+
+test("a missed day can be made today and the rest of the plan can move back", () => {
+  const original = JSON.parse(JSON.stringify(getState()));
+  try {
+    const next = JSON.parse(JSON.stringify(original));
+    next.setup.startDate = "2026-12-18";
+    next.setup.examDate = "2027-02-17";
+    next.setup.registrationDeadline = "2027-02-12";
+    next.setup.planDates20261218 = true;
+    next.completedTasks = {};
+    replaceState(next);
+    // On 12/22 the learner is on Day 5 but wants to resume from Day 3.
+    const result = shiftPlanFromDay(3, { shiftExam: true, dateISO: "2026-12-22" });
+    assert.equal(result.ok, true);
+    assert.equal(result.shiftDays, 2);
+    assert.equal(getState().setup.startDate, "2026-12-20");
+    assert.equal(getState().setup.examDate, "2027-02-19");
+    assert.equal(getState().setup.registrationDeadline, "2027-02-14");
+    assert.equal(diffDays(getState().setup.startDate, "2026-12-22") + 1, 3);
+  } finally {
+    replaceState(original);
+  }
+});
+
+test("the optional booking task does not block Day 1 check-in", () => {
+  const original = JSON.parse(JSON.stringify(getState()));
+  try {
+    const next = JSON.parse(JSON.stringify(original));
+    next.setup.startDate = "2026-12-18";
+    next.setup.examDate = "2027-02-17";
+    next.checkedIn = [];
+    next.completedTasks = {};
+    for (const task of getDay(1).tasks.filter((task) => !task.optional)) {
+      next.completedTasks[task.id] = { completedAt: "2026-12-18T08:00:00.000Z", coins: task.coins };
+    }
+    replaceState(next);
+    assert.equal(tasksDoneForDay(1).all, true);
+    assert.equal(tasksDoneForDay(1).total, 4);
+    syncTodayCheckin("2026-12-18");
+    assert.equal(getState().checkedIn.includes("2026-12-18"), true);
+  } finally {
+    replaceState(original);
+  }
 });
 
 test("target combination is 31.0 and reaches 8.0 overall", () => {

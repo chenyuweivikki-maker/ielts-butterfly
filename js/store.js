@@ -116,6 +116,16 @@ function normalizeState(saved) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(merged.setup.startDate)) merged.setup.startDate = todayISO();
   if (!/^\d{4}-\d{2}-\d{2}$/.test(merged.setup.examDate)) merged.setup.examDate = addDays(merged.setup.startDate, 60);
   if (diffDays(merged.setup.startDate, merged.setup.examDate) < 0) merged.setup.examDate = addDays(merged.setup.startDate, 60);
+  // One-time move from the original 2026-12-15/2027-02-13 window to the
+  // 2026-12-18 restart and IDP 2027-02-17 session. Progress and scores stay.
+  if (!merged.setup.planDates20261218) {
+    if (merged.setup.startDate === "2026-12-15" || merged.setup.examDate === "2027-02-13") {
+      merged.setup.startDate = "2026-12-18";
+      merged.setup.examDate = "2027-02-17";
+      merged.setup.registrationDeadline = "2027-02-12";
+    }
+    merged.setup.planDates20261218 = true;
+  }
   merged.setup.examCity = String(merged.setup.examCity || EXAM_DEFAULTS.city).trim() || EXAM_DEFAULTS.city;
   if (!/^\d{4}-\d{2}-\d{2}$/.test(merged.setup.registrationDeadline || "")) {
     merged.setup.registrationDeadline = addDays(merged.setup.examDate, -3);
@@ -228,12 +238,38 @@ export function todayContext(dateISO = todayISO()) {
 export function tasksDoneForDay(dayNo) {
   const day = typeof dayNo === "object" && dayNo ? dayNo : getDay(dayNo);
   if (!day) return { done: 0, total: 0, all: false };
-  const done = day.tasks.filter((task) => Boolean(getState().completedTasks[task.id])).length;
-  return { done, total: day.tasks.length, all: done === day.tasks.length };
+  const tasks = day.tasks.filter((task) => !task.optional);
+  const done = tasks.filter((task) => Boolean(getState().completedTasks[task.id])).length;
+  return { done, total: tasks.length, all: done === tasks.length };
 }
 
 export function isTaskDone(taskId) {
   return Boolean(getState().completedTasks[taskId]);
+}
+
+export function shiftPlanFromDay(dayNo, { shiftExam = true, dateISO = todayISO() } = {}) {
+  const s = getState();
+  const n = Number(dayNo);
+  if (!Number.isInteger(n) || n < 1 || n > 60) return { ok: false, error: "请选择 1–60 天之间的计划日。" };
+  const todayDay = planDayForDate(dateISO);
+  if (todayDay <= n) return { ok: false, error: "只能从今天之前的未完成日开始顺延。" };
+  if (tasksDoneForDay(n).all) return { ok: false, error: "这一天已经完成，不需要从这一天顺延。" };
+  const days = todayDay - n;
+  s.setup.startDate = addDays(s.setup.startDate, days);
+  if (shiftExam) {
+    s.setup.examDate = addDays(s.setup.examDate, days);
+    s.setup.registrationDeadline = addDays(s.setup.registrationDeadline, days);
+  }
+  saveState();
+  return {
+    ok: true,
+    dayNo: n,
+    shiftDays: days,
+    startDate: s.setup.startDate,
+    examDate: s.setup.examDate,
+    registrationDeadline: s.setup.registrationDeadline,
+    examShifted: Boolean(shiftExam)
+  };
 }
 
 export function getSubmission(taskId) {
@@ -766,7 +802,7 @@ export function getStats() {
   const byType = (type) => completed.filter((t) => t.type === type).length;
   const bySkill = { L: 0, R: 0, W: 0, S: 0, V: 0, G: 0, M: 0 };
   completed.forEach((t) => { bySkill[t.skill] = (bySkill[t.skill] || 0) + 1; });
-  const completedDays = PLAN.filter((d) => d.tasks.every((t) => s.completedTasks[t.id])).length;
+  const completedDays = PLAN.filter((d) => d.tasks.filter((t) => !t.optional).every((t) => s.completedTasks[t.id])).length;
   const minutes = completed.reduce((sum, t) => sum + t.minutes, 0);
   return {
     tasks: completed.length,

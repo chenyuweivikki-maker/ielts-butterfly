@@ -8,15 +8,16 @@ export const TARGET_RAW = { listening: "35–36 / 40", reading: "35–36 / 40" }
 
 export const INITIAL_BASELINE = { listening: 6.0, reading: 7.0, writing: 5.5, speaking: 6.5 };
 
-// The user is in Chengdu and wants to sit the test 60 days from 2026-12-15.
-// BC/NEEA has no 13 February session, but IDP Chengdu Wuhou does: 2027-02-13 14:00.
-// IDP's official rule is a deadline of 24:00 four days before the test; its
-// published examples work out to 2027-02-08 24:00 for this date.
+// The user restarts the 60-day plan on 2026-12-18 and targets the next IDP
+// Chengdu Wuhou session that preserves the full runway: 2027-02-17 14:00.
+// There is no IDP session on 2027-02-16. IDP's official rule is a deadline of
+// 24:00 four days before the test; its published examples make this 2027-02-12.
+// The 60 plan days end on 2027-02-15, leaving 2027-02-16 as a buffer day.
 export const EXAM_DEFAULTS = {
   city: "成都",
   provider: "IDP",
-  examDate: "2027-02-13",
-  registrationDeadline: "2027-02-08",
+  examDate: "2027-02-17",
+  registrationDeadline: "2027-02-12",
   registrationOpened: "2026-11-24",
   examType: "IELTS Academic · 机考"
 };

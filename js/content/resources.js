@@ -5,16 +5,16 @@ export const RESOURCES = {
   note: "计划里的真题日使用剑桥雅思 21 Academic Test 1–4，另用剑桥 20 Test 1 做听力加练。App 内的练习题是原创仿真题，不是考场原题；最新真题请以纸质书和官方免费练习为准。",
   groups: [
     {
-      title: "考试报名 · 成都（2027 年 2 月 13 日 IDP 场）",
+      title: "考试报名 · 成都（目标 2027 年 2 月 17 日 IDP 场；报名可选）",
       items: [
         {
-          id: "idp-chengdu-dates", tag: "首选 · 2/13 14:00", title: "IDP 成都武侯 A 类考位（已按成都/考点/学术类筛选）",
-          detail: "截至 2026-12-15 查询，IDP 官网显示 2027-02-13（周六）14:00 成都武侯 A 类尚有考位。IDP 2027 年 1–3 月报名已开放，建议今天锁定；以系统实时余位为准。",
+          id: "idp-chengdu-dates", tag: "目标 · 2/17 14:00", title: "IDP 成都武侯 A 类考位（已按成都/考点/学术类筛选）",
+          detail: "截至 2026-12-18 查询，IDP 官网显示 2027-02-17（周三）14:00 成都武侯 A 类尚有考位；这是当前目标日。IDP 2027 年 1–3 月报名已开放，但你现在还没报名也不用急，计划和学习记录都不受影响；以系统实时余位为准。",
           url: "https://www.idpielts.cn/test-dates/?pro=510000&city=510100&kdId=73fc2b95-5621-6101-9186-b14d86f033e9&testType=22"
         },
         {
           id: "idp-faq", tag: "报名规则", title: "IDP 雅思常见问题（含报名截止规则）",
-          detail: "IDP 官方规则：考试日前 4 日（含）24:00 截止；按其官方示例，2/13 场最晚为 2027-02-08 24:00。选考位后通常需在 30 分钟内支付。以报名系统为准。",
+          detail: "IDP 官方规则：考试日前 4 日（含）24:00 截止；按其官方示例，2/17 场最晚为 2027-02-12 24:00。选考位后通常需在 30 分钟内支付。以报名系统为准。",
           url: "https://www.idpielts.cn/common-questions/"
         },
         {
@@ -28,13 +28,13 @@ export const RESOURCES = {
           url: "https://ielts.org/test-centres/idp-ielts-china-chengdu-wuhou"
         },
         {
-          id: "neea-register", tag: "BC 备用", title: "BC/NEEA 报名官网（备用：2/15 场）",
-          detail: "BC/NEEA 2027 年 2 月没有 2/13 场次，最近是 2/15（周一）；2/15 场报名截止 2/12。若 IDP 2/13 没位，才切到 BC，并在设置里同步改考试日。",
+          id: "neea-register", tag: "BC 备用", title: "BC/NEEA 报名官网（备用：2/16 场）",
+          detail: "BC/NEEA 2027 年 2 月 2/13、2/14 无场次，2/15 起有场次；2/16（周二）正好是 2026-12-18 起算 60 天，报名截止 2/13。若 IDP 2/17 没位，才切到 BC，并在设置里同步改考试日。",
           url: "https://ielts.neea.edu.cn/"
         },
         {
           id: "neea-2027", tag: "BC 官方日程", title: "2027 年 BC/NEEA 雅思考试报名安排",
-          detail: "BC 机考 2027 年 1–3 月：2/15–2/21、2/23–2/26 有场次；2/13 无场次。2/15 场报名截止 2/12。",
+          detail: "BC 机考 2027 年 1–3 月：2/15–2/21、2/23–2/26 有场次；2/13、2/14 无场次。2/16 场报名截止 2/13。",
           url: "https://news.neea.cn/IELTS/zh_CN/61CA5649DF14AA9DE063C446C80ABCED.html"
         }
       ]
