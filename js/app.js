@@ -9,11 +9,11 @@ import {
 } from "./store.js";
 import { PLAN, TASKS, PHASES, WEEKS, phaseOf, weekOf, getDay, getTask } from "./plan.js";
 import { DATA } from "./content/index.js";
-import { focusDrillFor } from "./content/focus.js";
+import { focusDrillsFor } from "./content/focus.js";
 import { STRATEGY_GROUPS, STRATEGIES, STRATEGY_SOURCES, strategyForDay, strategyGroupOf } from "./content/strategies.js";
 import { EXAM_SOURCES, EXAM_KEYS, EXAM_FLOW, ANSWER_GROUPS, OFFICIAL_ANSWERS } from "./content/exam.js";
 import {
-  SHOP_ITEMS, THEMES, TARGET_COMBO, TARGET_SUM, SKILL_META, TYPE_META,
+  SHOP_ITEMS, THEMES, TARGET_COMBO, TARGET_SUM, TARGET_RAW, SKILL_META, TYPE_META,
   WEEKDAYS_CN, parseISO, formatDateCN, formatDateLong, formatShortDate,
   formatMinutes, addDays, diffDays, todayISO, escapeHTML, prettyBand, wordCount
 } from "./core.js";
@@ -231,11 +231,11 @@ function renderHome() {
   const quick = active ? [
     { label: "今日进度", value: `${status.done}/${status.total}`, small: "项", iconName: "target" },
     { label: "累计学习", value: String(stats.minutes), small: "分钟", iconName: "clock" },
-    { label: "当前估分", value: band(ability.overall), small: "→ 7.5", iconName: "chart" }
+    { label: "当前估分", value: band(ability.overall), small: "→ 8.0", iconName: "chart" }
   ] : [
     { label: "连续打卡", value: String(stats.streak), small: "天", iconName: "flame" },
     { label: "累计学习", value: String(stats.minutes), small: "分钟", iconName: "clock" },
-    { label: "当前估分", value: band(ability.overall), small: "→ 7.5", iconName: "chart" }
+    { label: "当前估分", value: band(ability.overall), small: "→ 8.0", iconName: "chart" }
   ];
   const tasksHTML = active ? day.tasks.map((task) => {
     const done = isTaskDone(task.id);
@@ -269,7 +269,7 @@ function renderHome() {
     <header class="topbar">
       <div class="brand">
         <img src="./assets/butterfly.svg" alt="" />
-        <div><div class="brand-name">雅思神仙</div><div class="brand-sub">60 天 · 向 7.5 飞升</div></div>
+        <div><div class="brand-name">雅思神仙</div><div class="brand-sub">60 天 · 向 8.0 飞升</div></div>
       </div>
       <div class="top-actions">
         <span class="chip flame" title="连续打卡">${icon("flame")}${stats.streak} 天</span>
@@ -280,7 +280,7 @@ function renderHome() {
     <section class="home-top">
       <div class="hello">
         <div class="home-date">${esc(formatDateCN(ctx.date))}</div>
-        <h1 class="home-title">${ctx.mode === "active" ? (status.all ? "今天已经飞过一程了" : status.done ? "继续，飞一点是一点" : "今天也向 7.5 飞一点") : ctx.mode === "before" ? "先看清要飞的方向" : "已经走完 60 天"}</h1>
+        <h1 class="home-title">${ctx.mode === "active" ? (status.all ? "今天已经飞过一程了" : status.done ? "继续，飞一点是一点" : "今天也向 8.0 飞一点") : ctx.mode === "before" ? "先看清要飞的方向" : "已经走完 60 天"}</h1>
       </div>
     </section>
     ${homeHero(ctx, state, status, checkedIn, stats, ability)}
@@ -329,7 +329,7 @@ function diagnosisBannerHTML(ability) {
       <span class="diag-copy">
         <span class="kicker">YOUR STARTING POINT</span>
         <strong>听 ${band(ability.bands.listening)} · 读 ${band(ability.bands.reading)} · 写 ${band(ability.bands.writing)} · 说 ${band(ability.bands.speaking)}</strong>
-        <small>当前总分 ${band(ability.overall)} → 目标 7.5 · 最该先补 ${esc(weakSkillNames(ability))} · 查看定位</small>
+        <small>当前总分 ${band(ability.overall)} → 目标 8.0 · 最该先补 ${esc(weakSkillNames(ability))} · 查看定位</small>
       </span>
       <span class="diag-go">${icon("right")}</span>
     </a>`;
@@ -348,7 +348,7 @@ function renderPlacement() {
     "【雅思神仙 · 水平定位】",
     `日期：${ctx.date}`,
     `听力 ${band(ability.bands.listening)}｜阅读 ${band(ability.bands.reading)}｜写作 ${band(ability.bands.writing)}｜口语 ${band(ability.bands.speaking)}`,
-    `综合 ${band(ability.overall)}｜目标 7.5${ability.gapOverall > 0 ? `，还差 ${band(ability.gapOverall)}` : "，已达到"}`,
+    `综合 ${band(ability.overall)}｜目标 8.0${ability.gapOverall > 0 ? `，还差 ${band(ability.gapOverall)}` : "，已达到"}`,
     `最该先补：${weakSkillNames(ability)}`,
     "这是练习估分，不是官方成绩。"
   ].join("\n");
@@ -376,7 +376,7 @@ function renderPlacement() {
     <div class="card blue" style="margin-top:14px">
       <div class="kicker">YOUR NEXT MOVE</div>
       <h3 style="margin-top:4px">最该先补：${esc(weakSkillNames(ability))}</h3>
-      <p class="sub" style="margin-top:5px">你的起点已经用四项摸底的实际结果替换了背景预估。之后的今日复盘、能力估算和小蝶老师，都会以这组分数为起点；每天的技能练习会先排你最该补的科目，并列的会同时标「重点」，并生成一条可选的 10 分钟补弱。</p>
+      <p class="sub" style="margin-top:5px">你的起点已经用四项摸底的实际结果替换了背景预估。之后的今日复盘、能力估算和小蝶老师，都会以这组分数为起点；每天的技能练习会先排你最该补的科目，并列的会同时标「重点」，并生成两轮可选加练（约 20 分钟）。</p>
       <div class="placement-gaps">${gapPills}</div>
       <div class="placement-actions">
         <a class="btn btn-primary btn-block" href="#/home">进入我的 60 天计划 ${icon("arrow")}</a>
@@ -405,7 +405,7 @@ function renderPlacement() {
     <header class="topbar">
       <div class="brand">
         <img src="./assets/butterfly.svg" alt="" />
-        <div><div class="brand-name">雅思神仙</div><div class="brand-sub">60 天 · 向 7.5 飞升</div></div>
+        <div><div class="brand-name">雅思神仙</div><div class="brand-sub">60 天 · 向 8.0 飞升</div></div>
       </div>
       <div class="top-actions">
         <span class="chip flame" title="连续打卡">${icon("flame")}${stats.streak} 天</span>
@@ -438,17 +438,19 @@ function renderPlacement() {
 // ---------- optional daily focus ----------
 
 function focusCardHTML(ability, ctx) {
-  const drill = focusDrillFor(ability, ctx.dayNo);
-  if (!drill) return "";
+  const drills = focusDrillsFor(ability, ctx.dayNo);
+  if (!drills.length) return "";
   const done = Boolean(getFocusLog(ctx.date));
-  const meta = SKILL_META[ability.weakest];
+  const total = drills.reduce((sum, drill) => sum + drill.minutes, 0);
+  const skillNames = [...new Set(drills.map((drill) => drill.skill))].map(skillLabel).join(" + ");
+  const meta = SKILL_META[drills[0].skill];
   return `
     <a class="focus-card ${done ? "done" : ""}" href="#/focus">
       <span class="focus-ico">${icon(meta.icon)}</span>
       <span class="grow">
-        <span class="kicker">OPTIONAL EXTRA · ${esc(meta.label)}补弱</span>
-        <strong>${esc(drill.title)}</strong>
-        <small>${drill.minutes} 分钟 · ${done ? "今天已完成" : "完成后 +5 金币"}</small>
+        <span class="kicker">8.0 BOOST · ${esc(skillNames)}</span>
+        <strong>${esc(drills.map((drill) => drill.title).join(" + "))}</strong>
+        <small>${total} 分钟 · ${done ? "今天已完成" : "完成后 +10 金币"}</small>
       </span>
       ${icon("right")}
     </a>`;
@@ -487,48 +489,60 @@ function dayStrategyHTML(day, ability) {
 function renderFocus() {
   const ability = getAbility();
   const ctx = todayContext();
-  const drill = focusDrillFor(ability, ctx.dayNo);
-  if (!drill) {
+  const drills = focusDrillsFor(ability, ctx.dayNo);
+  if (!drills.length) {
     view.innerHTML = `
-      ${focusTopbar("DAILY FOCUS", "今日补弱", "#/home", "返回今日")}
+      ${focusTopbar("8.0 BOOST", "8.0 加练", "#/home", "返回今日")}
       <div class="task-body">
-        <div class="card"><h1>先完成定位测</h1><p class="sub">四项定位测完成后，才会按你最弱的一科生成每日补弱练习。</p><a class="btn btn-primary btn-sm" href="#/placement">去定位测</a></div>
+        <div class="card"><h1>先完成定位测</h1><p class="sub">四项定位测完成后，才会按你最弱的两科生成每天两轮的 8.0 加练。</p><a class="btn btn-primary btn-sm" href="#/placement">去定位测</a></div>
       </div>`;
     return;
   }
   const done = getFocusLog(ctx.date);
-  const meta = SKILL_META[ability.weakest];
-  const target = ctx.day.tasks.find((task) => abilitySkillOf(task) === ability.weakest);
-  view.innerHTML = `
-    ${focusTopbar("DAILY FOCUS", "今日补弱", "#/home", "返回今日")}
-    <div class="task-body">
-      <div class="task-heading">
+  const total = drills.reduce((sum, drill) => sum + drill.minutes, 0);
+  const skillNames = [...new Set(drills.map((drill) => drill.skill))].map(skillLabel).join(" + ");
+  const cards = drills.map((drill, index) => {
+    const meta = SKILL_META[drill.skill];
+    const target = ctx.day.tasks.find((task) => abilitySkillOf(task) === drill.skill);
+    return `
+      <div class="card" style="margin-top:12px">
         <div class="article-meta">
           <span class="type-pill">${icon(meta.icon)}${esc(meta.label)}</span>
           <span class="pill">${icon("clock")}${drill.minutes} 分钟</span>
-          <span class="pill">${icon("coin")}+5</span>
+          ${target ? `<a class="pill" href="#/task/${target.id}">配今天的任务 ${icon("right")}</a>` : ""}
         </div>
-        <h1>${esc(drill.title)}</h1>
+        <h2 style="margin-top:8px">${index + 1}. ${esc(drill.title)}</h2>
         <p class="sub">${esc(drill.why)}</p>
-      </div>
-      ${done ? `<div class="info-note" style="margin-bottom:12px">${icon("check")} 今天已经完成这次补弱。可以做，但不用重复领金币。</div>` : ""}
-      <div class="card">
         <div class="section-label">${icon("compass")} 今日怎么练</div>
         <ol class="focus-steps">${drill.steps.map((step) => `<li>${esc(step)}</li>`).join("")}</ol>
+        <div class="card blue" style="margin-top:12px">
+          <div class="kicker">TODAY'S WIN</div>
+          <p class="sub" style="margin-top:5px">${esc(drill.win)}</p>
+        </div>
+      </div>`;
+  }).join("");
+  view.innerHTML = `
+    ${focusTopbar("8.0 BOOST", "8.0 加练", "#/home", "返回今日")}
+    <div class="task-body">
+      <div class="task-heading">
+        <div class="article-meta">
+          <span class="type-pill">${icon("target")}${esc(skillNames)}</span>
+          <span class="pill">${icon("clock")}${total} 分钟</span>
+          <span class="pill">${icon("coin")}+10</span>
+        </div>
+        <h1>8.0 双科加练</h1>
+        <p class="sub">今天用两轮短练加码：${esc(skillNames)}。两轮都做完，再按 App 的顺序做核心任务。</p>
       </div>
-      <div class="card blue">
-        <div class="kicker">TODAY'S WIN</div>
-        <p class="sub" style="margin-top:5px">${esc(drill.win)}</p>
-      </div>
-      ${target ? `<a class="focus-target" href="#/task/${target.id}">${icon("right")} 配今天的任务：${esc(target.title)}</a>` : ""}
-      ${!done ? `<div class="task-sticky-action"><div class="task-actions"><button class="btn btn-primary btn-block" type="button" data-complete-focus>${icon("check")} 完成今日补弱 +5 金币</button></div></div>` : ""}
-      <p class="foot-note">这是可选的加练，不替代 60 天核心任务，也不影响打卡。时间不够就跳过，优先完成当天任务。</p>
+      ${done ? `<div class="info-note" style="margin-bottom:12px">${icon("check")} 今天已经完成这次 8.0 加练。可以做，但不用重复领金币。</div>` : ""}
+      ${cards}
+      ${!done ? `<div class="task-sticky-action"><div class="task-actions"><button class="btn btn-primary btn-block" type="button" data-complete-focus>${icon("check")} 完成 8.0 加练 +10 金币</button></div></div>` : ""}
+      <p class="foot-note">这是 8.0 目标的额外加练（每天两轮，共 ${total} 分钟），不替代 60 天核心任务，也不影响打卡。目标 8.0 建议每天完成；时间不够时优先完成核心任务。</p>
     </div>`;
   view.querySelector("[data-complete-focus]")?.addEventListener("click", () => {
-    const res = completeFocus(ctx.date, drill.id);
+    const res = completeFocus(ctx.date, drills.map((drill) => drill.id));
     if (!res.ok) { toast(res.error || "现在还不能完成"); return; }
     if (!res.already && getState().settings.sound) playChime("success");
-    toast(res.already ? "今天的补弱已经完成了。" : "补弱完成，+5 金币。");
+    toast(res.already ? "今天的 8.0 加练已经完成了。" : "8.0 加练完成，+10 金币。");
     renderRoute({ keepScroll: true });
   });
 }
@@ -622,7 +636,7 @@ function renderPlan() {
     <div class="page-head">
       <div class="kicker">THE 60-DAY ROUTE</div>
       <h1>60 天飞升路线</h1>
-      <p class="sub">多数日子 55–65 分钟；Day 1 含报名约 75 分钟；真题日需要 1.5–2 小时。计划按日历走，漏掉的一天会显示在日历里。</p>
+      <p class="sub">目标是 8.0：核心多数日子 55–65 分钟，再加两轮 20 分钟 8.0 双科加练；Day 1 含报名约 75 分钟核心；真题日需要 1.5–2 小时。计划按日历走，漏掉的一天会显示在日历里。</p>
     </div>
     <div class="plan-summary">
       <div class="plan-top">${icon("compass")} 当前阶段 · ${currentPhase.id} ${esc(currentPhase.name)}</div>
@@ -656,7 +670,7 @@ function renderPlan() {
 // ---------- AI teacher ----------
 
 const QUICK_PROMPTS = [
-  "我现在离 7.5 还差什么？",
+  "我现在离 8.0 还差什么？",
   "分析我最该先补的弱项",
   "用英文追问我 3 个 Part 3 问题",
   "今天怎么复盘？",
@@ -959,14 +973,14 @@ function abilityCardHTML(ability) {
       <div class="ability-head">
         <div>
           <div class="kicker">CURRENT ESTIMATE</div>
-          <h2 style="margin-top:3px">离 7.5 还有多远</h2>
+          <h2 style="margin-top:3px">离 8.0 还有多远</h2>
           <p class="sub" style="margin-top:4px">四科合计 ${ability.sum.toFixed(1)} / ${TARGET_SUM.toFixed(1)}${ability.gapSum > 0 ? ` · 还差 ${ability.gapSum.toFixed(1)}` : " · 已达到合计目标"}。</p>
         </div>
-        <div class="ability-overall"><strong>${band(ability.overall)}</strong><span>目标 7.5</span></div>
+        <div class="ability-overall"><strong>${band(ability.overall)}</strong><span>目标 8.0</span></div>
       </div>
       <div class="ability-rows">${rows}</div>
       <div class="target-combo">
-        ${["listening", "reading", "writing", "speaking"].map((skill) => `<div><span>${esc(SKILL_META[skill].label)}</span><strong>${TARGET_COMBO[skill].toFixed(1)}</strong><em>${skill === "listening" ? "32–34 题" : skill === "reading" ? "35–36 题" : "稳定输出"}</em></div>`).join("")}
+        ${["listening", "reading", "writing", "speaking"].map((skill) => `<div><span>${esc(SKILL_META[skill].label)}</span><strong>${TARGET_COMBO[skill].toFixed(1)}</strong><em>${TARGET_RAW[skill] || "稳定输出"}</em></div>`).join("")}
       </div>
       <p class="ability-note">来源：${esc(sourceText)}。${ability.diagnosticsDone ? "" : `摸底进度 ${ability.diagnosticsProgress.done}/${ability.diagnosticsProgress.total}，先完成 Day 1–2。`} 这是练习估算，不是官方成绩；最该先补：${esc(weakSkillNames(ability))}。</p>
     </div>`;
@@ -1041,7 +1055,7 @@ function renderMe() {
         <div class="grow">
           <div class="kicker">60-DAY IMMORTAL</div>
           <h2>备考中的你</h2>
-          <p class="sub">Day ${esc(String(dayLabel))} / 60 · 目标 7.5</p>
+          <p class="sub">Day ${esc(String(dayLabel))} / 60 · 目标 8.0</p>
         </div>
       </div>
       <div class="profile-stats">
@@ -1150,7 +1164,7 @@ function renderSettings() {
       <div class="stack">
         <section class="card settings-form">
           <h3>学习节奏</h3>
-          <p class="desc">目标总分固定为 7.5。开始日会重排 60 天的日期；已完成的任务不会因此重置。</p>
+          <p class="desc">目标总分固定为 8.0。开始日会重排 60 天的日期；已完成的任务不会因此重置。</p>
           <div class="form-grid" style="margin-top:11px">
             <div class="form-field"><label for="set-start">开始日期</label><input id="set-start" type="date" value="${esc(state.setup.startDate)}" /></div>
             <div class="form-field"><label for="set-exam">考试日期</label><input id="set-exam" type="date" value="${esc(state.setup.examDate)}" /></div>
@@ -1697,7 +1711,7 @@ function updateDocumentTitle(name) {
     settings: "设置 · 雅思神仙",
     resources: "资料与真题 · 雅思神仙",
     placement: "水平定位 · 雅思神仙",
-    focus: "今日补弱 · 雅思神仙",
+    focus: "8.0 加练 · 雅思神仙",
     strategies: "备考攻略 · 雅思神仙",
     exam: "机考流程与答卷 · 雅思神仙"
   };

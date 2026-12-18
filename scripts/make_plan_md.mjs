@@ -1,23 +1,23 @@
 // Regenerate docs/60天学习计划.md from the same plan data the app uses.
 import fs from 'node:fs';
 import { PLAN, PHASES, WEEKS } from '../js/plan.js';
-import { TARGET_COMBO, EXAM_DEFAULTS, addDays, formatMinutes, TYPE_META } from '../js/core.js';
+import { TARGET_COMBO, TARGET_OVERALL, TARGET_SUM, EXAM_DEFAULTS, addDays, formatMinutes, TYPE_META } from '../js/core.js';
 
 const target = `听力 ${TARGET_COMBO.listening.toFixed(1)} / 阅读 ${TARGET_COMBO.reading.toFixed(1)} / 写作 ${TARGET_COMBO.writing.toFixed(1)} / 口语 ${TARGET_COMBO.speaking.toFixed(1)}`;
 const out = [];
 out.push('# 雅思神仙 · 60 天学习计划');
 out.push('');
-out.push(`> 目标：雅思总分 7.5。建议目标组合：${target}（合计 29.5）。`);
+out.push(`> 目标：雅思总分 ${TARGET_OVERALL.toFixed(1)}。目标组合：${target}（合计 ${TARGET_SUM.toFixed(1)}）。`);
 out.push('> 适用：专八 60、四六级 500+、发音尚可但很少开口、听力久未练、阅读写作相对强但久未系统学雅思。');
-out.push('> 多数日子 55–65 分钟；个别长练日 70–80 分钟；真题日约 90–110 分钟。Day 1 含报名任务，约 75 分钟。');
+out.push('> 目标 8.0 路线：核心多数日子 55–65 分钟，外加 20 分钟 8.0 双科加练；个别长练日 70–80 分钟；真题日约 90–110 分钟。Day 1 含报名任务，约 75 分钟。');
 out.push('>');
-out.push('> **开始前先定位**：在 App 先做 4 项定位测（听力 15 / 阅读 20 / 口语 15 / 写作 40 分钟）；四项完成前不进入计划。Day 1–2 的摸底任务就是这四项，完成定位会计入这两天的进度；定位后以四科实际摸底作为起点，App 会按最弱项重排每日技能练习顺序并标出「重点」；每天还有一条 10 分钟的可选补弱加练（按最弱项和分数档位生成）、一条做题攻略，以及机考流程与答卷入口；不影响核心任务和打卡。');
+out.push('> **开始前先定位**：在 App 先做 4 项定位测（听力 15 / 阅读 20 / 口语 15 / 写作 40 分钟）；四项完成前不进入计划。Day 1–2 的摸底任务就是这四项，完成定位会计入这两天的进度；定位后以四科实际摸底作为起点，App 会按最弱项重排每日技能练习顺序并标出「重点」；每天还有两轮 8.0 加练（按最弱两科和分数档位生成）、一条做题攻略，以及机考流程与答卷入口；不影响核心任务和打卡。');
 out.push('');
 out.push('## 先说三句实话');
 out.push('');
-out.push('1. **7.5 不是“四科都 7.5”**：总分是四科平均后取最近 0.5。四科合计 29.0 是擦线，建议按 29.5 准备。');
-out.push('2. **1 小时/天是底线，不是舒适区**。按定位后的起点，60 天到 7.5 需要把最弱的那一科真正练起来；如果某天能多给 15–20 分钟，优先加在当天最弱的一科。');
-out.push('3. **计划不能保证 7.5**，但可以把“每天该做什么”变清楚。每两周用真题校准一次；如果连续两次听/读低于目标，减少刷新题，增加错因复盘。');
+out.push('1. **8.0 不是“四科都 8.0”**：总分是四科平均后取最近 0.5。四科合计 31.0 才能达到总分 8.0；当前目标组合是听 8.0 / 读 8.0 / 写 7.5 / 说 7.5。');
+out.push('2. **核心 1 小时 + 20 分钟加练**。60 天到 8.0 需要把写作和听力真正练起来；8.0 加练按最弱两科轮换，时间不够时优先完成核心任务。');
+out.push('3. **计划不能保证 8.0**，但可以把“每天该做什么”变清楚。每两周用真题校准一次；如果连续两次听/读低于目标，减少刷新题，增加错因复盘。');
 out.push('');
 out.push('## 考试报名（成都 · 2027 年 2 月 13 日 · IDP）');
 out.push('');
@@ -80,7 +80,7 @@ for (const week of WEEKS) {
     out.push('');
     out.push(`**目标**：${day.goal}`);
     out.push('');
-    out.push(`**总时长**：${formatMinutes(day.totalMinutes)}`);
+    out.push(`**核心时长**：${formatMinutes(day.totalMinutes)}（另加约 20 分钟 8.0 双科加练）`);
     out.push('');
     for (const task of day.tasks) {
       const label = TYPE_META[task.type]?.label || task.type;
@@ -98,7 +98,7 @@ out.push('- 写作四项：TR/TA、CC、LR、GRA；口语四项：FC、LR、GRA�
 out.push('- 口语发音项无法仅凭转写准确判断；AI 会保守估计并提醒你回听录音。');
 out.push('- 目标组合只是参考。若写作/口语长期停在 6.5，就需要用听力或阅读的 8.0+ 来补足总分。');
 out.push('');
-out.push('## 每天 60 分钟的最小版本');
+out.push('## 每天 60 分钟核心的最小版本');
 out.push('');
 out.push('- 20 分钟：当天最弱的一科（通常是听力或口语）。');
 out.push('- 20 分钟：写作或阅读限时输出。');

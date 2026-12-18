@@ -505,7 +505,7 @@ function writingGuideHTML(content) {
   const outline = (content.outline || []).map((part) => `<li><b>${esc(part.label)}</b>：${esc(part.ideas)}</li>`).join("");
   return `
     <details class="guide-box" style="margin-top:12px">
-      <summary>审题思路 &amp; 7.5 表达（点击展开）</summary>
+      <summary>审题思路 &amp; 7.5→8.0 表达（点击展开）</summary>
       <p>${esc(content.guide || "")}</p>
       ${outline ? `<ul>${outline}</ul>` : ""}
       ${content.phrases?.length ? `<div class="chip-row" style="margin-top:9px">${content.phrases.map((p) => `<span class="pill">${esc(p)}</span>`).join("")}</div>` : ""}

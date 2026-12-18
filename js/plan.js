@@ -1,4 +1,4 @@
-// 60-day IELTS 7.5 plan. Each day has concrete tasks drawn from js/content.
+// 60-day IELTS 8.0 plan. Each day has concrete tasks drawn from js/content.
 // Normal days: 50–65 minutes. Mock days: 80–110 minutes (put them on a freer day).
 import { CONTENT } from "./content/index.js";
 
@@ -11,7 +11,7 @@ export const PHASES = [
 ];
 
 export const WEEKS = [
-  { id: 1, title: "看清 7.5 的样子", focus: "摸底 + 题型地图", from: 1, to: 7 },
+  { id: 1, title: "看清 8.0 的样子", focus: "摸底 + 题型地图", from: 1, to: 7 },
   { id: 2, title: "把输入变成输出", focus: "Part 1、T/F/NG、Task 2 骨架", from: 8, to: 14 },
   { id: 3, title: "Task 2 站稳，Part 2 讲满", focus: "全文写作 + 两分钟故事", from: 15, to: 21 },
   { id: 4, title: "限时与 Task 1", focus: "图表题 + Part 2 细节", from: 22, to: 28 },
@@ -34,7 +34,7 @@ const booking = (ref, min) => ({ type: "booking", ref, minutes: min });
 
 const days = [
   // ---------------- Week 1 · 找坐标 ----------------
-  { day: 1, week: 1, phase: 1, title: "先看清 7.5，再把考位占住", goal: "完成三项摸底校准起点；今天顺手把 2/13 成都 IDP 考位报上。", tip: "摸底不查词；口语先开口，录音留档。写作摸底放到明天。IDP 2/13 14:00 成都武侯有场次；BC 2/13 无场次、最近 2/15。", tasks: [
+  { day: 1, week: 1, phase: 1, title: "先看清 8.0，再把考位占住", goal: "完成三项摸底校准起点；今天顺手把 2/13 成都 IDP 考位报上。", tip: "摸底不查词；口语先开口，录音留档。写作摸底放到明天。IDP 2/13 14:00 成都武侯有场次；BC 2/13 无场次、最近 2/15。", tasks: [
     article("a1", 10),
     listen("l1", "摸底听力 · Part 1：摄影课报名", 15, { diagnostic: true }),
     read("r1", "摸底阅读 · T/F/NG：城市降温", 20, { diagnostic: true }),

@@ -1,10 +1,10 @@
 // Pure helpers: dates, IELTS band maths, labels, rewards. No DOM, no storage.
 export const DAY_COUNT = 60;
 export const CHECKIN_BONUS = 30;
-export const TARGET_OVERALL = 7.5;
-export const TARGET_SUM = 29.5;
-export const TARGET_COMBO = { listening: 7.5, reading: 8.0, writing: 7.0, speaking: 7.0 };
-export const TARGET_RAW = { listening: "32–34 / 40", reading: "35–36 / 40" };
+export const TARGET_OVERALL = 8.0;
+export const TARGET_SUM = 31.0;
+export const TARGET_COMBO = { listening: 8.0, reading: 8.0, writing: 7.5, speaking: 7.5 };
+export const TARGET_RAW = { listening: "35–36 / 40", reading: "35–36 / 40" };
 
 export const INITIAL_BASELINE = { listening: 6.0, reading: 7.0, writing: 6.5, speaking: 5.5 };
 

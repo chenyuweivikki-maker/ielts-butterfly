@@ -6,7 +6,7 @@ import {
 } from "../js/core.js";
 import { PLAN, TASKS, getDay, setFocusSkillOrder } from "../js/plan.js";
 import { DATA } from "../js/content/index.js";
-import { FOCUS_DRILLS, focusDrillFor } from "../js/content/focus.js";
+import { FOCUS_DRILLS, focusDrillFor, focusDrillsFor } from "../js/content/focus.js";
 import { STRATEGIES, STRATEGY_GROUPS, STRATEGY_SOURCES, strategyForDay, strategyForTask } from "../js/content/strategies.js";
 import { EXAM_KEYS, EXAM_FLOW, EXAM_SOURCES, ANSWER_GROUPS, OFFICIAL_ANSWERS } from "../js/content/exam.js";
 import { initState, getState, replaceState, getAbility, getAnswerSheet, setAnswerSheetAnswer, setWritingAnswer, clearAnswerSheetSection } from "../js/store.js";
@@ -75,6 +75,19 @@ test("optional focus drills have both levels for every skill and follow the weak
   assert.notEqual(first.id, second.id);
   const polish = focusDrillFor({ ...ability, weakest: "writing", gaps: { writing: 0.5 } }, 1);
   assert.equal(polish.tier, "refine");
+});
+
+test("the 8.0 route adds two daily drills for the two weakest skills", () => {
+  const ability = {
+    diagnosticsDone: true, weakest: "writing", weakestSkills: ["writing", "listening"],
+    gaps: { listening: 2, reading: 1, writing: 2, speaking: 1 },
+    bands: { listening: 6, reading: 7, writing: 5.5, speaking: 6.5 }
+  };
+  const drills = focusDrillsFor(ability, 1);
+  assert.equal(drills.length, 2);
+  assert.deepEqual(drills.map((drill) => drill.skill), ["writing", "listening"]);
+  assert.equal(drills.reduce((sum, drill) => sum + drill.minutes, 0), 20);
+  assert.notEqual(focusDrillsFor(ability, 2)[0].id, drills[0].id);
 });
 
 test("the strategy playbook has 41 sourced tips across all exam areas", () => {
@@ -242,8 +255,9 @@ test("Chengdu exam defaults land on the IDP 2027-02-13 session, exactly 60 days 
   assert.equal(diffDays(EXAM_DEFAULTS.registrationDeadline, EXAM_DEFAULTS.examDate), 5);
 });
 
-test("target combination is 29.5 and reaches 7.5 overall", () => {
+test("target combination is 31.0 and reaches 8.0 overall", () => {
   const sum = Object.values(TARGET_COMBO).reduce((a, b) => a + b, 0);
   assert.equal(sum, TARGET_SUM);
-  assert.equal(overallBand(sum / 4), 7.5);
+  assert.equal(TARGET_SUM, 31);
+  assert.equal(overallBand(sum / 4), 8.0);
 });

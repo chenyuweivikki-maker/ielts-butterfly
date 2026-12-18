@@ -127,6 +127,7 @@ function normalizeState(saved) {
     merged.setup.baseline[key] = clampBand(merged.setup.baseline?.[key] ?? INITIAL_BASELINE[key]);
   }
   merged.setup.goalMinutes = Math.max(30, Math.min(240, Number(merged.setup.goalMinutes) || 60));
+  merged.setup.targetOverall = TARGET_OVERALL;
   if (!merged.settings.theme || !merged.themes.includes(merged.settings.theme)) merged.settings.theme = "sky";
   const savedSheet = merged.answerSheet || {};
   merged.answerSheet = {
@@ -406,20 +407,22 @@ export function getFocusLog(dateISO = todayISO()) {
   return getState().focusLog?.[dateISO] || null;
 }
 
-export function completeFocus(dateISO = todayISO(), drillId = "") {
+export function completeFocus(dateISO = todayISO(), drillIds = []) {
   const s = getState();
   const ability = getAbility();
-  if (!ability.diagnosticsDone) return { ok: false, error: "先完成四项定位测，再开启每日补弱。" };
+  if (!ability.diagnosticsDone) return { ok: false, error: "先完成四项定位测，再开启 8.0 加练。" };
   if (s.focusLog?.[dateISO]) return { ok: true, already: true, coins: 0, skill: ability.weakest };
   if (!s.focusLog) s.focusLog = {};
   const now = nowISO();
-  const coins = 5;
-  s.focusLog[dateISO] = { at: now, skill: ability.weakest, drillId: String(drillId || ""), coins };
+  const ids = (Array.isArray(drillIds) ? drillIds : [drillIds]).map((id) => String(id || "")).filter(Boolean);
+  const skills = (ability.weakestSkills?.length ? ability.weakestSkills : [ability.weakest]).slice(0, 2);
+  const coins = 10;
+  s.focusLog[dateISO] = { at: now, skill: ability.weakest, skills, drillId: ids[0] || "", drillIds: ids, coins };
   s.coins += coins;
-  s.ledger.push({ at: now, amount: coins, reason: "完成今日补弱", type: "focus" });
+  s.ledger.push({ at: now, amount: coins, reason: "完成 8.0 加练", type: "focus" });
   s.ledger = s.ledger.slice(-200);
   saveState();
-  return { ok: true, already: false, coins, skill: ability.weakest };
+  return { ok: true, already: false, coins, skill: ability.weakest, skills };
 }
 
 // ---------- practice answer sheet ----------

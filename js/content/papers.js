@@ -137,7 +137,7 @@ export const PAPERS = [
       "把剑桥 21 Test 1–4 的 L/R 分数排成一条线，看看趋势。",
       "统计 4 套里出现最多的 3 种听力错因和 3 种阅读错因。",
       "选最弱的一项，安排明天的 15 分钟加练。",
-      "把目标组合（例如 R8.0 / L7.5 / W7.0 / S7.0）写在纸上，标出目前最接近和差距最大的科目。"
+      "把目标组合（例如 R8.0 / L8.0 / W7.5 / S7.5）写在纸上，标出目前最接近和差距最大的科目。"
     ]
   },
   { id: "p-bc-reading-1", title: "官方免费阅读 1 篇", kicker: "British Council · Academic Reading", minutes: 25, link: BC_ACADEMIC, steps: ["打开 British Council 的 Academic 免费练习，选 1 篇 Reading。", "限时 20 分钟完成，再用 5 分钟对答案。", "记录错题数和错因（定位 / 同义替换 / 时间）。", "这一步的材料是官方免费练习题，不在 App 内复制。"] },

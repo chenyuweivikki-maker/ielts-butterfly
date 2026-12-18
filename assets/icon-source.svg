@@ -204,6 +204,6 @@
     <g filter="url(#pillGlow)">
       <rect x="356" y="812" width="312" height="148" rx="74" fill="url(#glass)" stroke="#ffffff" stroke-opacity=".85" stroke-width="3"/>
       <rect x="372" y="828" width="280" height="32" rx="16" fill="#ffffff" opacity=".34"/>
-      <text x="512" y="920" text-anchor="middle" font-family="Arial Rounded MT Bold, Arial, sans-serif" font-size="138" font-weight="800" fill="#2f6fc5" letter-spacing="-5">7.5</text>
+      <text x="512" y="920" text-anchor="middle" font-family="Arial Rounded MT Bold, Arial, sans-serif" font-size="138" font-weight="800" fill="#2f6fc5" letter-spacing="-5">8.0</text>
     </g>
     </svg>

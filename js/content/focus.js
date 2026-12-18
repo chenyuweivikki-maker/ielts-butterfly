@@ -44,7 +44,7 @@ export const FOCUS_DRILLS = [
     id: "l-refine-1", skill: "listening", tier: "refine",
     title: "同义替换听辨",
     minutes: 10,
-    why: "冲 7.5 时，听到的不是原词，而是换了说法的答案。",
+    why: "冲 8.0 时，听到的不是原词，而是换了说法的答案。",
     steps: [
       "在今天听力原文里找出 2 组‘题干词 → 原文词’的同义替换。",
       "遮住原文，只重听这两处，确认自己能在第二次听出替换。",
@@ -130,7 +130,7 @@ export const FOCUS_DRILLS = [
     id: "r-refine-2", skill: "reading", tier: "refine",
     title: "错项为什么错",
     minutes: 10,
-    why: "7.5 的关键不是多做，而是能识别选项的常见陷阱。",
+    why: "8.0 的关键不是多做，而是能识别选项的常见陷阱。",
     steps: [
       "挑一道错了的选择题，逐个看 B/C/D 为什么错。",
       "写出每个错项的陷阱：偷换、过度、反义、无依据。",
@@ -310,4 +310,30 @@ export function focusDrillFor(ability, dayNo = 1) {
   if (!candidates.length) return null;
   const n = Math.max(1, Number(dayNo) || 1);
   return { ...candidates[(n - 1) % candidates.length], skill, tier };
+}
+
+const SKILL_ORDER = ["listening", "reading", "writing", "speaking"];
+
+/**
+ * 8.0 route: two short drills, one for each of the two weakest skills. This is
+ * the extra daily load that makes the plan harder than the old one-drill version.
+ */
+export function focusDrillsFor(ability, dayNo = 1) {
+  if (!ability?.diagnosticsDone) return [];
+  const byGap = [...SKILL_ORDER].sort((a, b) => {
+    const gapDiff = Number(ability.gaps?.[b] ?? 0) - Number(ability.gaps?.[a] ?? 0);
+    const bandDiff = (ability.bands?.[a] ?? 0) - (ability.bands?.[b] ?? 0);
+    return gapDiff || bandDiff || SKILL_ORDER.indexOf(a) - SKILL_ORDER.indexOf(b);
+  });
+  const skills = [...new Set([...(ability.weakestSkills || []), ...byGap])].slice(0, 2);
+  const n = Math.max(1, Number(dayNo) || 1);
+  return skills.map((skill, index) => {
+    const gap = Number(ability.gaps?.[skill] ?? 0);
+    const tier = gap >= 1 ? "foundation" : "refine";
+    let candidates = FOCUS_DRILLS.filter((drill) => drill.skill === skill && drill.tier === tier);
+    if (!candidates.length) candidates = FOCUS_DRILLS.filter((drill) => drill.skill === skill);
+    if (!candidates.length) return null;
+    const pick = candidates[(n - 1 + index) % candidates.length];
+    return { ...pick, skill, tier };
+  }).filter(Boolean);
 }

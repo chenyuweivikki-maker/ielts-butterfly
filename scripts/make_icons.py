@@ -111,7 +111,7 @@ def icon_art(w: int = 1024, h: int = 1024) -> str:
     <g filter="url(#pillGlow)">
       <rect x="356" y="812" width="312" height="148" rx="74" fill="url(#glass)" stroke="#ffffff" stroke-opacity=".85" stroke-width="3"/>
       <rect x="372" y="828" width="280" height="32" rx="16" fill="#ffffff" opacity=".34"/>
-      <text x="512" y="920" text-anchor="middle" font-family="Arial Rounded MT Bold, Arial, sans-serif" font-size="138" font-weight="800" fill="#2f6fc5" letter-spacing="-5">7.5</text>
+      <text x="512" y="920" text-anchor="middle" font-family="Arial Rounded MT Bold, Arial, sans-serif" font-size="138" font-weight="800" fill="#2f6fc5" letter-spacing="-5">8.0</text>
     </g>
     """
 
@@ -147,8 +147,8 @@ def make_splash() -> None:
       <path d="M-60 2470 C200 2380 430 2600 690 2490 C920 2390 1110 2460 1350 2400 L1350 2800 L-60 2800Z" fill="#6e9df0" opacity=".22"/>
       <g transform="translate(187 684) scale(3.05)">{inner}</g>
       <text x="645" y="1860" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, sans-serif" font-size="112" font-weight="900" fill="#1d3f6e" letter-spacing="2">雅思神仙</text>
-      <text x="645" y="1974" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, sans-serif" font-size="46" font-weight="500" fill="#4e82b8">60 天 · 向 7.5 飞升</text>
-      <text x="645" y="2608" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, sans-serif" font-size="30" fill="#6f9bc3">每天一小时，把耳朵和嘴巴叫醒</text>
+      <text x="645" y="1974" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, sans-serif" font-size="46" font-weight="500" fill="#4e82b8">60 天 · 向 8.0 飞升</text>
+      <text x="645" y="2608" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, sans-serif" font-size="30" fill="#6f9bc3">每天 80 分钟，把耳朵和嘴巴叫醒</text>
       <path d="M210 226 c8 46 25 63 71 71 -46 8 -63 25 -71 71 -8 -46 -25 -63 -71 -71 46 -8 63 -25 71 -71z" fill="#ffffff" opacity=".45"/>
     </svg>
     """
