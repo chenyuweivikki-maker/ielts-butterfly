@@ -27,7 +27,7 @@
 - 首次打开直接进入「水平定位」：听力 15 分钟、阅读 20 分钟、口语 15 分钟、写作 40 分钟，可以分两次做完。
 - 四项没全部完成时，首页、计划页、AI 老师、我的页面都先锁住，避免用“专八 60”的背景分给你估分和排计划；设置页仍可进入（右上角齿轮），用来配置 CCSub。
 - 报名入口保留在定位页：IDP 2/13 考位建议先报，别等测试做完。
-- 四项完成后：显示四科估分、总分、与 7.5 的差距和弱项排序；四项摸底会计入 Day 1–2 的计划进度。每天的技能练习会按定位把最弱项排到前面，并打上「重点」标记；App 还会生成一条 10 分钟的可选「今日补弱」，用当前最弱项和分数档位选内容。结果页有「复制定位结果」，可以发给我按实际分数重排任务。
+- 四项完成后：显示四科估分、总分、与 7.5 的差距和弱项排序；四项摸底会计入 Day 1–2 的计划进度。每天的技能练习会按定位把最弱项排到前面，并打上「重点」标记；如果两科与目标的差距并列，会先排当前绝对分更低的一科，同时两科都标「重点」；App 还会生成一条 10 分钟的可选「今日补弱」，用当前最弱项和分数档位选内容。结果页有「复制定位结果」，可以发给我按实际分数重排任务。
 - 背景预估只保留在设置里作为兜底，定位完成后，今日复盘、能力估算和小蝶老师都改用实际摸底。
 
 ![定位结果页](./preview-result.png)
@@ -52,7 +52,7 @@ App 把做题攻略做成了三层：
 - 每完成一个任务，弹层里再给一条对应科目的技巧，学完马上用。
 - 计划页的每一天都有「DAY STRATEGY」；「备考攻略」页收录全部 41 条：考试通用 6、机考现场 6、听力 8、阅读 8、写作 6、口语 7。其中 5 条标为「小红书经验」，来自公开经验帖，并用官方规则校验。
 
-这些建议改写成可直接执行的动作：主体来自 British Council、IDP 和 IELTS.org 的官方考试说明和备考建议，另补了 5 条小红书公开经验帖里真正能改变做题动作的技巧（地图题起点、听力大写/数字、阅读匹配顺序、判断题范围、Part 2 串题）；页内每组底部都有来源链接。像“出现 may / likely 就选 T”这种没有稳定依据的口诀没有收，页内还提醒不要用。
+这些建议改写成可直接执行的动作：主体来自 British Council、IDP 和 IELTS.org 的官方考试说明和备考建议，另补了 5 条小红书公开经验帖里真正能改变做题动作的技巧（地图题起点、听力大写/数字、阅读匹配顺序、判断题范围、Part 2 串题）；页内每组底部都有来源链接。像“出现 may / likely 就选 T”这种没有稳定依据的口诀没有收，页内还提醒不要用。攻略会按题型过滤：Task 1 不推 Task 2 专属技巧，T/F/NG 不推匹配题技巧，地图题不推数字题技巧，口语 Part 1 不推 Part 2/3 技巧。
 
 主要来源：[British Council · How IELTS works](https://takeielts.britishcouncil.org/what-is-ielts/how-it-works) · [British Council · Test day advice](https://takeielts.britishcouncil.org/what-is-ielts/test-day-advice) · [British Council · Common preparation mistakes](https://www.ielts.ca/blogs/ielts-preparation-common-mistakes/) · [IDP · IELTS preparation tips](https://www.idp.com/thailand/blog/ielts-tips/?lang=en) · [IELTS.org · Guide for test takers](https://ielts.org/cdn/ielts-downloadable-assets/ielts-guidance-and-support/ielts-guides/ielts-guide-for-test-takers.pdf) · [British Council · IELTS on computer](https://takeielts.britishcouncil.org/what-is-ielts/how-it-works/test-modes/ielts-on-computer)。
 
@@ -299,7 +299,7 @@ ielts-butterfly/
 node --test tests/core.test.mjs
 ```
 
-覆盖分数进位、听读换算、计划完整性（含报名任务）、4 项定位测、定位后技能任务排序、24 条分级补弱、41 条攻略及来源、5 条小红书经验、每日/任务策略选择、机考流程 8 步、80 题答卷状态存取、答案规范化、连续打卡、7.5 目标组合、3 套浅蓝主题和成都 IDP 2/13 默认日期。
+覆盖分数进位、听读换算、计划完整性（含报名任务）、4 项定位测、定位后技能任务排序、24 条分级补弱、41 条攻略及来源、5 条小红书经验、策略按题型过滤、并列弱项排序、机考流程 8 步、80 题答卷状态存取、答案规范化、连续打卡、7.5 目标组合、3 套浅蓝主题和成都 IDP 2/13 默认日期。
 
 ## 重新生成资源
 

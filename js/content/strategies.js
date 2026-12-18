@@ -173,11 +173,11 @@ export const STRATEGIES = [
     body: "雅思录音有英、澳、新、北美等口音且只播一次；用不同口音的音频练习，别只适应一个发音。"
   },
   {
-    id: "lis-7", group: "listening", fieldNote: true, title: "地图题：先钉住起点再听",
+    id: "lis-7", tags: ["map"], group: "listening", fieldNote: true, title: "地图题：先钉住起点再听",
     body: "读到地图题，先找 entrance / reception / main entrance 等起点，标出 N/E/S/W；提前数几条路、几个拐角，听到 go past / opposite / on your left 时用手指跟着走。"
   },
   {
-    id: "lis-8", group: "listening", fieldNote: true, title: "大写、数字、日期先圈出来",
+    id: "lis-8", tags: ["numbers"], group: "listening", fieldNote: true, title: "大写、数字、日期先圈出来",
     body: "专有名词、数字、日期和地名在录音里通常比较好定位；提前圈出并预判词性，但不要认定它们一定不替换，仍要听完整句子。"
   },
   // ---------- reading ----------
@@ -190,7 +190,7 @@ export const STRATEGIES = [
     body: "题干和原文很少复用原词；把题干里的词换成近义表达再定位。"
   },
   {
-    id: "rea-3", group: "reading", title: "分清 FALSE 和 NOT GIVEN",
+    id: "rea-3", tags: ["tfng"], group: "reading", title: "分清 FALSE 和 NOT GIVEN",
     body: "FALSE 是原文与题干矛盾；NOT GIVEN 是原文没给出相关信息。只用原文判断，不用常识补空。"
   },
   {
@@ -206,11 +206,11 @@ export const STRATEGIES = [
     body: "每道题都要提交答案，最后留 2–3 分钟检查有没有漏题、拼写和大小写错误。"
   },
   {
-    id: "rea-7", group: "reading", fieldNote: true, title: "匹配题放到后面做",
+    id: "rea-7", tags: ["matching"], group: "reading", fieldNote: true, title: "匹配题放到后面做",
     body: "Matching headings / matching information 通常不按文章顺序，先做选择题、填空题或 T/F/NG；等文章脉络熟了再回头匹配，定位会快很多。"
   },
   {
-    id: "rea-8", group: "reading", fieldNote: true, title: "判断题盯范围、比较和因果",
+    id: "rea-8", tags: ["tfng"], group: "reading", fieldNote: true, title: "判断题盯范围、比较和因果",
     body: "判断题重点核对原文的范围、比较对象和因果是否被改写；不要用“出现 may / likely 就选 T”这类口诀，最后只看原文证据。"
   },
   // ---------- writing ----------
@@ -223,11 +223,11 @@ export const STRATEGIES = [
     body: "Task 2 的分数权重更大；建议 Task 1 约 20 分钟、Task 2 约 40 分钟，别把顺序写反。"
   },
   {
-    id: "wri-3", group: "writing", title: "Task 1 一定要有 overview",
+    id: "wri-3", tags: ["task1"], group: "writing", title: "Task 1 一定要有 overview",
     body: "线图、柱图、饼图、地图先写总体趋势或主要对比；没有 overview，Task Achievement 会被扣。"
   },
   {
-    id: "wri-4", group: "writing", title: "Task 2 要有清楚立场",
+    id: "wri-4", tags: ["task2"], group: "writing", title: "Task 2 要有清楚立场",
     body: "开头就回应题目；每个主体段一个中心论点，后面用原因、例子或结果展开。"
   },
   {
@@ -244,15 +244,15 @@ export const STRATEGIES = [
     body: "考官听的是真实交流；用关键词和经历自然回答，背出来的答案容易卡顿和不自然。"
   },
   {
-    id: "spe-2", group: "speaking", title: "Part 1 用 2–3 句展开",
+    id: "spe-2", tags: ["part1"], group: "speaking", title: "Part 1 用 2–3 句展开",
     body: "先给观点，再补原因或例子；不要只回答 yes / no。"
   },
   {
-    id: "spe-3", group: "speaking", title: "Part 2 用关键词撑满",
+    id: "spe-3", tags: ["part2"], group: "speaking", title: "Part 2 用关键词撑满",
     body: "1 分钟准备时写关键词，覆盖卡片上的每个提示，再连贯说满 1–2 分钟。"
   },
   {
-    id: "spe-4", group: "speaking", title: "Part 3 多比较和推论",
+    id: "spe-4", tags: ["part3"], group: "speaking", title: "Part 3 多比较和推论",
     body: "用比较、因果、让步来展开；不要只给一个例子就停下。"
   },
   {
@@ -264,7 +264,7 @@ export const STRATEGIES = [
     body: "听不清可以请考官重复或解释某个词；硬装听懂然后答偏更影响分数。"
   },
   {
-    id: "spe-7", group: "speaking", fieldNote: true, title: "Part 2：用 3–4 个真实故事串题",
+    id: "spe-7", tags: ["part2"], group: "speaking", fieldNote: true, title: "Part 2：用 3–4 个真实故事串题",
     body: "按人物、地点、物品、事件各准备一个真实故事骨架，只记关键词；换卡片时调整角度、细节和时间线，不要整段背。先覆盖卡片所有提示，再追求高级表达。"
   }
 ];
@@ -283,6 +283,29 @@ function pickByName(list, seed) {
   return list[hashString(seed) % list.length];
 }
 
+const FEATURE_RULES = [
+  { tag: "task1", pattern: /\bTask\s*1\b/i },
+  { tag: "task2", pattern: /\bTask\s*2\b/i },
+  { tag: "tfng", pattern: /T\s*\/\s*F\s*\/\s*NG|NOT\s+GIVEN|TRUE\s*\/\s*FALSE/i },
+  { tag: "matching", pattern: /段落标题|段落信息|matching\s+(headings|information)/i },
+  { tag: "map", pattern: /地图|map/i },
+  { tag: "numbers", pattern: /数字|日期|表格|number/i },
+  { tag: "part1", pattern: /\bPart\s*1\b/i },
+  { tag: "part2", pattern: /\bPart\s*2\b/i },
+  { tag: "part3", pattern: /\bPart\s*3\b/i }
+];
+
+function featuresOf(tasks = []) {
+  const text = tasks.map((task) => task?.title || "").join(" ");
+  return new Set(FEATURE_RULES.filter((rule) => rule.pattern.test(text)).map((rule) => rule.tag));
+}
+
+function relevantStrategies(list, tasks) {
+  const features = featuresOf(tasks);
+  const filtered = list.filter((item) => !item.tags || item.tags.every((tag) => features.has(tag)));
+  return filtered.length ? filtered : list;
+}
+
 export function strategyGroupOf(strategy) {
   return strategy ? GROUP_BY_ID.get(strategy.group) || null : null;
 }
@@ -296,13 +319,16 @@ export function strategyForTask(task) {
   else if (task.type === "article" || task.type === "vocab") group = "general";
   const list = STRATEGIES.filter((item) => item.group === group);
   const fallback = STRATEGIES.filter((item) => item.group === "general");
-  return pickByName(list.length ? list : fallback, task.id);
+  return pickByName(relevantStrategies(list.length ? list : fallback, [task]), task.id);
 }
 
 export function strategyForDay(day, ability = null) {
   if (!day) return null;
   const dayGroups = new Set((day.tasks || []).map((task) => TASK_SKILL_TO_GROUP[task.skill]).filter(Boolean));
-  let pool = STRATEGIES.filter((item) => item.group === "general" || item.group === "computer" || dayGroups.has(item.group));
+  let pool = relevantStrategies(
+    STRATEGIES.filter((item) => item.group === "general" || item.group === "computer" || dayGroups.has(item.group)),
+    day.tasks || []
+  );
   if (ability?.diagnosticsDone && dayGroups.has(ability.weakest)) {
     const focus = pool.filter((item) => item.group === ability.weakest);
     if (focus.length) pool = focus;

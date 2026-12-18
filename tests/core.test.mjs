@@ -9,7 +9,7 @@ import { DATA } from "../js/content/index.js";
 import { FOCUS_DRILLS, focusDrillFor } from "../js/content/focus.js";
 import { STRATEGIES, STRATEGY_GROUPS, STRATEGY_SOURCES, strategyForDay, strategyForTask } from "../js/content/strategies.js";
 import { EXAM_KEYS, EXAM_FLOW, EXAM_SOURCES, ANSWER_GROUPS, OFFICIAL_ANSWERS } from "../js/content/exam.js";
-import { initState, getAnswerSheet, setAnswerSheetAnswer, setWritingAnswer, clearAnswerSheetSection } from "../js/store.js";
+import { initState, getState, replaceState, getAbility, getAnswerSheet, setAnswerSheetAnswer, setWritingAnswer, clearAnswerSheetSection } from "../js/store.js";
 
 test("overall band follows IELTS rounding", () => {
   assert.equal(overallBand(7.25), 7.5);
@@ -108,6 +108,30 @@ test("daily and post-task strategies stay relevant to the day/task", () => {
   assert.equal(day.group, "speaking");
 });
 
+test("strategy tips match the task subtype instead of showing irrelevant tips", () => {
+  const samples = [
+    { type: "writing", title: "Task 1 线图：电力结构变化", avoid: "task2" },
+    { type: "writing", title: "Task 2 审题：大学该免费吗", avoid: "task1" },
+    { type: "reading", title: "阅读 · T/F/NG 专项", avoid: "matching" },
+    { type: "reading", title: "阅读 · 段落标题", avoid: "tfng" },
+    { type: "listening", title: "听力 · Part 2 地图", avoid: "numbers" },
+    { type: "listening", title: "听力 · Part 1 表格", avoid: "map" },
+    { type: "speaking", title: "口语 · Part 1：Hometown", avoid: "part2" },
+    { type: "speaking", title: "口语 · Part 2：一次经历", avoid: "part3" }
+  ];
+  for (const sample of samples) {
+    for (let index = 0; index < 24; index += 1) {
+      const tip = strategyForTask({ id: `sample-${index}`, ...sample });
+      assert.ok(!(tip.tags || []).includes(sample.avoid), `${sample.title} got ${tip.id}`);
+    }
+  }
+  const day4 = strategyForDay(
+    { day: 4, tasks: [{ skill: "W", title: "Task 2 审题" }, { skill: "R", title: "T/F/NG 专项" }] },
+    { diagnosticsDone: true, weakest: "writing" }
+  );
+  assert.ok(!(day4.tags || []).includes("task1"));
+});
+
 test("the computer-delivered exam page covers the full flow and a complete answer sheet", () => {
   assert.equal(EXAM_KEYS.length, 4);
   assert.equal(EXAM_FLOW.length, 8);
@@ -143,6 +167,22 @@ test("the practice answer sheet saves and clears each section independently", ()
   clearAnswerSheetSection("writing");
   assert.equal(getAnswerSheet().writing.task1, "");
   clearAnswerSheetSection("listening");
+});
+
+test("tied target gaps prioritize the lower current band and both skills are flagged", () => {
+  const original = JSON.parse(JSON.stringify(getState()));
+  try {
+    const next = JSON.parse(JSON.stringify(original));
+    next.completedTasks = Object.fromEntries(TASKS.filter((task) => task.diagnostic).map((task) => [task.id, { completedAt: new Date().toISOString(), coins: 0 }]));
+    next.submissions = {};
+    next.setup.baseline = { listening: 6.0, reading: 7.0, writing: 5.5, speaking: 6.5 };
+    replaceState(next);
+    const ability = getAbility();
+    assert.equal(ability.weakest, "writing");
+    assert.deepEqual(ability.weakestSkills, ["writing", "listening"]);
+  } finally {
+    replaceState(original);
+  }
 });
 
 test("the theme shop is the three light-blue skins", () => {

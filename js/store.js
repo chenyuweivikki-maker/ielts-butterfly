@@ -675,7 +675,11 @@ export function getAbility() {
     gaps[skill] = Math.round((TARGET_COMBO[skill] - bands[skill]) * 10) / 10;
   }
   const priority = { listening: 0, speaking: 1, writing: 2, reading: 3 };
-  const weakest = Object.keys(gaps).sort((a, b) => gaps[b] - gaps[a] || priority[a] - priority[b])[0];
+  const maxGap = Math.max(...Object.values(gaps));
+  const weakestSkills = Object.keys(gaps)
+    .filter((skill) => gaps[skill] === maxGap)
+    .sort((a, b) => bands[a] - bands[b] || priority[a] - priority[b]);
+  const weakest = weakestSkills[0];
 
   return {
     bands,
@@ -689,6 +693,7 @@ export function getAbility() {
     gapOverall: Math.round((TARGET_OVERALL - overall) * 10) / 10,
     gaps,
     weakest,
+    weakestSkills,
     diagnosticsDone,
     diagnosticsProgress: { done: diagnosticDone, total: diagnosticTasks.length },
     confidence: diagnosticsDone ? (Object.values(detail).some((d) => d.kind === "mock") ? "摸底 + 模考" : "摸底 + 练习评分") : "背景预估"
@@ -706,7 +711,8 @@ export function syncFocusSkillOrder() {
   const tie = { listening: 0, speaking: 1, writing: 2, reading: 3 };
   const order = ["listening", "reading", "writing", "speaking"].sort((a, b) => {
     const gapDiff = ability.gaps[b] - ability.gaps[a];
-    return gapDiff || tie[a] - tie[b];
+    const bandDiff = (ability.bands?.[a] ?? 0) - (ability.bands?.[b] ?? 0);
+    return gapDiff || bandDiff || tie[a] - tie[b];
   });
   setFocusSkillOrder(order);
 }

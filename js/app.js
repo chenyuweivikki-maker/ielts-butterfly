@@ -70,6 +70,11 @@ function todayContextSafe() { return todayContext(); }
 function skillLabel(skill) { return SKILL_META[skill]?.label || skill; }
 function abilitySkillOf(task) { return { L: "listening", R: "reading", W: "writing", S: "speaking" }[task.skill] || ""; }
 function band(n) { return Number.isFinite(Number(n)) ? Number(n).toFixed(1) : "—"; }
+function weakSkillNames(ability) {
+  const skills = ability?.weakestSkills?.length ? ability.weakestSkills : [ability?.weakest];
+  const names = skills.filter(Boolean).map(skillLabel).join("、");
+  return names + (skills.length > 1 ? "（并列）" : "");
+}
 function typeLabel(type) { return TYPE_META[type]?.label || "学习"; }
 
 function phasePills(currentDay) {
@@ -240,7 +245,7 @@ function renderHome() {
         <span class="task-icon tone-${meta.tone}">${icon(meta.icon)}</span>
         <span class="task-main">
           <span class="task-title">${esc(task.title)}</span>
-          <span class="task-meta"><span>${esc(meta.label)}</span><i class="dot"></i><span>${task.minutes} 分钟</span><i class="dot"></i><span>+${task.coins}</span>${task.diagnostic ? `<span class="day-badge">摸底</span>` : ""}${ability.diagnosticsDone && abilitySkillOf(task) === ability.weakest ? `<span class="day-badge focus">重点</span>` : ""}</span>
+          <span class="task-meta"><span>${esc(meta.label)}</span><i class="dot"></i><span>${task.minutes} 分钟</span><i class="dot"></i><span>+${task.coins}</span>${task.diagnostic ? `<span class="day-badge">摸底</span>` : ""}${ability.diagnosticsDone && (ability.weakestSkills || [ability.weakest]).includes(abilitySkillOf(task)) ? `<span class="day-badge focus">重点</span>` : ""}</span>
         </span>
         <span class="task-status">${done ? icon("check") : ""}</span>
       </a>`;
@@ -324,7 +329,7 @@ function diagnosisBannerHTML(ability) {
       <span class="diag-copy">
         <span class="kicker">YOUR STARTING POINT</span>
         <strong>听 ${band(ability.bands.listening)} · 读 ${band(ability.bands.reading)} · 写 ${band(ability.bands.writing)} · 说 ${band(ability.bands.speaking)}</strong>
-        <small>当前总分 ${band(ability.overall)} → 目标 7.5 · 最该先补 ${esc(skillLabel(ability.weakest))} · 查看定位</small>
+        <small>当前总分 ${band(ability.overall)} → 目标 7.5 · 最该先补 ${esc(weakSkillNames(ability))} · 查看定位</small>
       </span>
       <span class="diag-go">${icon("right")}</span>
     </a>`;
@@ -344,7 +349,7 @@ function renderPlacement() {
     `日期：${ctx.date}`,
     `听力 ${band(ability.bands.listening)}｜阅读 ${band(ability.bands.reading)}｜写作 ${band(ability.bands.writing)}｜口语 ${band(ability.bands.speaking)}`,
     `综合 ${band(ability.overall)}｜目标 7.5${ability.gapOverall > 0 ? `，还差 ${band(ability.gapOverall)}` : "，已达到"}`,
-    `最该先补：${skillLabel(ability.weakest)}（目标 ${TARGET_COMBO[ability.weakest].toFixed(1)}）`,
+    `最该先补：${weakSkillNames(ability)}`,
     "这是练习估分，不是官方成绩。"
   ].join("\n");
   const cards = tasks.map((task) => {
@@ -370,8 +375,8 @@ function renderPlacement() {
     ${abilityCardHTML(ability)}
     <div class="card blue" style="margin-top:14px">
       <div class="kicker">YOUR NEXT MOVE</div>
-      <h3 style="margin-top:4px">最该先补：${esc(skillLabel(ability.weakest))}</h3>
-      <p class="sub" style="margin-top:5px">你的起点已经用四项摸底的实际结果替换了背景预估。之后的今日复盘、能力估算和小蝶老师，都会以这组分数为起点；每天的技能练习会尽量先排你最弱的一科，并生成一条可选的 10 分钟补弱。</p>
+      <h3 style="margin-top:4px">最该先补：${esc(weakSkillNames(ability))}</h3>
+      <p class="sub" style="margin-top:5px">你的起点已经用四项摸底的实际结果替换了背景预估。之后的今日复盘、能力估算和小蝶老师，都会以这组分数为起点；每天的技能练习会先排你最该补的科目，并列的会同时标「重点」，并生成一条可选的 10 分钟补弱。</p>
       <div class="placement-gaps">${gapPills}</div>
       <div class="placement-actions">
         <a class="btn btn-primary btn-block" href="#/home">进入我的 60 天计划 ${icon("arrow")}</a>
@@ -563,7 +568,7 @@ function planDetail(day, ctx, state, today) {
   const tasks = day.tasks.map((task) => {
     const done = isTaskDone(task.id);
     const meta = TYPE_META[task.type] || TYPE_META.article;
-    return `<div class="task-mini ${done ? "done" : ""}"><span>${icon(done ? "check" : meta.icon)}</span><span class="grow">${esc(task.title)}</span>${ability.diagnosticsDone && abilitySkillOf(task) === ability.weakest ? `<span class="day-badge focus">重点</span>` : ""}<span class="tiny">${task.minutes} 分钟</span></div>`;
+    return `<div class="task-mini ${done ? "done" : ""}"><span>${icon(done ? "check" : meta.icon)}</span><span class="grow">${esc(task.title)}</span>${ability.diagnosticsDone && (ability.weakestSkills || [ability.weakest]).includes(abilitySkillOf(task)) ? `<span class="day-badge focus">重点</span>` : ""}<span class="tiny">${task.minutes} 分钟</span></div>`;
   }).join("");
   return `
     <div class="day-detail" id="plan-detail">
@@ -963,7 +968,7 @@ function abilityCardHTML(ability) {
       <div class="target-combo">
         ${["listening", "reading", "writing", "speaking"].map((skill) => `<div><span>${esc(SKILL_META[skill].label)}</span><strong>${TARGET_COMBO[skill].toFixed(1)}</strong><em>${skill === "listening" ? "32–34 题" : skill === "reading" ? "35–36 题" : "稳定输出"}</em></div>`).join("")}
       </div>
-      <p class="ability-note">来源：${esc(sourceText)}。${ability.diagnosticsDone ? "" : `摸底进度 ${ability.diagnosticsProgress.done}/${ability.diagnosticsProgress.total}，先完成 Day 1–2。`} 这是练习估算，不是官方成绩；最该先补：${esc(skillLabel(ability.weakest))}。</p>
+      <p class="ability-note">来源：${esc(sourceText)}。${ability.diagnosticsDone ? "" : `摸底进度 ${ability.diagnosticsProgress.done}/${ability.diagnosticsProgress.total}，先完成 Day 1–2。`} 这是练习估算，不是官方成绩；最该先补：${esc(weakSkillNames(ability))}。</p>
     </div>`;
 }
 
