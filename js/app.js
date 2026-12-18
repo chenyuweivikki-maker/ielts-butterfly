@@ -1914,12 +1914,22 @@ function renderRoute(opts = {}) {
 function bootAIStatus() {
   if (bootAIStarted) return;
   bootAIStarted = true;
-  refreshAIStatus().then(() => {
+  const rerender = () => {
     const active = document.activeElement;
     if (active && ["INPUT", "TEXTAREA", "SELECT"].includes(active.tagName)) return;
     const current = routeInfo();
     if (["home", "ai", "settings"].includes(current.name)) {
       renderRoute({ keepScroll: true });
+    }
+  };
+  refreshAIStatus().then(() => {
+    rerender();
+    const st = getAIStatus();
+    // A saved key that was never tested should not stay "unverified" just
+    // because the learner forgot to press the button. Retry quietly once per
+    // page load; a successful call marks it verified.
+    if (st.ready && st.verified === false && st.hasStoredKey) {
+      testAIConnection().then(rerender).catch(() => {});
     }
   }).catch(() => {});
 }
