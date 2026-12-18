@@ -973,7 +973,51 @@ button.menu-item { font-family: inherit; color: inherit; }
 .focus-target { display: flex; align-items: center; gap: 7px; margin-top: 13px; padding: 11px 13px; border-radius: 16px; background: var(--blue-soft); color: var(--blue-deep); font-size: 13px; font-weight: 800; line-height: 1.45; }
 .focus-target .icon { width: 16px; height: 16px; flex: 0 0 auto; }
 
-.placement-ai-link { margin-top: 10px; }
+.placement-ai-link { display: flex; flex-wrap: wrap; align-items: center; gap: 7px 14px; margin-top: 10px; }
 .placement-ai-link .text-link { gap: 5px; font-size: 12px; }
 .ai-setup-sheet .form-field { margin-top: 11px; }
 .ai-setup-sheet .status-line { font-size: 12px; }
+
+/* daily / after-task strategy cards */
+.strategy-card { display: flex; align-items: center; gap: 11px; margin-top: 13px; padding: 12px 14px; border-radius: 21px; background: linear-gradient(135deg, rgba(255,255,255,.96), rgba(240,246,255,.96)); border: 1px solid var(--line-strong); box-shadow: var(--shadow-card); color: var(--ink); transition: transform .13s ease; }
+.strategy-card:active { transform: scale(.994); }
+.strategy-card .strategy-ico { width: 38px; height: 38px; border-radius: 14px; background: var(--blue-soft); color: var(--blue-deep); display: flex; align-items: center; justify-content: center; flex: 0 0 auto; }
+.strategy-card .strategy-ico .icon { width: 20px; height: 20px; }
+.strategy-card .grow { display: flex; flex-direction: column; gap: 1px; min-width: 0; flex: 1; }
+.strategy-card .kicker { color: var(--blue-deep); font-size: 10px; letter-spacing: .05em; }
+.strategy-card strong { font-size: 13px; line-height: 1.35; color: var(--ink); }
+.strategy-card small { font-size: 11.5px; line-height: 1.5; color: var(--ink-2); }
+.strategy-card > .icon { color: var(--ink-3); width: 18px; height: 18px; flex: 0 0 auto; }
+.day-strategy { margin-top: 13px; padding: 12px 13px; border-radius: 17px; background: rgba(240,247,255,.78); border: 1px solid var(--line); }
+.day-strategy .between { align-items: baseline; }
+.day-strategy strong { display: block; margin-top: 2px; font-size: 14px; color: var(--ink); }
+.day-strategy p { margin: 4px 0 0; font-size: 12.5px; line-height: 1.6; color: var(--ink-2); }
+.day-strategy .sec-link { font-size: 11px; white-space: nowrap; }
+.day-strategy .sec-link .icon { width: 13px; height: 13px; }
+.post-strategy { margin-top: 12px; padding: 12px 13px; border-radius: 18px; background: var(--blue-soft); border: 1px solid rgba(198,222,242,.55); text-align: left; }
+.post-strategy .kicker { color: var(--blue-deep); }
+.post-strategy strong { display: block; margin-top: 2px; font-size: 13.5px; line-height: 1.4; color: var(--ink); }
+.post-strategy p { margin: 4px 0 6px; font-size: 12.5px; line-height: 1.55; color: var(--ink-2); }
+.post-strategy .text-link { font-size: 12px; }
+.post-strategy.compact { margin-top: 10px; padding: 10px 12px; }
+.post-strategy.compact p { font-size: 12px; }
+.strategy-entry { margin-bottom: 13px; }
+.strategy-group + .strategy-group { margin-top: 24px; }
+.strategy-group .sec-head { margin-top: 4px; margin-bottom: 4px; }
+.strategy-group > .sub { margin-bottom: 9px; }
+.strategy-list { display: flex; flex-direction: column; gap: 8px; }
+.strategy-item { display: flex; gap: 10px; align-items: flex-start; padding: 11px 12px; border-radius: 17px; background: var(--card); border: 1px solid var(--line); }
+.strategy-no { width: 24px; height: 24px; flex: 0 0 auto; border-radius: 9px; background: var(--blue-soft); color: var(--blue-deep); font-size: 11px; font-weight: 900; display: flex; align-items: center; justify-content: center; }
+.strategy-item h3 { margin: 0; font-size: 14px; line-height: 1.4; color: var(--ink); }
+.strategy-item p { margin: 2px 0 0; font-size: 12.5px; line-height: 1.6; color: var(--ink-2); }
+.strategy-src { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 8px 0 0; font-size: 10.5px; line-height: 1.5; color: var(--ink-3); }
+.strategy-src a { display: inline-flex; align-items: center; gap: 2px; color: var(--blue-deep); font-weight: 700; }
+.strategy-src a .icon { width: 12px; height: 12px; }
+@media (max-width: 360px) {
+  .strategy-card { padding: 11px 12px; }
+  .strategy-item { padding: 10px; }
+  .strategy-item h3 { font-size: 13px; }
+  .strategy-item p { font-size: 12px; }
+}
+
+.strategy-entry { background: linear-gradient(150deg, rgba(255,255,255,.96), rgba(237,246,255,.96)); border-color: var(--line-strong); }

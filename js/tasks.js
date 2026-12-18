@@ -16,6 +16,7 @@ import { renderChart } from "./charts.js";
 import { audioPlayerHTML, setupAudioPlayer } from "./audio.js";
 import { setupRecorder } from "./recorder.js";
 import { evaluateWriting, evaluateSpeaking, getAIStatus } from "./ai.js";
+import { STRATEGIES, strategyForTask, strategyGroupOf } from "./content/strategies.js";
 
 const esc = escapeHTML;
 let cleanups = [];
@@ -132,6 +133,19 @@ function finishTask(root, taskId) {
   }
 }
 
+function postStrategyHTML(task, compact = false) {
+  const tip = strategyForTask(task);
+  if (!tip) return "";
+  const group = strategyGroupOf(tip);
+  return `
+    <div class="post-strategy ${compact ? "compact" : ""}">
+      <div class="kicker">AFTER THIS TASK · ${esc(group?.label || "做题技巧")}</div>
+      <strong>${esc(tip.title)}</strong>
+      <p>${esc(tip.body)}</p>
+      <a class="text-link" href="#/strategies">看全部 ${STRATEGIES.length} 条做题攻略 ${icon("right")}</a>
+    </div>`;
+}
+
 function showSuccess(task, result) {
   const pendingDiagnostics = diagnosticTasks().filter((item) => !isTaskDone(item.id));
   const next = task.diagnostic ? pendingDiagnostics[0] || null : nextIncomplete(task);
@@ -148,7 +162,8 @@ function showSuccess(task, result) {
         <div class="cel-stat"><strong>${result.already ? "已计入" : "完成"}</strong><span>计划进度</span></div>
       </div>
       ${badgeNames.length ? `<p class="tiny" style="margin-top:10px">解锁徽章：${badgeNames.map((b) => esc(b.name)).join("、")}</p>` : ""}
-    </div>`;
+    </div>
+    ${postStrategyHTML(task)}`;
   let footer;
   if (task.diagnostic) {
     footer = lastDiagnostic
@@ -205,6 +220,7 @@ function showCelebration(result, task) {
             <div><div class="t">${esc(gift.title)} · +${gift.coins} 金币</div><div class="d">${esc(gift.line)}</div></div>
           </div>`).join("")}
         ${badgeNames.length ? `<p class="tiny" style="margin-top:10px">解锁徽章：${badgeNames.map((b) => esc(b.name)).join("、")}</p>` : ""}
+        ${postStrategyHTML(task, true)}
         <div class="cel-actions">
           <button class="btn btn-secondary" type="button" data-celebrate-ai>去 AI 老师</button>
           <button class="btn btn-primary" type="button" data-celebrate-home>${showPlacement ? "看定位结果" : "收下，回今日"}</button>

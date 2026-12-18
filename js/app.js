@@ -9,6 +9,7 @@ import {
 import { PLAN, TASKS, PHASES, WEEKS, phaseOf, weekOf, getDay, getTask } from "./plan.js";
 import { DATA } from "./content/index.js";
 import { focusDrillFor } from "./content/focus.js";
+import { STRATEGY_GROUPS, STRATEGIES, STRATEGY_SOURCES, strategyForDay, strategyGroupOf } from "./content/strategies.js";
 import {
   SHOP_ITEMS, THEMES, TARGET_COMBO, TARGET_SUM, SKILL_META, TYPE_META,
   WEEKDAYS_CN, parseISO, formatDateCN, formatDateLong, formatShortDate,
@@ -27,7 +28,7 @@ const app = $("#app");
 const view = $("#view");
 const tabbar = $("#tabbar");
 const ROUTE_MAIN = new Set(["home", "plan", "ai", "me"]);
-const ROUTE_FOCUS = new Set(["task", "settings", "resources", "placement", "focus"]);
+const ROUTE_FOCUS = new Set(["task", "settings", "resources", "placement", "focus", "strategies"]);
 
 let lastRoute = null;
 let chatBusy = false;
@@ -42,7 +43,7 @@ function routeInfo() {
   const raw = (location.hash || "#/home").replace(/^#\/?/, "");
   const parts = raw.split("/");
   let name = parts[0] || "home";
-  if (!["home", "plan", "ai", "me", "task", "settings", "resources", "placement", "focus"].includes(name)) name = "home";
+  if (!["home", "plan", "ai", "me", "task", "settings", "resources", "placement", "focus", "strategies"].includes(name)) name = "home";
   return { name, param: parts.slice(1).join("/") };
 }
 
@@ -281,6 +282,7 @@ function renderHome() {
     </div>
     ${diagnosisBannerHTML(ability)}
     ${bookingBannerHTML(ctx)}
+    ${strategyCardHTML(ctx.day, ability)}
     ${focusCardHTML(ability, ctx)}
     <div class="sec-head"><h2>${active || ctx.mode === "before" ? "今日任务" : "计划收尾"}</h2>${active ? `<a class="sec-link" href="#/plan/${ctx.dayNo}">完整计划 ${icon("right")}</a>` : `<a class="sec-link" href="#/plan/60">回看计划 ${icon("right")}</a>`}</div>
     <div class="task-list">${tasksHTML}</div>
@@ -410,7 +412,7 @@ function renderPlacement() {
         <h1 class="home-title">${allDone ? "你的起点已经测出来了" : "先测出你的雅思起点"}</h1>
       </div>
     </section>
-    <div class="placement-ai-link"><button class="text-link" type="button" data-open-ai-setup>${icon("ai")} 连接 AI 老师 · 可选，用 Claude 看定位测</button></div>
+    <div class="placement-ai-link"><button class="text-link" type="button" data-open-ai-setup>${icon("ai")} 连接 AI 老师 · 可选，用 Claude 看定位测</button><a class="text-link" href="#/strategies">${icon("compass")} 先看 36 条做题攻略</a><a class="text-link" href="#/resources">${icon("book")} 资料与真题</a></div>
     ${bookingBannerHTML(ctx)}
     ${allDone ? resultCard : introCard}
   `;
@@ -443,6 +445,36 @@ function focusCardHTML(ability, ctx) {
       </span>
       ${icon("right")}
     </a>`;
+}
+
+function strategyCardHTML(day, ability) {
+  const tip = strategyForDay(day, ability);
+  if (!tip) return "";
+  const group = strategyGroupOf(tip) || STRATEGY_GROUPS[0];
+  return `
+    <a class="strategy-card" href="#/strategies">
+      <span class="strategy-ico">${icon(group.icon || "compass")}</span>
+      <span class="grow">
+        <span class="kicker">TODAY'S EXAM TIP · ${esc(group.label)}</span>
+        <strong>${esc(tip.title)}</strong>
+        <small>${esc(tip.body)}</small>
+      </span>
+      ${icon("right")}
+    </a>`;
+}
+
+function dayStrategyHTML(day, ability) {
+  const tip = strategyForDay(day, ability);
+  if (!tip) return "";
+  const group = strategyGroupOf(tip) || STRATEGY_GROUPS[0];
+  return `
+    <div class="day-strategy">
+      <div class="between" style="align-items:flex-start;gap:8px">
+        <div><div class="kicker">DAY STRATEGY · ${esc(group.label)}</div><strong>${esc(tip.title)}</strong></div>
+        <a class="sec-link" href="#/strategies">全部 ${STRATEGIES.length} 条 ${icon("right")}</a>
+      </div>
+      <p>${esc(tip.body)}</p>
+    </div>`;
 }
 
 function renderFocus() {
@@ -543,6 +575,7 @@ function planDetail(day, ctx, state, today) {
       </div>
       <div class="tiny" style="margin-top:7px">${esc(formatDateCN(date))} · 共 ${day.totalMinutes} 分钟</div>
       <div style="margin-top:10px">${tasks}</div>
+      ${dayStrategyHTML(day, ability)}
       <div class="tip-line">${icon("compass")} ${esc(day.tip)}</div>
       ${!isToday && !allDone ? `<div class="info-note" style="margin-top:10px;font-size:11.5px">这一天不是今天：完成任务会计入总进度和金币，但不会补当天的连续打卡。</div>` : ""}
       <div class="dd-actions">${action}${allDone && isToday ? `<a class="btn btn-secondary btn-sm" href="#/task/${day.tasks[0].id}">回看任务</a>` : ""}</div>
@@ -1325,6 +1358,47 @@ function renderSettings() {
   });
 }
 
+// ---------- strategies playbook ----------
+
+function renderStrategies() {
+  const body = STRATEGY_GROUPS.map((group) => {
+    const items = STRATEGIES.filter((item) => item.group === group.id);
+    const sources = (group.sources || []).map((id) => STRATEGY_SOURCES[id]).filter(Boolean);
+    return `
+      <section class="strategy-group" id="strategy-${group.id}">
+        <div class="sec-head"><h2>${esc(group.label)}</h2><span class="task-count">${items.length} 条</span></div>
+        <p class="sub">${esc(group.intro)}</p>
+        <div class="strategy-list">
+          ${items.map((item, index) => `
+            <article class="strategy-item">
+              <span class="strategy-no">${String(index + 1).padStart(2, "0")}</span>
+              <div><h3>${esc(item.title)}</h3><p>${esc(item.body)}</p></div>
+            </article>`).join("")}
+        </div>
+        <p class="strategy-src"><span>参考来源：</span>${sources.map((source) => `<a href="${esc(source.url)}" target="_blank" rel="noopener">${esc(source.label)} ${icon("external")}</a>`).join("")}</p>
+      </section>`;
+  }).join("");
+  view.innerHTML = `
+    ${focusTopbar("IELTS PLAYBOOK", "备考攻略", "#/home", "返回今日")}
+    <div class="task-body">
+      <div class="task-heading">
+        <div class="kicker">IELTS TEST-TAKING PLAYBOOK</div>
+        <h1>做题攻略 · ${STRATEGIES.length} 条</h1>
+        <p class="sub">这是根据 British Council、IDP 和 IELTS.org 的官方考试说明与备考建议，整理成的可执行动作。每天首页给你一条，做完任务后的弹窗再给你一条；这里是全部。</p>
+      </div>
+      <div class="info-note" style="margin-bottom:12px">${icon("info")} 资料核对：2026-12-18。下面是整理后的做题建议，不是官方原文；考试规则以考点通知和官方最新页面为准。</div>
+      <a class="res-card strategy-entry" href="#/resources" style="display:block;text-decoration:none">
+        <div class="row">
+          <div class="task-icon tone-sky">${icon("book")}</div>
+          <div class="grow"><div class="kicker">MORE PREP</div><h3>更多免费资料和加练工具</h3><p>机考熟悉测试、IDP/BC 备考中心、写作反馈、听力与发音工具。</p></div>
+          ${icon("right")}
+        </div>
+      </a>
+      ${body}
+      <p class="foot-note">技巧用于练习时提醒自己；真正提分仍靠做完题后的错因复盘。若要在手机上做完整计划，回到「今日」按当天任务走即可。</p>
+    </div>`;
+}
+
 // ---------- resources ----------
 
 function renderResources() {
@@ -1356,6 +1430,13 @@ function renderResources() {
         <p class="sub">${esc(res.note)}</p>
       </div>
       <div class="info-note" style="margin-bottom:12px">${icon("info")} 资料核对时间：${esc(res.updated)}。购买链接、官方样题和评分标准都在这里；App 不复制剑桥真题原文。</div>
+      <a class="res-card strategy-entry" href="#/strategies" style="display:block;text-decoration:none">
+        <div class="row">
+          <div class="task-icon tone-violet">${icon("compass")}</div>
+          <div class="grow"><div class="kicker">TEST-TAKING PLAYBOOK</div><h3>36 条做题攻略</h3><p>听力、阅读、写作、口语、机考现场；每条都配官方来源，首页每天给你一条。</p></div>
+          ${icon("right")}
+        </div>
+      </a>
       <div class="stack">${groups}</div>
       <div class="sec-head"><h2>方法课</h2><span class="task-count">${DATA.articles.length} 张卡片</span></div>
       <div class="menu">${methods}</div>
@@ -1386,7 +1467,8 @@ function updateDocumentTitle(name) {
     settings: "设置 · 雅思神仙",
     resources: "资料与真题 · 雅思神仙",
     placement: "水平定位 · 雅思神仙",
-    focus: "今日补弱 · 雅思神仙"
+    focus: "今日补弱 · 雅思神仙",
+    strategies: "备考攻略 · 雅思神仙"
   };
   document.title = titles[name] || titles.home;
 }
@@ -1406,6 +1488,7 @@ function renderRoute(opts = {}) {
   const allowedBeforePlacement = next.name === "placement"
     || next.name === "settings"
     || next.name === "resources"
+    || next.name === "strategies"
     || (next.name === "task" && routeTask && (routeTask.diagnostic || routeTask.type === "booking"));
   if (gateActive && !allowedBeforePlacement) {
     history.replaceState(null, "", `${location.pathname}${location.search}#/placement`);
@@ -1442,6 +1525,8 @@ function renderRoute(opts = {}) {
       renderPlacement();
     } else if (next.name === "focus") {
       renderFocus();
+    } else if (next.name === "strategies") {
+      renderStrategies();
     }
   } catch (error) {
     console.error(error);

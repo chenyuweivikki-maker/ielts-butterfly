@@ -7,6 +7,7 @@ import {
 import { PLAN, TASKS, getDay, setFocusSkillOrder } from "../js/plan.js";
 import { DATA } from "../js/content/index.js";
 import { FOCUS_DRILLS, focusDrillFor } from "../js/content/focus.js";
+import { STRATEGIES, STRATEGY_GROUPS, STRATEGY_SOURCES, strategyForDay, strategyForTask } from "../js/content/strategies.js";
 
 test("overall band follows IELTS rounding", () => {
   assert.equal(overallBand(7.25), 7.5);
@@ -72,6 +73,32 @@ test("optional focus drills have both levels for every skill and follow the weak
   assert.notEqual(first.id, second.id);
   const polish = focusDrillFor({ ...ability, weakest: "writing", gaps: { writing: 0.5 } }, 1);
   assert.equal(polish.tier, "refine");
+});
+
+test("the strategy playbook has 36 sourced tips across all exam areas", () => {
+  assert.equal(STRATEGIES.length, 36);
+  assert.deepEqual(STRATEGY_GROUPS.map((group) => group.id), ["general", "computer", "listening", "reading", "writing", "speaking"]);
+  for (const group of STRATEGY_GROUPS) {
+    assert.equal(STRATEGIES.filter((item) => item.group === group.id).length, 6);
+    for (const sourceId of group.sources) assert.ok(STRATEGY_SOURCES[sourceId], `${sourceId} missing`);
+  }
+  for (const item of STRATEGIES) {
+    assert.ok(item.id && item.title && item.body);
+    assert.ok(STRATEGY_SOURCES[STRATEGY_GROUPS.find((group) => group.id === item.group).sources[0]].url.startsWith("https://"));
+  }
+});
+
+test("daily and post-task strategies stay relevant to the day/task", () => {
+  const listening = strategyForTask({ id: "d01-2", type: "listening" });
+  assert.equal(listening.group, "listening");
+  assert.equal(strategyForTask({ id: "d01-5", type: "booking" }), null);
+  const mock = strategyForTask({ id: "d07-1", type: "mock" });
+  assert.equal(mock.group, "computer");
+  const day = strategyForDay(
+    { day: 3, tasks: [{ skill: "L" }, { skill: "S" }, { skill: "G" }, { skill: "V" }] },
+    { diagnosticsDone: true, weakest: "speaking" }
+  );
+  assert.equal(day.group, "speaking");
 });
 
 test("the theme shop is the three light-blue skins", () => {

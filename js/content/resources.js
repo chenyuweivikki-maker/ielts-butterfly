@@ -1,7 +1,7 @@
 // Verified sources for the plan. The app reviews original simulated questions;
 // authentic Cambridge papers must be purchased/used separately.
 export const RESOURCES = {
-  updated: "2026-12-15",
+  updated: "2026-12-18",
   note: "计划里的真题日使用剑桥雅思 21 Academic Test 1–4，另用剑桥 20 Test 1 做听力加练。App 内的练习题是原创仿真题，不是考场原题；最新真题请以纸质书和官方免费练习为准。",
   groups: [
     {
@@ -71,6 +71,51 @@ export const RESOURCES = {
           id: "ielts-sample", tag: "官方样题", title: "IELTS 官方 Sample Test Questions",
           detail: "官方样题页面，适合核对真实题型和界面形式。",
           url: "https://ielts.org/take-a-test/preparation-resources/sample-test-questions"
+        }
+      ]
+    },
+    {
+      title: "更多免费加练与工具（按你的薄弱项选 1–2 个）",
+      items: [
+        {
+          id: "bc-familiarisation", tag: "官方 · 机考", title: "British Council · IELTS on computer familiarisation test",
+          detail: "免费机考熟悉测试：真实机考界面、计时和听力阅读自动判分，写作不评分。你的场次是机考，至少做一次熟悉界面和耳机。",
+          url: "https://takeielts.britishcouncil.org/prepare/ielts-free-practice-mock-tests/ielts-familiarisation-test"
+        },
+        {
+          id: "idp-prepare", tag: "IDP · 免费备考中心", title: "IELTS Prepare by IDP",
+          detail: "IDP 的官方免费备考中心：模拟题、视频、文章、播客和机考练习。你报的是 IDP 场，优先从这里找机考样题和考前活动。",
+          url: "https://ielts.idp.com/prepare"
+        },
+        {
+          id: "bc-prep-app", tag: "官方 App", title: "British Council · IELTS Prep App",
+          detail: "免费练听力和口语：题型、听力/口语练习、语法讲解、评分标准介绍和考试当天提示；适合通勤时用。",
+          url: "https://takeielts.britishcouncil.org/take-ielts/prepare/free-apps"
+        },
+        {
+          id: "understanding-ielts", tag: "BC · 免费课程", title: "Understanding IELTS（British Council × FutureLearn）",
+          detail: "四门免费课程系统讲听力、阅读、写作、口语和评分标准。时间紧时只挑你的弱项看，不要用它替代每天做题。",
+          url: "https://www.futurelearn.com/experttracks/ielts-preparation"
+        },
+        {
+          id: "write-improve", tag: "剑桥 · 写作反馈", title: "Write & Improve with Cambridge",
+          detail: "剑桥开发的免费写作自动反馈工具，可以按练习级别看问题；IELTS Test Zone 是付费专项。先用免费版练句子和段落，再回 App 让 AI 老师按 IELTS 标准批改。",
+          url: "https://writeandimprove.com/"
+        },
+        {
+          id: "phrasebank", tag: "学术写作", title: "Academic Phrasebank · University of Manchester",
+          detail: "学术写作常用句型库：引用、对比、因果、举例、结论。适合 Task 2 的学术表达，但不要整段照搬，要换成自己的内容。",
+          url: "https://www.phrasebank.manchester.ac.uk/"
+        },
+        {
+          id: "bbc-6min", tag: "非官方 · 听力", title: "BBC Learning English · 6 Minute English",
+          detail: "每周一集短音频，练不同口音、词汇和话题；适合通勤泛听和精听，不替代剑桥真题。",
+          url: "https://www.bbc.co.uk/learningenglish/english/features/6-minute-english"
+        },
+        {
+          id: "youglish", tag: "非官方 · 发音", title: "YouGlish",
+          detail: "输入单词或短语，听不同母语者在真实视频里的发音；适合口语跟读、重音和连读检查。",
+          url: "https://youglish.com/"
         }
       ]
     },

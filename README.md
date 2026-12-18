@@ -1,7 +1,7 @@
 # 雅思神仙 · 60 天雅思备考 PWA
 
 > 一只小蝶，陪你用 60 天每天约 1 小时，向雅思 7.5 飞升。  
-> 先做 4 项定位测，再按你的实际起点进入 60 天计划。专为 iPhone 15 Pro Max 做的单页 PWA：计划、听说读写任务、真题日、打卡金币、连续天数、礼物、徽章和 Claude AI 老师。
+> 先做 4 项定位测，再按你的实际起点进入 60 天计划。专为 iPhone 15 Pro Max 做的单页 PWA：计划、听说读写任务、真题日、每日做题攻略、打卡金币、连续天数、礼物、徽章和 Claude AI 老师。
 
 **线上地址**：https://chenyuweivikki-maker.github.io/ielts-butterfly/  
 **仓库**：https://github.com/chenyuweivikki-maker/ielts-butterfly  
@@ -43,6 +43,20 @@
 定位后还会有一条 10 分钟的可选「今日补弱」：按最弱项和当前分数档位，从 24 条听/读/写/说练习里轮换。它不占核心计划、不影响打卡，完成后额外 +5 金币。
 
 ![每日可选补弱](./preview-focus.png)
+
+## 每天学完，再做一道题
+
+App 把做题攻略做成了三层：
+
+- 首页每天显示一条「今日攻略」，按当天任务和你当前最弱项选。
+- 每完成一个任务，弹层里再给一条对应科目的技巧，学完马上用。
+- 计划页的每一天都有「DAY STRATEGY」；「备考攻略」页收录全部 36 条：考试通用 6、机考现场 6、听力 6、阅读 6、写作 6、口语 6。
+
+这些建议改写成可直接执行的动作，来源是 British Council、IDP 和 IELTS.org 的官方考试说明和备考建议；页内每组底部都有来源链接。
+
+主要来源：[British Council · How IELTS works](https://takeielts.britishcouncil.org/what-is-ielts/how-it-works) · [British Council · Test day advice](https://takeielts.britishcouncil.org/what-is-ielts/test-day-advice) · [British Council · Common preparation mistakes](https://www.ielts.ca/blogs/ielts-preparation-common-mistakes/) · [IDP · IELTS preparation tips](https://www.idp.com/thailand/blog/ielts-tips/?lang=en) · [IELTS.org · Guide for test takers](https://ielts.org/cdn/ielts-downloadable-assets/ielts-guidance-and-support/ielts-guides/ielts-guide-for-test-takers.pdf) · [British Council · IELTS on computer](https://takeielts.britishcouncil.org/what-is-ielts/how-it-works/test-modes/ielts-on-computer)。
+
+![36 条备考攻略与做题技巧](./preview-strategies.png)
 
 ## 60 天计划怎么排
 
@@ -95,7 +109,7 @@
 - 你可以改到 2/16 或其他场次：在 App 的「设置 → 学习节奏」里改考试日和报名截止日；如果换 BC，把考试日改成 2/15、报名截止改成 2/12（BC 机考截止通常为考前 3 天）。
 - 本计划按 **A 类**（Academic）编排；如果你要考 G 类，告诉我，我再换阅读/写作任务。
 
-## 学习资料（2026-12-15 核对）
+## 学习资料（2026-12-18 核对）
 
 | 用途 | 资料 | 说明 |
 |---|---|---|
@@ -105,16 +119,23 @@
 | 官方样题 | [IELTS Sample Test Questions](https://ielts.org/take-a-test/preparation-resources/sample-test-questions) | 核对真实题型 |
 | 评分标准 | [British Council: How is IELTS assessed](https://takeielts.britishcouncil.org/results/how-is-ielts-assessed) | 四项 Band descriptors |
 | 官方教师指南 | [IELTS Teachers' Guide](https://ielts.org/cdn/ielts-downloadable-assets/ielts-guidance-and-support/ielts-for-teachers/ielts-teachers-guide.pdf) | 写作/口语描述摘要 |
+| 机考熟悉 | [British Council 机考 Familiarisation Test](https://takeielts.britishcouncil.org/prepare/ielts-free-practice-mock-tests/ielts-familiarisation-test) · [IDP IELTS Prepare](https://ielts.idp.com/prepare) | 真实机考界面、计时、听力阅读自动判分；你的场次是机考，至少做一次 |
+| 写作反馈 | [Write & Improve with Cambridge](https://writeandimprove.com/) | 免费自动写作反馈；IELTS Test Zone 是付费专项 |
+| 学术表达 | [Academic Phrasebank](https://www.phrasebank.manchester.ac.uk/) | 学术写作常用句型；适合 Task 2，但不要整段照搬 |
+| 听力加练 | [BBC Learning English · 6 Minute English](https://www.bbc.co.uk/learningenglish/english/features/6-minute-english) · [British Council IELTS Prep App](https://takeielts.britishcouncil.org/take-ielts/prepare/free-apps) | 非官方/官方免费工具；通勤泛听和精听，不替代剑桥真题 |
+| 发音 | [YouGlish](https://youglish.com/) | 非官方；听不同母语者读同一词/短语，练重音和跟读 |
+| 系统课程 | [Understanding IELTS（British Council × FutureLearn）](https://www.futurelearn.com/experttracks/ielts-preparation) | 四门免费课程；时间紧时只挑弱项看 |
 | 近期话题 | [IELTS-Blog Recent Exams](https://www.ielts-blog.com/category/recent-ielts-exams/) | 非官方回忆，只用来了解话题分布，不背答案 |
 
 买书链接和这些资料都在 App 的「资料与真题」页里。剑桥 21 的出版信息可查 [Cambridge University Press](https://www.cambridge.org/ga/cambridgeenglish/catalog/cambridge-english-exams-ielts/ielts-21-practice-tests)。
 
 ## 功能
 
-- **先定位**：首次打开先做 4 项定位测；未完成时首页/计划/AI/我的/补弱不显示，保留报名入口和设置。
+- **先定位**：首次打开先做 4 项定位测；未完成时首页/计划/AI/我的/补弱不显示，保留报名入口、设置、资料和攻略。
 - **每日补弱**：定位完成后，按最弱项和分数档位每天给一条 10 分钟可选加练（听/读/写/说各 6 条），不影响核心任务和打卡，完成 +5 金币。
+- **每日做题攻略**：首页每天一条；任务完成后弹层再给一条；计划页每天一条；完整 36 条攻略可按通用/机考/听/读/写/说查阅。
 - **首页**：定位结果条、今天第几天、距考试天数、今日任务进度、连续打卡、金币、当前估分、一键开始/继续。
-- **计划**：5 个阶段、9 周、60 天日历；点任意一天查看目标、任务和提醒。
+- **计划**：5 个阶段、9 周、60 天日历；点任意一天查看目标、任务、当天的做题攻略和提醒。
 - **任务**：
   - 方法课（带一个检查题）
   - 听力（内嵌音频，可重播、变速、看原文）
@@ -218,7 +239,7 @@ https://ielts-butterfly-ai.chenyuweivikki299.workers.dev
 
 - Plan 校验：60 天、152 个任务；多数普通日约 55–65 分钟（Day 1 含报名约 75 分钟；真题/长练日更长）。
 - 430×932、DPR 3 下 Chrome headless 完整跑过：首页 → 方法课 → 听力 6/6 → 阅读 6/6 → 口语本地反馈 → 报名任务 → 完成全部 5 项 → 打卡弹层 → 刷新后连续天数和金币仍在。
-- 另外验证过：定位测前置门禁（未完成时首页/计划/AI/我全部重定向到定位页，报名与设置仍可达）、四项摸底完成后的结果页和计划解锁、按定位重排每日技能顺序与「重点」标记、每日可选补弱与金币奖励、写作本地/AI 批改、口语 AI 反馈、每日复盘、Mock 记分（听力 34 / 阅读 35 → 7.5 / 8.0）、金币小铺、补签卡、晴空蓝/星河蓝/月光蓝皮肤、导出/导入、Service Worker 离线。
+- 另外验证过：定位测前置门禁（未完成时首页/计划/AI/我全部重定向到定位页，报名与设置仍可达）、四项摸底完成后的结果页和计划解锁、按定位重排每日技能顺序与「重点」标记、每日可选补弱与金币奖励、36 条攻略库、每日攻略卡与任务完成后弹层提示、资料页新增免费工具链接、写作本地/AI 批改、口语 AI 反馈、每日复盘、Mock 记分（听力 34 / 阅读 35 → 7.5 / 8.0）、金币小铺、补签卡、晴空蓝/星河蓝/月光蓝皮肤、导出/导入、Service Worker 离线。
 - 360px 宽：无横向溢出，输入框字号 16px，iOS 不自动放大。
 - AI 代理：本地 mock 上游验证过 chat、写作 JSON、口语 JSON、每日复盘、连接测试；客户端填 Key（不写 `server.py` 的 env）也走通了。
 - 离线：注册 Service Worker 后断网刷新仍能打开首页和听力任务，音频缓存 200。
