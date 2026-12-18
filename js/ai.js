@@ -44,10 +44,14 @@ export function getAIStatus() {
   const endpoint = aiEndpoint(ai, "ai");
   const hasStoredKey = Boolean(ai.apiKey);
   const hasServerKey = Boolean(remote.hasKey);
-  const ready = Boolean(ai.enabled && endpoint && (hasStoredKey || hasServerKey));
+  const checkingProxy = Boolean(ai.proxyUrl) && !remote.checkedAt;
+  const proxyReachable = !ai.proxyUrl || remote.online;
+  const ready = Boolean(ai.enabled && endpoint && (hasStoredKey || hasServerKey) && proxyReachable);
   let reason = "";
   if (!ai.enabled) reason = "AI 已关闭";
   else if (!endpoint) reason = "还没有 AI 代理地址：在设置里填本地 server 或云端代理地址";
+  else if (checkingProxy) reason = "正在检查 AI 代理…";
+  else if (ai.proxyUrl && !remote.online) reason = "AI 代理暂时连不上（检查网络或 Worker 是否已部署）";
   else if (!hasStoredKey && !hasServerKey) reason = "AI 代理在线，但还没配置 Key";
   return {
     ready,
@@ -56,6 +60,8 @@ export function getAIStatus() {
     hasStoredKey,
     hasServerKey,
     hasKey: hasStoredKey || hasServerKey,
+    proxyReachable,
+    checkingProxy,
     model: hasServerKey && !hasStoredKey ? (remote.model || activeModel()) : activeModel(),
     proxy: ai.proxyUrl || (remote.online ? "local" : "none"),
     reason

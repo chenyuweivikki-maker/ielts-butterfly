@@ -1788,7 +1788,7 @@ function bootAIStatus() {
     const active = document.activeElement;
     if (active && ["INPUT", "TEXTAREA", "SELECT"].includes(active.tagName)) return;
     const current = routeInfo();
-    if (current.name === "ai" || current.name === "settings") {
+    if (["home", "ai", "settings"].includes(current.name)) {
       renderRoute({ keepScroll: true });
     }
   }).catch(() => {});
