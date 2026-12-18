@@ -320,12 +320,14 @@ function renderHome() {
       </a>`;
   }).join("") : `<div class="card tight"><p class="sub">${ctx.mode === "before" ? "还没有到开始日。可以先把开始日改成今天，或继续看看计划。" : "主计划已经走完。现在最重要的是回顾错题和保持输出。"}</p></div>`;
 
-  const aiTitle = storedReport?.headline || (aiStatus.ready ? "今天的反馈，交给老师看一看" : "现在先用本地判断陪你");
+  const aiTitle = storedReport?.headline || (aiStatus.verified ? "今天的反馈，交给老师看一看" : aiStatus.ready ? "Key 已填，测试一下 Claude" : "现在先用本地判断陪你");
   const aiText = storedReport
     ? "今天的学习记录已经生成复盘。"
-    : aiStatus.ready
+    : aiStatus.verified
       ? (active && status.all ? "今天的任务完成了，让 AI 老师按四项标准看看你的写作和口语转写。" : "做完一项，就可以带着你的文字来问问题；AI 老师会按雅思四项标准给具体建议。")
-      : "AI 老师还没接通，现在会用本地规则做估算。接上 CCSub 后，写作和口语会得到逐句反馈。";
+      : aiStatus.ready
+        ? "Key 已保存，但还没点「保存并测试」。先测试连接，确认 Claude 能回复；验证前界面只显示未验证。"
+        : "AI 老师还没接通，现在会用本地规则做估算。接上 CCSub 后，写作和口语会得到逐句反馈。";
   const tip = ctx.examIn === 0
     ? "今天考试：带齐证件，按平时节奏来。考前一晚别刷新题，睡够比多背 20 个词重要。"
     : ctx.mode === "before"
@@ -369,7 +371,7 @@ function renderHome() {
         <div class="task-icon tone-sky">${icon("ai")}</div>
       </div>
       <p class="sub" style="margin-top:7px">${esc(aiText)}</p>
-      <div class="task-actions" style="margin-top:11px"><a class="btn btn-soft btn-sm" href="#/ai">${storedReport ? "看今日复盘" : "去 AI 老师"} ${icon("arrow")}</a>${!aiStatus.ready ? `<button class="btn btn-secondary btn-sm" type="button" data-open-ai-setup>接通 AI</button>` : ""}</div>
+      <div class="task-actions" style="margin-top:11px"><a class="btn btn-soft btn-sm" href="#/ai">${storedReport ? "看今日复盘" : "去 AI 老师"} ${icon("arrow")}</a>${!aiStatus.verified ? `<button class="btn btn-secondary btn-sm" type="button" data-open-ai-setup>${aiStatus.ready ? "测试 AI" : "接通 AI"}</button>` : ""}</div>
     </div>
     <div class="tip">
       <img class="tip-butterfly" src="./assets/butterfly.svg" alt="" />
@@ -762,9 +764,11 @@ function aiMessageHTML(message) {
 
 function aiGreetingHTML(status, ctx) {
   const progress = tasksDoneForDay(ctx.day);
-  const intro = status.ready
-    ? `我是小蝶老师，已经接通 **${esc(status.model)}**。今天是 Day ${ctx.mode === "active" ? ctx.dayNo : ctx.mode === "after" ? "60+" : "1"}《${esc(ctx.day.title)}》，今日任务 ${progress.done}/${progress.total} 项。\n\n你可以让我：\n- 看今天的进度和最该补的弱项\n- 精批一段写作或口语转写\n- 用英文追问你的 Part 3\n\nAI 评分是练习参考，不是官方成绩；口语发音我只能从文字间接判断。`
-    : `我是小蝶老师。现在还没接通 AI，我先用本地判断陪你。今天是 Day ${ctx.mode === "active" ? ctx.dayNo : ctx.mode === "after" ? "60+" : "1"}《${esc(ctx.day.title)}》，今日任务 ${progress.done}/${progress.total} 项。\n\n接上 CCSub 后，我可以按四项标准看你的作文、口语转写，并给出逐句改写。现在也可以问我进度、弱项和今天怎么复盘。`;
+  const intro = status.verified
+    ? `我是小蝶老师，已经接通并验证 **${esc(status.verifiedModel || status.model)}**。今天是 Day ${ctx.mode === "active" ? ctx.dayNo : ctx.mode === "after" ? "60+" : "1"}《${esc(ctx.day.title)}》，今日任务 ${progress.done}/${progress.total} 项。\n\n你可以让我：\n- 看今天的进度和最该补的弱项\n- 精批一段写作或口语转写\n- 用英文追问你的 Part 3\n\nAI 评分是练习参考，不是官方成绩；口语发音我只能从文字间接判断。`
+    : status.ready
+      ? `我是小蝶老师。Key 已保存，但还没点「保存并测试」验证。你可以直接问我；成功后我会记住已验证状态。今天是 Day ${ctx.mode === "active" ? ctx.dayNo : ctx.mode === "after" ? "60+" : "1"}《${esc(ctx.day.title)}》，今日任务 ${progress.done}/${progress.total} 项。`
+      : `我是小蝶老师。现在还没接通 AI，我先用本地判断陪你。今天是 Day ${ctx.mode === "active" ? ctx.dayNo : ctx.mode === "after" ? "60+" : "1"}《${esc(ctx.day.title)}》，今日任务 ${progress.done}/${progress.total} 项。\n\n接上 CCSub 后，我可以按四项标准看你的作文、口语转写，并给出逐句改写。现在也可以问我进度、弱项和今天怎么复盘。`;
   return `<div class="msg assistant">${mdToHtml(intro)}<div class="msg-meta"><span class="source-tag">本地问候</span></div></div>`;
 }
 
@@ -842,7 +846,7 @@ function openAISetupSheet() {
     className: "ai-setup-sheet",
     body: `
       <p class="sub">把 CCSub API Key 粘在这里。Key 只保存在当前设备，不会写进项目文件；请求会通过代理转发给你的个人账号。</p>
-      <div class="status-line ${status.ready ? "online" : "offline"}" style="margin-top:10px">${icon(status.ready ? "check" : "info")} ${status.ready ? `已连接 · ${esc(status.model)}` : `未连接 · ${esc(status.reason || "还没有 AI 代理或 Key")}`}</div>
+      <div class="status-line ${status.verified ? "online" : "offline"}" style="margin-top:10px">${icon(status.verified ? "check" : "info")} ${status.verified ? `已验证 · ${esc(status.verifiedModel || status.model)}` : status.ready ? "Key 已保存，但还没测试；点「保存并测试」" : `未连接 · ${esc(status.reason || "还没有 AI 代理或 Key")}`}</div>
       <div class="form-field" style="margin-top:12px">
         <label for="sheet-ai-key">CCSub API Key</label>
         <input id="sheet-ai-key" type="password" placeholder="${status.hasStoredKey ? "本机已保存，留空则不修改" : "sk-..."}" autocomplete="off" spellcheck="false" />
@@ -949,8 +953,8 @@ function renderAIView() {
         <div class="ai-avatar"><img src="./assets/butterfly.svg" alt="" /></div>
         <div class="grow">
           <h2>小蝶老师</h2>
-          <p class="sub">${status.ready ? "Claude via CCSub · 已接通" : "本地判断模式 · 还没有接通 AI"}</p>
-          <div class="ai-status ${status.ready ? "online" : ""}"><span class="dot"></span>${status.ready ? `${esc(status.model)} · 真话，不哄你` : `${esc(status.reason || "AI 未连接")} · 现在用本地规则`}</div>
+          <p class="sub">${status.verified ? "Claude via CCSub · 已验证" : status.ready ? "Claude via CCSub · Key 已保存，未验证" : "本地判断模式 · 还没有接通 AI"}</p>
+          <div class="ai-status ${status.verified ? "online" : ""}"><span class="dot"></span>${status.verified ? `${esc(status.verifiedModel || status.model)} · 真话，不哄你` : status.ready ? "点「保存并测试」确认连接" : `${esc(status.reason || "AI 未连接")} · 现在用本地规则`}</div>
         </div>
         <a class="icon-btn" href="#/settings" aria-label="AI 设置">${icon("gear")}</a>
       </div>
@@ -1263,7 +1267,7 @@ function renderSettings() {
   const ai = state.settings.ai;
   const status = getAIStatus();
   const bookingInfo = DATA.booking?.[0];
-  const statusLine = status.ready ? `已连接 · ${esc(status.model)}` : `未连接 · ${esc(status.reason || "还没有 AI 代理或 Key")}`;
+  const statusLine = status.verified ? `已验证 · ${esc(status.verifiedModel || status.model)}` : status.ready ? "Key 已保存，但还没测试；点下面「保存并测试」" : `未连接 · ${esc(status.reason || "还没有 AI 代理或 Key")}`;
   const proxyText = status.proxy === "local" ? "本机 /api" : status.proxy === "custom" ? "自定义代理" : "未配置";
   view.innerHTML = `
     ${focusTopbar("SETTINGS", "设置", diagnosticsIncomplete() ? "#/placement" : "#/me", diagnosticsIncomplete() ? "返回定位测" : "返回我的")}
@@ -1306,7 +1310,7 @@ function renderSettings() {
         <section class="card ai-settings">
           <h3>AI 老师 · Claude via CCSub</h3>
           <p class="desc">小蝶老师用 Claude 看你的写作、口语转写和每日记录。没有 Key 也能用，所有评分会标注“本地估算 · 非官方”。</p>
-          <div class="status-line ${status.ready ? "online" : "offline"}" style="margin-top:10px">${icon(status.ready ? "check" : "info")} ${statusLine}</div>
+          <div class="status-line ${status.verified ? "online" : "offline"}" style="margin-top:10px">${icon(status.verified ? "check" : "info")} ${statusLine}</div>
           <label class="checkbox-row"><input type="checkbox" id="ai-enabled" ${ai.enabled ? "checked" : ""} /> <span>启用 AI 老师</span></label>
           <div class="form-field">
             <label for="ai-model">模型 ID</label>

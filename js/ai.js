@@ -2,7 +2,7 @@
 // speaking feedback is based on the transcript the learner supplies.
 import {
   getState, saveSubmission, getSubmission, getAbility, getStats, todayContext,
-  tasksDoneForDay, currentStreak
+  tasksDoneForDay, currentStreak, markAIKeyVerified
 } from "./store.js";
 import { getDay } from "./plan.js";
 import { CONTENT } from "./content/index.js";
@@ -47,6 +47,7 @@ export function getAIStatus() {
   const checkingProxy = Boolean(ai.proxyUrl) && !remote.checkedAt;
   const proxyReachable = !ai.proxyUrl || remote.online;
   const ready = Boolean(ai.enabled && endpoint && (hasStoredKey || hasServerKey) && proxyReachable);
+  const verified = Boolean(ready && ai.keyVerifiedAt);
   let reason = "";
   if (!ai.enabled) reason = "AI 已关闭";
   else if (!endpoint) reason = "还没有 AI 代理地址：在设置里填本地 server 或云端代理地址";
@@ -60,6 +61,9 @@ export function getAIStatus() {
     hasStoredKey,
     hasServerKey,
     hasKey: hasStoredKey || hasServerKey,
+    verified,
+    verifiedAt: ai.keyVerifiedAt || "",
+    verifiedModel: ai.keyVerifiedModel || "",
     proxyReachable,
     checkingProxy,
     model: hasServerKey && !hasStoredKey ? (remote.model || activeModel()) : activeModel(),
@@ -171,7 +175,9 @@ async function callAI({ system, messages, maxTokens = 900, kind = "chat" }) {
   if (!data || data.ok !== true || typeof data.text !== "string") {
     throw makeAIError("代理返回了无法识别的格式。", "BAD_RESPONSE", res.status);
   }
-  return { text: data.text, model: data.model || status.model, usage: data.usage || null };
+  const result = { text: data.text, model: data.model || status.model, usage: data.usage || null };
+  markAIKeyVerified(result.model);
+  return result;
 }
 
 function extractJSON(text) {
@@ -248,8 +254,9 @@ export function learnerContext() {
   const stats = getStats();
   const status = tasksDoneForDay(ctx.day);
   const day = ctx.day;
-  const completedNames = day ? day.tasks.filter((t) => s.completedTasks[t.id]).map((t) => t.title) : [];
-  const pendingNames = day ? day.tasks.filter((t) => !s.completedTasks[t.id]).map((t) => t.title) : [];
+  const learningTasks = day ? day.tasks.filter((t) => !t.optional) : [];
+  const completedNames = learningTasks.filter((t) => s.completedTasks[t.id]).map((t) => t.title);
+  const pendingNames = learningTasks.filter((t) => !s.completedTasks[t.id]).map((t) => t.title);
   const targetCombo = `听力 ${TARGET_COMBO.listening} / 阅读 ${TARGET_COMBO.reading} / 写作 ${TARGET_COMBO.writing} / 口语 ${TARGET_COMBO.speaking}（合计 ${TARGET_COMBO.listening + TARGET_COMBO.reading + TARGET_COMBO.writing + TARGET_COMBO.speaking}）`;
   const latestFeedback = (type) => Object.values(s.submissions)
     .filter((sub) => sub.type === type && sub.feedback && Number.isFinite(Number(sub.feedback.overall)))
@@ -605,8 +612,9 @@ function localDailyReport() {
   const ability = getAbility();
   const day = ctx.day;
   const status = tasksDoneForDay(ctx.day);
-  const completed = day.tasks.filter((t) => s.completedTasks[t.id]);
-  const pending = day.tasks.filter((t) => !s.completedTasks[t.id]);
+  const learningTasks = day.tasks.filter((t) => !t.optional);
+  const completed = learningTasks.filter((t) => s.completedTasks[t.id]);
+  const pending = learningTasks.filter((t) => !s.completedTasks[t.id]);
   const completedTitles = completed.map((t) => t.title);
   const pendingTitles = pending.map((t) => t.title);
   const weakSkill = ability.weakest;

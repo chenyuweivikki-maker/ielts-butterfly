@@ -39,6 +39,8 @@ function createDefaultState(now = todayISO()) {
         baseUrl: "https://www.ccsub.net",
         model: "claude-sonnet-5-5",
         apiKey: "",
+        keyVerifiedAt: "",
+        keyVerifiedModel: "",
         format: "anthropic",
         proxyUrl: DEFAULT_AI_PROXY
       },
@@ -194,7 +196,11 @@ export function resetState() {
 
 export function exportPayload() {
   const copy = JSON.parse(JSON.stringify(getState()));
-  if (copy.settings?.ai) copy.settings.ai.apiKey = "";
+  if (copy.settings?.ai) {
+    copy.settings.ai.apiKey = "";
+    copy.settings.ai.keyVerifiedAt = "";
+    copy.settings.ai.keyVerifiedModel = "";
+  }
   copy.exportedAt = new Date().toISOString();
   copy.app = "ielts-butterfly";
   return copy;
@@ -580,15 +586,31 @@ export function restorePlacement(scores = {}) {
 
 export function setAISettings(patch) {
   const s = getState();
-  const ai = { ...s.settings.ai, ...patch };
+  const previous = s.settings.ai;
+  const ai = { ...previous, ...patch };
   ai.baseUrl = String(ai.baseUrl || "").trim().replace(/\/+$/, "");
   ai.model = String(ai.model || "").trim();
   ai.proxyUrl = String(ai.proxyUrl || "").trim().replace(/\/+$/, "");
   ai.apiKey = String(ai.apiKey || "").trim();
   ai.format = ["anthropic", "openai"].includes(ai.format) ? ai.format : "anthropic";
+  const changed = ["baseUrl", "model", "format", "proxyUrl", "apiKey"].some((key) => String(previous[key] || "") !== String(ai[key] || ""));
+  if (changed) {
+    ai.keyVerifiedAt = "";
+    ai.keyVerifiedModel = "";
+  }
   s.settings.ai = ai;
   saveState();
   return ai;
+}
+
+export function markAIKeyVerified(model = "") {
+  const s = getState();
+  const ai = s.settings.ai;
+  const verifiedModel = String(model || ai.model || "").trim();
+  if (ai.keyVerifiedAt && ai.keyVerifiedModel === verifiedModel) return;
+  ai.keyVerifiedAt = nowISO();
+  ai.keyVerifiedModel = verifiedModel;
+  saveState();
 }
 
 export function setBooleanSetting(key, value) {

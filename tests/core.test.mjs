@@ -9,7 +9,7 @@ import { DATA } from "../js/content/index.js";
 import { FOCUS_DRILLS, focusDrillFor, focusDrillsFor } from "../js/content/focus.js";
 import { STRATEGIES, STRATEGY_GROUPS, STRATEGY_SOURCES, strategyForDay, strategyForTask } from "../js/content/strategies.js";
 import { EXAM_KEYS, EXAM_FLOW, EXAM_SOURCES, ANSWER_GROUPS, OFFICIAL_ANSWERS } from "../js/content/exam.js";
-import { initState, getState, replaceState, getAbility, getAnswerSheet, setAnswerSheetAnswer, setWritingAnswer, clearAnswerSheetSection, restorePlacement, tasksDoneForDay, syncTodayCheckin, shiftPlanFromDay } from "../js/store.js";
+import { initState, getState, replaceState, getAbility, getAnswerSheet, setAnswerSheetAnswer, setWritingAnswer, clearAnswerSheetSection, restorePlacement, tasksDoneForDay, syncTodayCheckin, shiftPlanFromDay, setAISettings, markAIKeyVerified, exportPayload } from "../js/store.js";
 
 test("overall band follows IELTS rounding", () => {
   assert.equal(overallBand(7.25), 7.5);
@@ -217,6 +217,22 @@ test("an already-tested learner can restore the four diagnostic bands without re
     assert.equal(ability.weakest, "writing");
     assert.deepEqual(ability.weakestSkills, ["writing", "listening"]);
     assert.equal(TASKS.filter((task) => task.diagnostic).every((task) => Boolean(getState().completedTasks[task.id])), true);
+  } finally {
+    replaceState(original);
+  }
+});
+
+test("AI key verification survives reloads but clears on key/model changes and is stripped from backups", () => {
+  const original = JSON.parse(JSON.stringify(getState()));
+  try {
+    setAISettings({ apiKey: "test-key", proxyUrl: "https://example.workers.dev", model: "claude-test" });
+    markAIKeyVerified("claude-test");
+    assert.ok(getState().settings.ai.keyVerifiedAt);
+    const exported = exportPayload();
+    assert.equal(exported.settings.ai.apiKey, "");
+    assert.equal(exported.settings.ai.keyVerifiedAt, "");
+    setAISettings({ model: "claude-other" });
+    assert.equal(getState().settings.ai.keyVerifiedAt, "");
   } finally {
     replaceState(original);
   }
