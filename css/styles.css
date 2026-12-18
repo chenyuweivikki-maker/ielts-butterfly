@@ -236,14 +236,13 @@ button.text-link { border: 0; background: transparent; padding: 4px 0; }
 .hero { position: relative; overflow: hidden; border-radius: 30px; padding: 20px 20px 18px; color: #ffffff; background: linear-gradient(135deg, var(--hero-a), var(--hero-b) 60%, var(--hero-c)); box-shadow: 0 18px 38px rgba(71,116,152,.24); animation: fadeUp .4s ease both; }
 .hero::before { content: ""; position: absolute; width: 240px; height: 240px; border-radius: 50%; right: -90px; top: -105px; background: rgba(255,255,255,.13); }
 .hero::after { content: ""; position: absolute; width: 150px; height: 150px; border-radius: 50%; left: -70px; bottom: -90px; border: 26px solid rgba(255,255,255,.08); }
-.hero-inner { position: relative; z-index: 2; max-width: 76%; }
+.hero-inner { position: relative; z-index: 2; max-width: 100%; }
 .hero-kicker { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 800; background: rgba(255,255,255,.17); border: 1px solid rgba(255,255,255,.22); padding: 5px 9px; border-radius: 999px; letter-spacing: .01em; }
 .hero-count { display: flex; align-items: baseline; gap: 7px; margin-top: 13px; }
 .hero-count strong { font-family: var(--font-round); font-size: 50px; line-height: .92; letter-spacing: -.05em; font-weight: 900; }
 .hero-count span { font-size: 13px; font-weight: 700; opacity: .91; }
 .hero-title { font-size: 16px; font-weight: 800; margin-top: 8px; line-height: 1.35; letter-spacing: -.01em; }
 .hero-desc { font-size: 12.5px; line-height: 1.5; color: rgba(255,255,255,.82); margin-top: 4px; }
-.hero-butterfly { position: absolute; z-index: 1; right: -10px; bottom: 26px; width: 164px; opacity: .96; animation: bob 5.4s ease-in-out infinite; pointer-events: none; }
 .hero-actions { position: relative; z-index: 3; display: flex; align-items: center; gap: 8px; margin-top: 15px; flex-wrap: wrap; }
 .hero .btn { min-height: 46px; padding: 10px 16px; border-radius: 15px; font-size: 15px; }
 .hero .btn-white { color: var(--blue-deep); }
@@ -253,11 +252,8 @@ button.text-link { border: 0; background: transparent; padding: 4px 0; }
 .hero-progress .bar > i { display: block; height: 100%; border-radius: inherit; background: #ffffff; transition: width .4s ease; }
 .hero-progress .meta { display: flex; justify-content: space-between; gap: 10px; font-size: 11.5px; color: rgba(255,255,255,.94); margin-top: 6px; font-weight: 700; text-shadow: 0 1px 3px rgba(45,59,70,.35); }
 .hero.done { background: linear-gradient(135deg, #6a8fae, #426786); box-shadow: 0 18px 38px rgba(57,92,120,.2); }
-.hero.done .hero-butterfly { opacity: .95; }
 @media (max-width: 380px) {
   .hero { padding: 17px 16px 16px; border-radius: 26px; }
-  .hero-inner { max-width: 82%; }
-  .hero-butterfly { width: 142px; right: -18px; bottom: 28px; }
   .hero-count strong { font-size: 44px; }
 }
 

@@ -182,7 +182,6 @@ function homeHero(ctx, state, status, checkedIn, stats, ability) {
     </div>` : "";
   return `
     <div class="hero ${allDone ? "done" : ""}">
-      <img class="hero-butterfly" src="./assets/butterfly.svg" alt="" />
       <div class="hero-inner">
         <div class="hero-kicker">${icon("calendar")} ${esc(kicker)}</div>
         <div class="hero-count"><strong>${esc(String(countValue))}</strong><span>${esc(countLabel)}</span></div>
@@ -1937,7 +1936,12 @@ function bootAIStatus() {
 function registerServiceWorker() {
   if (!("serviceWorker" in navigator)) return;
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js").catch(() => {});
+    navigator.serviceWorker.register("./sw.js").then((registration) => {
+      registration.update?.();
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible") registration.update?.();
+      });
+    }).catch(() => {});
   });
 }
 

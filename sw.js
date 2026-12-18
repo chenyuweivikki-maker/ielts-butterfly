@@ -1,4 +1,4 @@
-const CACHE_NAME = "ielts-shenxian-v12";
+const CACHE_NAME = "ielts-shenxian-v13";
 const CORE = [
   "./",
   "./index.html",
@@ -54,10 +54,22 @@ self.addEventListener("install", (event) => {
 });
 
 self.addEventListener("activate", (event) => {
-  event.waitUntil(
-    caches.keys().then((keys) => Promise.all(keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))))
-      .then(() => self.clients.claim())
-  );
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    const hadOldCache = keys.some((key) => key !== CACHE_NAME);
+    await Promise.all(keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key)));
+    await self.clients.claim();
+    // A cache from a previous version means this is an upgrade. Reload open
+    // windows so they pick up the new HTML/JS instead of continuing to run the
+    // old in-memory app after the new worker activates.
+    if (hadOldCache) {
+      const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+      await Promise.all(windows.map((client) => {
+        if (typeof client.navigate !== "function") return Promise.resolve();
+        return client.navigate(client.url).catch(() => {});
+      }));
+    }
+  })());
 });
 
 self.addEventListener("fetch", (event) => {
