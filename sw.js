@@ -1,4 +1,4 @@
-const CACHE_NAME = "ielts-shenxian-v13";
+const CACHE_NAME = "ielts-shenxian-v14";
 const CORE = [
   "./",
   "./index.html",
@@ -64,10 +64,12 @@ self.addEventListener("activate", (event) => {
     // old in-memory app after the new worker activates.
     if (hadOldCache) {
       const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
-      await Promise.all(windows.map((client) => {
-        if (typeof client.navigate !== "function") return Promise.resolve();
-        return client.navigate(client.url).catch(() => {});
-      }));
+      for (const client of windows) {
+        if (typeof client.navigate !== "function") continue;
+        // Do not await navigation here: waiting for the page inside activate can
+        // deadlock while the new worker is still completing activation.
+        client.navigate(client.url).catch(() => {});
+      }
     }
   })());
 });
