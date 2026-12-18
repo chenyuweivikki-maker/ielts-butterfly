@@ -8,6 +8,8 @@ import { PLAN, TASKS, getDay, setFocusSkillOrder } from "../js/plan.js";
 import { DATA } from "../js/content/index.js";
 import { FOCUS_DRILLS, focusDrillFor } from "../js/content/focus.js";
 import { STRATEGIES, STRATEGY_GROUPS, STRATEGY_SOURCES, strategyForDay, strategyForTask } from "../js/content/strategies.js";
+import { EXAM_KEYS, EXAM_FLOW, EXAM_SOURCES, ANSWER_GROUPS, OFFICIAL_ANSWERS } from "../js/content/exam.js";
+import { initState, getAnswerSheet, setAnswerSheetAnswer, setWritingAnswer, clearAnswerSheetSection } from "../js/store.js";
 
 test("overall band follows IELTS rounding", () => {
   assert.equal(overallBand(7.25), 7.5);
@@ -75,12 +77,17 @@ test("optional focus drills have both levels for every skill and follow the weak
   assert.equal(polish.tier, "refine");
 });
 
-test("the strategy playbook has 36 sourced tips across all exam areas", () => {
-  assert.equal(STRATEGIES.length, 36);
+test("the strategy playbook has 41 sourced tips across all exam areas", () => {
+  assert.equal(STRATEGIES.length, 41);
   assert.deepEqual(STRATEGY_GROUPS.map((group) => group.id), ["general", "computer", "listening", "reading", "writing", "speaking"]);
+  const expected = { general: 6, computer: 6, listening: 8, reading: 8, writing: 6, speaking: 7 };
   for (const group of STRATEGY_GROUPS) {
-    assert.equal(STRATEGIES.filter((item) => item.group === group.id).length, 6);
+    assert.equal(STRATEGIES.filter((item) => item.group === group.id).length, expected[group.id]);
     for (const sourceId of group.sources) assert.ok(STRATEGY_SOURCES[sourceId], `${sourceId} missing`);
+  }
+  assert.equal(STRATEGIES.filter((item) => item.fieldNote).length, 5);
+  for (const item of STRATEGIES.filter((entry) => entry.fieldNote)) {
+    assert.ok(STRATEGY_GROUPS.find((group) => group.id === item.group).sources.some((id) => id.startsWith("xhs")), `${item.id} has no XHS source`);
   }
   for (const item of STRATEGIES) {
     assert.ok(item.id && item.title && item.body);
@@ -99,6 +106,43 @@ test("daily and post-task strategies stay relevant to the day/task", () => {
     { diagnosticsDone: true, weakest: "speaking" }
   );
   assert.equal(day.group, "speaking");
+});
+
+test("the computer-delivered exam page covers the full flow and a complete answer sheet", () => {
+  assert.equal(EXAM_KEYS.length, 4);
+  assert.equal(EXAM_FLOW.length, 8);
+  for (const step of EXAM_FLOW) {
+    assert.ok(step.title && step.bullets.length >= 3);
+    for (const sourceId of step.sources) assert.ok(EXAM_SOURCES[sourceId], `${sourceId} missing`);
+  }
+  const total = (groups) => groups.reduce((sum, group) => sum + (group.to - group.from + 1), 0);
+  assert.equal(total(ANSWER_GROUPS.listening), 40);
+  assert.equal(total(ANSWER_GROUPS.reading), 40);
+  assert.equal(ANSWER_GROUPS.listening[0].from, 1);
+  assert.equal(ANSWER_GROUPS.reading.at(-1).to, 40);
+  assert.ok(OFFICIAL_ANSWERS.length >= 4);
+});
+
+test("the practice answer sheet saves and clears each section independently", () => {
+  initState();
+  clearAnswerSheetSection("listening");
+  clearAnswerSheetSection("reading");
+  clearAnswerSheetSection("writing");
+  setAnswerSheetAnswer("listening", 1, "37");
+  setAnswerSheetAnswer("listening", 40, "photos");
+  setAnswerSheetAnswer("reading", 13, "TRUE");
+  setWritingAnswer("task1", "The chart shows...");
+  const sheet = getAnswerSheet();
+  assert.equal(sheet.listening[0], "37");
+  assert.equal(sheet.listening[39], "photos");
+  assert.equal(sheet.reading[12], "TRUE");
+  assert.equal(sheet.writing.task1, "The chart shows...");
+  clearAnswerSheetSection("reading");
+  assert.equal(getAnswerSheet().reading.every((value) => value === ""), true);
+  assert.equal(getAnswerSheet().listening[0], "37");
+  clearAnswerSheetSection("writing");
+  assert.equal(getAnswerSheet().writing.task1, "");
+  clearAnswerSheetSection("listening");
 });
 
 test("the theme shop is the three light-blue skins", () => {

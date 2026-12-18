@@ -40,6 +40,26 @@ export const STRATEGY_SOURCES = {
   bcAssessment: {
     label: "British Council · How is IELTS assessed",
     url: "https://takeielts.britishcouncil.org/results/how-is-ielts-assessed"
+  },
+  xhsMap: {
+    label: "小红书公开帖 · 听力地图题（经验，非官方）",
+    url: "https://www.xiaohongshu.com/discovery/item/68ce80e2000000001301d5a2"
+  },
+  xhsListening: {
+    label: "小红书公开帖 · 听力读题经验（经验，非官方）",
+    url: "https://www.xiaohongshu.com/discovery/item/69c558b4000000002302696f"
+  },
+  xhsMatching: {
+    label: "小红书公开帖 · 阅读匹配题顺序（经验，非官方）",
+    url: "https://www.xiaohongshu.com/discovery/item/699fbc6a000000002202ea1d"
+  },
+  xhsTfng: {
+    label: "小红书公开帖 · 阅读判断题（经验，非官方）",
+    url: "https://www.xiaohongshu.com/discovery/item/68fb332e00000000040106c6"
+  },
+  xhsSpeaking: {
+    label: "小红书公开帖 · 口语 Part 2 串题（经验，非官方）",
+    url: "https://www.xiaohongshu.com/discovery/item/67af3a8e00000000290170aa"
   }
 };
 
@@ -57,12 +77,12 @@ export const STRATEGY_GROUPS = [
   {
     id: "listening", label: "听力", kicker: "LISTENING", icon: "headphones",
     intro: "录音只放一遍；预读、跟题号和拼写检查，是听力的三大得分点。",
-    sources: ["ieltsGuide", "teacherGuide", "idpTips"]
+    sources: ["ieltsGuide", "teacherGuide", "idpTips", "xhsMap", "xhsListening"]
   },
   {
     id: "reading", label: "阅读", kicker: "READING", icon: "book",
     intro: "阅读考的是定位、判断和取舍，不是逐字翻译整篇文章。",
-    sources: ["ieltsGuide", "bcMistakes", "idpTips"]
+    sources: ["ieltsGuide", "bcMistakes", "idpTips", "xhsMatching", "xhsTfng"]
   },
   {
     id: "writing", label: "写作", kicker: "WRITING", icon: "pen",
@@ -72,7 +92,7 @@ export const STRATEGY_GROUPS = [
   {
     id: "speaking", label: "口语", kicker: "SPEAKING", icon: "mic",
     intro: "真实交流、展开观点和逻辑，比背一段答案更重要。",
-    sources: ["teacherGuide", "idpTips", "bcAssessment"]
+    sources: ["teacherGuide", "idpTips", "bcAssessment", "xhsSpeaking"]
   }
 ];
 
@@ -152,6 +172,14 @@ export const STRATEGIES = [
     id: "lis-6", group: "listening", title: "平时就练不同口音",
     body: "雅思录音有英、澳、新、北美等口音且只播一次；用不同口音的音频练习，别只适应一个发音。"
   },
+  {
+    id: "lis-7", group: "listening", fieldNote: true, title: "地图题：先钉住起点再听",
+    body: "读到地图题，先找 entrance / reception / main entrance 等起点，标出 N/E/S/W；提前数几条路、几个拐角，听到 go past / opposite / on your left 时用手指跟着走。"
+  },
+  {
+    id: "lis-8", group: "listening", fieldNote: true, title: "大写、数字、日期先圈出来",
+    body: "专有名词、数字、日期和地名在录音里通常比较好定位；提前圈出并预判词性，但不要认定它们一定不替换，仍要听完整句子。"
+  },
   // ---------- reading ----------
   {
     id: "rea-1", group: "reading", title: "先读题目，再扫原文",
@@ -176,6 +204,14 @@ export const STRATEGIES = [
   {
     id: "rea-6", group: "reading", title: "不确定也要填",
     body: "每道题都要提交答案，最后留 2–3 分钟检查有没有漏题、拼写和大小写错误。"
+  },
+  {
+    id: "rea-7", group: "reading", fieldNote: true, title: "匹配题放到后面做",
+    body: "Matching headings / matching information 通常不按文章顺序，先做选择题、填空题或 T/F/NG；等文章脉络熟了再回头匹配，定位会快很多。"
+  },
+  {
+    id: "rea-8", group: "reading", fieldNote: true, title: "判断题盯范围、比较和因果",
+    body: "判断题重点核对原文的范围、比较对象和因果是否被改写；不要用“出现 may / likely 就选 T”这类口诀，最后只看原文证据。"
   },
   // ---------- writing ----------
   {
@@ -226,6 +262,10 @@ export const STRATEGIES = [
   {
     id: "spe-6", group: "speaking", title: "没听懂就礼貌问",
     body: "听不清可以请考官重复或解释某个词；硬装听懂然后答偏更影响分数。"
+  },
+  {
+    id: "spe-7", group: "speaking", fieldNote: true, title: "Part 2：用 3–4 个真实故事串题",
+    body: "按人物、地点、物品、事件各准备一个真实故事骨架，只记关键词；换卡片时调整角度、细节和时间线，不要整段背。先覆盖卡片所有提示，再追求高级表达。"
   }
 ];
 

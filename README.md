@@ -1,7 +1,7 @@
 # 雅思神仙 · 60 天雅思备考 PWA
 
 > 一只小蝶，陪你用 60 天每天约 1 小时，向雅思 7.5 飞升。  
-> 先做 4 项定位测，再按你的实际起点进入 60 天计划。专为 iPhone 15 Pro Max 做的单页 PWA：计划、听说读写任务、真题日、每日做题攻略、打卡金币、连续天数、礼物、徽章和 Claude AI 老师。
+> 先做 4 项定位测，再按你的实际起点进入 60 天计划。专为 iPhone 15 Pro Max 做的单页 PWA：计划、听说读写任务、真题日、每日做题攻略、机考流程与完整答卷、打卡金币、连续天数、礼物、徽章和 Claude AI 老师。
 
 **线上地址**：https://chenyuweivikki-maker.github.io/ielts-butterfly/  
 **仓库**：https://github.com/chenyuweivikki-maker/ielts-butterfly  
@@ -50,13 +50,29 @@ App 把做题攻略做成了三层：
 
 - 首页每天显示一条「今日攻略」，按当天任务和你当前最弱项选。
 - 每完成一个任务，弹层里再给一条对应科目的技巧，学完马上用。
-- 计划页的每一天都有「DAY STRATEGY」；「备考攻略」页收录全部 36 条：考试通用 6、机考现场 6、听力 6、阅读 6、写作 6、口语 6。
+- 计划页的每一天都有「DAY STRATEGY」；「备考攻略」页收录全部 41 条：考试通用 6、机考现场 6、听力 8、阅读 8、写作 6、口语 7。其中 5 条标为「小红书经验」，来自公开经验帖，并用官方规则校验。
 
-这些建议改写成可直接执行的动作，来源是 British Council、IDP 和 IELTS.org 的官方考试说明和备考建议；页内每组底部都有来源链接。
+这些建议改写成可直接执行的动作：主体来自 British Council、IDP 和 IELTS.org 的官方考试说明和备考建议，另补了 5 条小红书公开经验帖里真正能改变做题动作的技巧（地图题起点、听力大写/数字、阅读匹配顺序、判断题范围、Part 2 串题）；页内每组底部都有来源链接。像“出现 may / likely 就选 T”这种没有稳定依据的口诀没有收，页内还提醒不要用。
 
 主要来源：[British Council · How IELTS works](https://takeielts.britishcouncil.org/what-is-ielts/how-it-works) · [British Council · Test day advice](https://takeielts.britishcouncil.org/what-is-ielts/test-day-advice) · [British Council · Common preparation mistakes](https://www.ielts.ca/blogs/ielts-preparation-common-mistakes/) · [IDP · IELTS preparation tips](https://www.idp.com/thailand/blog/ielts-tips/?lang=en) · [IELTS.org · Guide for test takers](https://ielts.org/cdn/ielts-downloadable-assets/ielts-guidance-and-support/ielts-guides/ielts-guide-for-test-takers.pdf) · [British Council · IELTS on computer](https://takeielts.britishcouncil.org/what-is-ielts/how-it-works/test-modes/ielts-on-computer)。
 
-![36 条备考攻略与做题技巧](./preview-strategies.png)
+机考流程来源：[IDP 中国 · 雅思考试当日](https://www.idpielts.cn/about/test-day) · [IDP 中国 · 常见问题](https://www.idpielts.cn/common-questions) · [IDP 中国 · 机考操作指南](https://www.idpielts.cn/operation-guide)。
+
+小红书经验帖（5 篇，非官方）：[听力地图题](https://www.xiaohongshu.com/discovery/item/68ce80e2000000001301d5a2) · [听力读题](https://www.xiaohongshu.com/discovery/item/69c558b4000000002302696f) · [阅读匹配顺序](https://www.xiaohongshu.com/discovery/item/699fbc6a000000002202ea1d) · [阅读判断题](https://www.xiaohongshu.com/discovery/item/68fb332e00000000040106c6) · [Part 2 串题](https://www.xiaohongshu.com/discovery/item/67af3a8e00000000290170aa)。
+
+![41 条备考攻略与做题技巧](./preview-strategies.png)
+
+## 机考流程与完整答卷
+
+- 你报的是机考：听力没有纸笔考的 10 分钟转写，阅读和写作也直接在屏幕作答。页内用 8 步从考前、入场、登录、听力、阅读、写作、口语讲到查成绩。
+- **IDP 中国规则**：下午场 14:00 请在 13:00 到达考点，13:40 后不允许入场；口语通常同日，口试开考前 40 分钟开始签到、开考前 15 分钟未到视为迟到。页内顶部直接显示这条提醒。
+- 「答卷」按官方题号做了听力 1–40、阅读 1–40、写作 Task 1/2 的输入区，自动保存；可以清空某栏，也可以打印/存 PDF。
+- 官方机考没有纸笔答题卡；这个页面是练习用答卷。页内同时附了官方机考 Familiarisation Test、听力/阅读答案和写作 Band 分范文（带考官评语）链接。
+- 顶部会显示你当前的考试目标场次；如果 App 里的报名任务还没勾选，会提示先去报名。
+
+![机考全流程](./preview-exam.png)
+
+![机考答卷](./preview-answer-sheet.png)
 
 ## 60 天计划怎么排
 
@@ -131,11 +147,12 @@ App 把做题攻略做成了三层：
 
 ## 功能
 
-- **先定位**：首次打开先做 4 项定位测；未完成时首页/计划/AI/我的/补弱不显示，保留报名入口、设置、资料和攻略。
+- **先定位**：首次打开先做 4 项定位测；未完成时首页/计划/AI/我的/补弱不显示，保留报名入口、设置、资料、攻略和机考流程。
 - **每日补弱**：定位完成后，按最弱项和分数档位每天给一条 10 分钟可选加练（听/读/写/说各 6 条），不影响核心任务和打卡，完成 +5 金币。
-- **每日做题攻略**：首页每天一条；任务完成后弹层再给一条；计划页每天一条；完整 36 条攻略可按通用/机考/听/读/写/说查阅。
+- **每日做题攻略**：首页每天一条；任务完成后弹层再给一条；计划页每天一条；完整 41 条攻略可按通用/机考/听/读/写/说查阅。
 - **首页**：定位结果条、今天第几天、距考试天数、今日任务进度、连续打卡、金币、当前估分、一键开始/继续。
 - **计划**：5 个阶段、9 周、60 天日历；点任意一天查看目标、任务、当天的做题攻略和提醒。
+- **机考流程与答卷**：8 步机考流程；听力/阅读 1–40 输入答卷、写作 Task 1/2；自动保存、清空和打印；官方 Familiarisation 与答案/范文入口。
 - **任务**：
   - 方法课（带一个检查题）
   - 听力（内嵌音频，可重播、变速、看原文）
@@ -232,14 +249,14 @@ https://ielts-butterfly-ai.chenyuweivikki299.workers.dev
 
 - 键：`localStorage["ielts-butterfly-v1"]`。
 - 换设备前在「设置 → 数据与备份」导出 JSON，在新设备导入。
-- 数据包含：任务完成、提交/反馈、打卡、金币流水、徽章、里程碑、AI 对话和复盘、设置、反思、每日补弱记录。
+- 数据包含：任务完成、提交/反馈、打卡、金币流水、徽章、里程碑、AI 对话和复盘、设置、反思、每日补弱记录和练习答卷。
 - 清空全部数据需要二次确认；导出/导入都在本机完成。
 
 ## 验证记录
 
 - Plan 校验：60 天、152 个任务；多数普通日约 55–65 分钟（Day 1 含报名约 75 分钟；真题/长练日更长）。
 - 430×932、DPR 3 下 Chrome headless 完整跑过：首页 → 方法课 → 听力 6/6 → 阅读 6/6 → 口语本地反馈 → 报名任务 → 完成全部 5 项 → 打卡弹层 → 刷新后连续天数和金币仍在。
-- 另外验证过：定位测前置门禁（未完成时首页/计划/AI/我全部重定向到定位页，报名与设置仍可达）、四项摸底完成后的结果页和计划解锁、按定位重排每日技能顺序与「重点」标记、每日可选补弱与金币奖励、36 条攻略库、每日攻略卡与任务完成后弹层提示、资料页新增免费工具链接、写作本地/AI 批改、口语 AI 反馈、每日复盘、Mock 记分（听力 34 / 阅读 35 → 7.5 / 8.0）、金币小铺、补签卡、晴空蓝/星河蓝/月光蓝皮肤、导出/导入、Service Worker 离线。
+- 另外验证过：定位测前置门禁（未完成时首页/计划/AI/我全部重定向到定位页，报名与设置仍可达）、四项摸底完成后的结果页和计划解锁、按定位重排每日技能顺序与「重点」标记、每日可选补弱与金币奖励、41 条攻略库（含 5 条小红书经验）、每日攻略卡与任务完成后弹层提示、机考流程与答卷、机考流程/答卷自动保存与打印、资料页新增免费工具链接、写作本地/AI 批改、口语 AI 反馈、每日复盘、Mock 记分（听力 34 / 阅读 35 → 7.5 / 8.0）、金币小铺、补签卡、晴空蓝/星河蓝/月光蓝皮肤、导出/导入、Service Worker 离线。
 - 360px 宽：无横向溢出，输入框字号 16px，iOS 不自动放大。
 - AI 代理：本地 mock 上游验证过 chat、写作 JSON、口语 JSON、每日复盘、连接测试；客户端填 Key（不写 `server.py` 的 env）也走通了。
 - 离线：注册 Service Worker 后断网刷新仍能打开首页和听力任务，音频缓存 200。
@@ -265,6 +282,8 @@ ielts-butterfly/
   js/ui.js / charts.js / audio.js / recorder.js
   js/content/                原创题库、方法课与报名信息
   js/content/booking.js      成都 IDP 2/13 报名说明与官方入口
+  js/content/strategies.js   41 条做题攻略与来源
+  js/content/exam.js         机考流程、答题卡结构和官方样卷链接
   data/listening.json        听力脚本源文件
   scripts/make_listening.py  生成听力音频和 JS 模块
   scripts/make_icons.py      生成图标和启动图
@@ -280,7 +299,7 @@ ielts-butterfly/
 node --test tests/core.test.mjs
 ```
 
-覆盖分数进位、听读换算、计划完整性（含报名任务）、答案规范化、连续打卡、7.5 目标组合和成都 IDP 2/13 默认日期。
+覆盖分数进位、听读换算、计划完整性（含报名任务）、4 项定位测、定位后技能任务排序、24 条分级补弱、41 条攻略及来源、5 条小红书经验、每日/任务策略选择、机考流程 8 步、80 题答卷状态存取、答案规范化、连续打卡、7.5 目标组合、3 套浅蓝主题和成都 IDP 2/13 默认日期。
 
 ## 重新生成资源
 

@@ -139,7 +139,7 @@ function postStrategyHTML(task, compact = false) {
   const group = strategyGroupOf(tip);
   return `
     <div class="post-strategy ${compact ? "compact" : ""}">
-      <div class="kicker">AFTER THIS TASK · ${esc(group?.label || "做题技巧")}</div>
+      <div class="kicker">AFTER THIS TASK · ${esc(group?.label || "做题技巧")}${tip.fieldNote ? " · 小红书经验" : ""}</div>
       <strong>${esc(tip.title)}</strong>
       <p>${esc(tip.body)}</p>
       <a class="text-link" href="#/strategies">看全部 ${STRATEGIES.length} 条做题攻略 ${icon("right")}</a>

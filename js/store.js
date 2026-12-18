@@ -59,7 +59,12 @@ function createDefaultState(now = todayISO()) {
     aiHistory: [],
     aiReports: {},
     reflections: {},
-    focusLog: {}
+    focusLog: {},
+    answerSheet: {
+      listening: Array(40).fill(""),
+      reading: Array(40).fill(""),
+      writing: { task1: "", task2: "" }
+    }
   };
 }
 
@@ -123,6 +128,15 @@ function normalizeState(saved) {
   }
   merged.setup.goalMinutes = Math.max(30, Math.min(240, Number(merged.setup.goalMinutes) || 60));
   if (!merged.settings.theme || !merged.themes.includes(merged.settings.theme)) merged.settings.theme = "sky";
+  const savedSheet = merged.answerSheet || {};
+  merged.answerSheet = {
+    listening: Array.from({ length: 40 }, (_, index) => String(Array.isArray(savedSheet.listening) ? savedSheet.listening[index] ?? "" : "")),
+    reading: Array.from({ length: 40 }, (_, index) => String(Array.isArray(savedSheet.reading) ? savedSheet.reading[index] ?? "" : "")),
+    writing: {
+      task1: String(savedSheet.writing?.task1 || ""),
+      task2: String(savedSheet.writing?.task2 || "")
+    }
+  };
   return merged;
 }
 
@@ -406,6 +420,40 @@ export function completeFocus(dateISO = todayISO(), drillId = "") {
   s.ledger = s.ledger.slice(-200);
   saveState();
   return { ok: true, already: false, coins, skill: ability.weakest };
+}
+
+// ---------- practice answer sheet ----------
+
+export function getAnswerSheet() {
+  const sheet = getState().answerSheet;
+  return {
+    listening: [...sheet.listening],
+    reading: [...sheet.reading],
+    writing: { ...sheet.writing }
+  };
+}
+
+export function setAnswerSheetAnswer(section, number, value) {
+  const s = getState();
+  if (!["listening", "reading"].includes(section)) return;
+  const index = Number(number) - 1;
+  if (!Number.isInteger(index) || index < 0 || index >= 40) return;
+  s.answerSheet[section][index] = String(value || "").slice(0, 120);
+  saveState();
+}
+
+export function setWritingAnswer(taskKey, value) {
+  if (!["task1", "task2"].includes(taskKey)) return;
+  const s = getState();
+  s.answerSheet.writing[taskKey] = String(value || "");
+  saveState();
+}
+
+export function clearAnswerSheetSection(section) {
+  const s = getState();
+  if (section === "writing") s.answerSheet.writing = { task1: "", task2: "" };
+  else if (["listening", "reading"].includes(section)) s.answerSheet[section] = Array(40).fill("");
+  saveState();
 }
 
 export function buyShopItem(itemId) {

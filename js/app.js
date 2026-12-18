@@ -4,16 +4,18 @@ import {
   setAISettings, setBooleanSetting, equipTheme, buyShopItem, useRepairCard,
   canRepairYesterday, getAbility, getStats, getBadgeList, todayContext,
   dateForPlanDay, tasksDoneForDay, isTaskDone, saveAIReport, clearAIHistory,
-  appendAIHistory, syncFocusSkillOrder, getFocusLog, completeFocus
+  appendAIHistory, syncFocusSkillOrder, getFocusLog, completeFocus,
+  getAnswerSheet, setAnswerSheetAnswer, setWritingAnswer, clearAnswerSheetSection
 } from "./store.js";
 import { PLAN, TASKS, PHASES, WEEKS, phaseOf, weekOf, getDay, getTask } from "./plan.js";
 import { DATA } from "./content/index.js";
 import { focusDrillFor } from "./content/focus.js";
 import { STRATEGY_GROUPS, STRATEGIES, STRATEGY_SOURCES, strategyForDay, strategyGroupOf } from "./content/strategies.js";
+import { EXAM_SOURCES, EXAM_KEYS, EXAM_FLOW, ANSWER_GROUPS, OFFICIAL_ANSWERS } from "./content/exam.js";
 import {
   SHOP_ITEMS, THEMES, TARGET_COMBO, TARGET_SUM, SKILL_META, TYPE_META,
   WEEKDAYS_CN, parseISO, formatDateCN, formatDateLong, formatShortDate,
-  formatMinutes, addDays, diffDays, todayISO, escapeHTML, prettyBand
+  formatMinutes, addDays, diffDays, todayISO, escapeHTML, prettyBand, wordCount
 } from "./core.js";
 import {
   $, icon, toast, openSheet, confirmSheet, mdToHtml, sourceTag, playChime
@@ -28,7 +30,7 @@ const app = $("#app");
 const view = $("#view");
 const tabbar = $("#tabbar");
 const ROUTE_MAIN = new Set(["home", "plan", "ai", "me"]);
-const ROUTE_FOCUS = new Set(["task", "settings", "resources", "placement", "focus", "strategies"]);
+const ROUTE_FOCUS = new Set(["task", "settings", "resources", "placement", "focus", "strategies", "exam"]);
 
 let lastRoute = null;
 let chatBusy = false;
@@ -43,7 +45,7 @@ function routeInfo() {
   const raw = (location.hash || "#/home").replace(/^#\/?/, "");
   const parts = raw.split("/");
   let name = parts[0] || "home";
-  if (!["home", "plan", "ai", "me", "task", "settings", "resources", "placement", "focus", "strategies"].includes(name)) name = "home";
+  if (!["home", "plan", "ai", "me", "task", "settings", "resources", "placement", "focus", "strategies", "exam"].includes(name)) name = "home";
   return { name, param: parts.slice(1).join("/") };
 }
 
@@ -298,7 +300,7 @@ function renderHome() {
       <img class="tip-butterfly" src="./assets/butterfly.svg" alt="" />
       <div class="tip-bubble"><span class="tip-label">小蝶提醒</span>${esc(tip)}</div>
     </div>
-    <p class="foot-note">练习题为原创仿真题，不是考场原题。真题请用剑桥雅思 21 / 20，详见<a href="#/resources" style="color:var(--blue-deep);font-weight:800">资料与真题</a>。</p>
+    <p class="foot-note">练习题为原创仿真题，不是考场原题。真题请用剑桥雅思 21 / 20，详见<a href="#/resources" style="color:var(--blue-deep);font-weight:800">资料与真题</a>；考前一天看<a href="#/exam" style="color:var(--blue-deep);font-weight:800">机考流程与答卷</a>。</p>
   `;
 
   view.querySelector("[data-start-today]")?.addEventListener("click", () => {
@@ -412,7 +414,7 @@ function renderPlacement() {
         <h1 class="home-title">${allDone ? "你的起点已经测出来了" : "先测出你的雅思起点"}</h1>
       </div>
     </section>
-    <div class="placement-ai-link"><button class="text-link" type="button" data-open-ai-setup>${icon("ai")} 连接 AI 老师 · 可选，用 Claude 看定位测</button><a class="text-link" href="#/strategies">${icon("compass")} 先看 36 条做题攻略</a><a class="text-link" href="#/resources">${icon("book")} 资料与真题</a></div>
+    <div class="placement-ai-link"><button class="text-link" type="button" data-open-ai-setup>${icon("ai")} 连接 AI 老师 · 可选，用 Claude 看定位测</button><a class="text-link" href="#/strategies">${icon("compass")} 先看 ${STRATEGIES.length} 条做题攻略</a><a class="text-link" href="#/exam">${icon("clipboard")} 机考流程与答卷</a><a class="text-link" href="#/resources">${icon("book")} 资料与真题</a></div>
     ${bookingBannerHTML(ctx)}
     ${allDone ? resultCard : introCard}
   `;
@@ -455,7 +457,7 @@ function strategyCardHTML(day, ability) {
     <a class="strategy-card" href="#/strategies">
       <span class="strategy-ico">${icon(group.icon || "compass")}</span>
       <span class="grow">
-        <span class="kicker">TODAY'S EXAM TIP · ${esc(group.label)}</span>
+        <span class="kicker">TODAY'S EXAM TIP · ${esc(group.label)}${tip.fieldNote ? " · 小红书经验" : ""}</span>
         <strong>${esc(tip.title)}</strong>
         <small>${esc(tip.body)}</small>
       </span>
@@ -470,7 +472,7 @@ function dayStrategyHTML(day, ability) {
   return `
     <div class="day-strategy">
       <div class="between" style="align-items:flex-start;gap:8px">
-        <div><div class="kicker">DAY STRATEGY · ${esc(group.label)}</div><strong>${esc(tip.title)}</strong></div>
+        <div><div class="kicker">DAY STRATEGY · ${esc(group.label)}${tip.fieldNote ? " · 小红书经验" : ""}</div><strong>${esc(tip.title)}</strong></div>
         <a class="sec-link" href="#/strategies">全部 ${STRATEGIES.length} 条 ${icon("right")}</a>
       </div>
       <p>${esc(tip.body)}</p>
@@ -632,7 +634,7 @@ function renderPlan() {
     ${bookingBannerHTML(ctx)}
     ${focusCardHTML(ability, ctx)}
     ${planDetail(selectedDay, ctx, state, today)}
-    <div class="sec-head"><h2>9 周路线</h2><a class="sec-link" href="#/resources">资料与真题 ${icon("right")}</a></div>
+    <div class="sec-head"><h2>9 周路线</h2><span class="sec-link-group"><a class="sec-link" href="#/exam">机考流程</a><a class="sec-link" href="#/resources">资料与真题 ${icon("right")}</a></span></div>
     ${weeksHTML}
     <a class="res-card" href="#/resources" style="display:block;text-decoration:none">
       <div class="row">
@@ -1074,6 +1076,11 @@ function renderMe() {
         <span class="m-main"><span class="m-title">学习资料与真题</span><span class="m-desc">剑桥 21 / 20、官方免费练习、方法课</span></span>
         ${icon("right", "chev")}
       </a>
+      <a class="menu-item" href="#/exam">
+        <span class="m-ico">${icon("clipboard")}</span>
+        <span class="m-main"><span class="m-title">机考流程与完整答卷</span><span class="m-desc">8 步流程、听力/阅读/写作输入答卷</span></span>
+        ${icon("right", "chev")}
+      </a>
       <a class="menu-item" href="#/settings">
         <span class="m-ico">${icon("gear")}</span>
         <span class="m-main"><span class="m-title">设置</span><span class="m-desc">考试日、AI 老师、数据备份</span></span>
@@ -1358,6 +1365,209 @@ function renderSettings() {
   });
 }
 
+// ---------- exam flow & practice answer sheet ----------
+
+function examSourceLinks(ids = []) {
+  return ids.map((id) => EXAM_SOURCES[id]).filter(Boolean)
+    .map((source) => `<a href="${esc(source.url)}" target="_blank" rel="noopener">${esc(source.label)} ${icon("external")}</a>`)
+    .join("");
+}
+
+function examTargetHTML() {
+  const state = getState();
+  const booking = DATA.booking?.[0];
+  const isDefault = state.setup.examDate === "2027-02-13" && state.setup.examCity === "成都";
+  const bookingTask = TASKS.find((task) => task.type === "booking");
+  const bookingDone = bookingTask ? isTaskDone(bookingTask.id) : false;
+  const daysLeft = diffDays(todayISO(), state.setup.examDate);
+  const venue = isDefault ? "IDP 成都武侯区考点" : `${state.setup.examCity || "成都"} · 考点以确认邮件为准`;
+  const address = isDefault ? booking?.idpAddress : "";
+  const time = isDefault ? " · 14:00" : "";
+  const checkin = isDefault
+    ? "IDP 中国流程：13:00 到考点，13:40 后不能入场"
+    : "IDP 中国流程：通常开考前 1 小时开始签到，开考前 20 分钟未到视为迟到";
+  const bookingLine = bookingTask
+    ? (bookingDone
+      ? "App 里的报名任务已勾选；实际报名和场次以 IDP 确认邮件为准。"
+      : "App 里的报名任务还没勾选；如果还没报名，先看考位。")
+    : "";
+  const bookingLink = bookingTask && !bookingDone
+    ? ` <a class="text-link" href="#/task/${bookingTask.id}">去报名任务 ${icon("right")}</a>`
+    : "";
+  return `
+    <section class="exam-target card">
+      <div class="between" style="align-items:flex-start;gap:10px">
+        <div class="grow">
+          <div class="kicker">YOUR TARGET SESSION</div>
+          <h2>${esc(formatDateLong(state.setup.examDate))}${esc(time)}</h2>
+          <p class="sub" style="margin-top:3px">${esc(venue)}</p>
+          ${address ? `<p class="tiny" style="margin-top:3px">${esc(address)}</p>` : ""}
+          <p class="exam-checkin">${icon("clock")} ${esc(checkin)}</p>
+        </div>
+        <div class="exam-days">${daysLeft >= 0 ? `<strong>${daysLeft}</strong><span>天后</span>` : `<strong>已过</strong>`}</div>
+      </div>
+      <p class="tiny" style="margin-top:9px">口语通常安排在听读写当天，也可能在前后一周内；一切以准考证、IDP 确认邮件和考点通知为准。${bookingLine ? ` ${esc(bookingLine)}` : ""}${bookingLink}</p>
+    </section>`;
+}
+
+function examFlowHTML() {
+  const keys = EXAM_KEYS.map((item) => `
+    <div class="exam-key">
+      <span class="exam-key-ico">${icon(item.icon)}</span>
+      <div><div class="kicker">${esc(item.label)}</div><strong>${esc(item.value)}</strong><small>${esc(item.note)}</small></div>
+    </div>`).join("");
+  const steps = EXAM_FLOW.map((step) => `
+    <article class="exam-step">
+      <div class="exam-step-head"><span class="exam-step-no">${esc(step.step)}</span><span class="kicker">${esc(step.kicker)}</span></div>
+      <h3>${esc(step.title)}</h3>
+      <ul class="exam-points">${step.bullets.map((bullet) => `<li>${esc(bullet)}</li>`).join("")}</ul>
+      ${step.sources?.length ? `<div class="exam-step-src">${examSourceLinks(step.sources)}</div>` : ""}
+    </article>`).join("");
+  const official = OFFICIAL_ANSWERS.map((item) => `<a class="official-link" href="${esc(item.url)}" target="_blank" rel="noopener">${icon("download")}<span>${esc(item.label)}</span>${icon("external")}</a>`).join("");
+  return `
+    ${examTargetHTML()}
+    <div class="exam-key-grid">${keys}</div>
+    <div class="sec-head"><h2>从进场到查成绩</h2><span class="task-count">${EXAM_FLOW.length} 步</span></div>
+    <div class="exam-flow">${steps}</div>
+    <a class="btn btn-primary btn-block" href="#/exam/listening" style="margin-top:14px">打开机考答卷 ${icon("arrow")}</a>
+    <section class="card exam-official">
+      <div class="between" style="align-items:flex-start;gap:8px">
+        <div><div class="kicker">OFFICIAL PRACTICE</div><h3>官方机考样卷与答案</h3></div>
+        <span class="r-tag">核对用</span>
+      </div>
+      <p class="sub" style="margin-top:4px">官方 Familiarisation Test 的界面最接近真实机考，但它不计时；用它熟悉操作，再用剑桥真题按真实时间练。</p>
+      <div class="official-list">${official}</div>
+      <div class="task-actions" style="margin-top:10px">
+        <a class="btn btn-soft btn-sm" href="${esc(EXAM_SOURCES.bcFamiliar.url)}" target="_blank" rel="noopener">${icon("clipboard")} BC 机考 Familiarisation ${icon("external")}</a>
+        <a class="btn btn-secondary btn-sm" href="${esc(EXAM_SOURCES.idpFamiliar.url)}" target="_blank" rel="noopener">${icon("clipboard")} IDP 机考样卷 ${icon("external")}</a>
+      </div>
+    </section>
+    <p class="foot-note">流程按 IDP 中国、British Council 与 IELTS.org 的公开说明整理；你的 IDP 成都考场以准考证、确认邮件和现场监考指示为准。官方机考没有纸笔答题卡。</p>`;
+}
+
+function examSheetHTML(section, sheet) {
+  const isWriting = section === "writing";
+  const label = isWriting ? "写作答卷" : `${section === "listening" ? "听力" : "阅读"}答卷`;
+  let sheetBody;
+  if (isWriting) {
+    const task1 = sheet.writing.task1 || "";
+    const task2 = sheet.writing.task2 || "";
+    sheetBody = `
+      <div class="writing-sheet">
+        <div class="writing-block">
+          <div class="between"><h3>Task 1</h3><span class="word-count" data-writing-count="task1">${wordCount(task1)} / 150 词</span></div>
+          <p class="tiny">建议 20 分钟 · 至少 150 词 · 用自己的话改写题目中的数据/信息</p>
+          <textarea class="answer-textarea" data-writing-key="task1" rows="9" placeholder="在这里输入 Task 1 的答案…" spellcheck="false">${esc(task1)}</textarea>
+        </div>
+        <div class="writing-block">
+          <div class="between"><h3>Task 2</h3><span class="word-count" data-writing-count="task2">${wordCount(task2)} / 250 词</span></div>
+          <p class="tiny">建议 40 分钟 · 至少 250 词 · 先明确立场，再展开论点</p>
+          <textarea class="answer-textarea" data-writing-key="task2" rows="11" placeholder="在这里输入 Task 2 的答案…" spellcheck="false">${esc(task2)}</textarea>
+        </div>
+      </div>`;
+  } else {
+    const groups = ANSWER_GROUPS[section] || [];
+    const count = sheet[section].filter((value) => String(value).trim()).length;
+    sheetBody = `
+      <div class="answer-sheet-head">
+        <div><div class="kicker">PRACTICE ANSWER SHEET</div><h2>${esc(label)}</h2></div>
+        <span class="answer-count" data-sheet-answered>${count} / 40</span>
+      </div>
+      ${groups.map((group) => `
+        <div class="answer-part">
+          <div class="between answer-part-head"><h3>${esc(group.label)}</h3><span class="task-count">${group.to - group.from + 1} 题</span></div>
+          <div class="answer-grid">
+            ${Array.from({ length: group.to - group.from + 1 }, (_, index) => {
+              const number = group.from + index;
+              return `<label class="answer-field"><span>${number}</span><input type="text" value="${esc(sheet[section][number - 1] || "")}" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="120" aria-label="${esc(section)} question ${number}" data-answer-section="${section}" data-answer-number="${number}" /></label>`;
+            }).join("")}
+          </div>
+        </div>`).join("")}`;
+  }
+  return `
+    <div class="info-note" style="margin-bottom:10px">${icon("info")} 机考没有纸笔答题卡；这是按官方题号做的练习答卷，自动保存在本机，不参与打卡和 AI 评分。配合剑桥真题使用。口语没有答题卡，流程在上方的「全流程」里。</div>
+    <section id="exam-print-area" class="exam-print-area">
+      <div class="print-only exam-print-head"><h1>IELTS 机考练习答卷</h1><p>${esc(formatDateLong(todayISO()))} · 自用练习</p></div>
+      <div class="exam-sheet">${sheetBody}</div>
+    </section>
+    <div class="exam-actions">
+      <button class="btn btn-ghost btn-sm" type="button" data-clear-sheet>${icon("trash")} 清空这一栏</button>
+      <button class="btn btn-soft btn-sm" type="button" data-print-sheet>${icon("download")} 打印 / 存 PDF</button>
+    </div>`;
+}
+
+function renderExam() {
+  const activeParam = routeInfo().param;
+  const active = ["listening", "reading", "writing"].includes(activeParam) ? activeParam : "flow";
+  const sheet = getAnswerSheet();
+  const tabs = [
+    { id: "flow", href: "#/exam", label: "全流程" },
+    { id: "listening", href: "#/exam/listening", label: "听力" },
+    { id: "reading", href: "#/exam/reading", label: "阅读" },
+    { id: "writing", href: "#/exam/writing", label: "写作" }
+  ].map((tab) => `<a class="exam-tab ${active === tab.id ? "active" : ""}" href="${tab.href}">${tab.label}</a>`).join("");
+  view.innerHTML = `
+    ${focusTopbar("IELTS ON COMPUTER", "机考流程与答卷", "#/resources", "返回资料")}
+    <div class="task-body">
+      <div class="task-heading">
+        <div class="kicker">IELTS ON COMPUTER</div>
+        <h1>机考全流程 &amp; 完整答卷</h1>
+        <p class="sub">从进考场到查成绩，再加一份按官方题号排好的练习答卷。你的场次在电脑上作答：听力没有 10 分钟转写，阅读和写作也直接在屏幕完成。</p>
+      </div>
+      <div class="exam-tabs">${tabs}</div>
+      ${active === "flow" ? examFlowHTML() : examSheetHTML(active, sheet)}
+    </div>`;
+  if (active !== "flow") {
+    view.querySelectorAll("[data-answer-section]").forEach((input) => {
+      input.addEventListener("input", () => {
+        const section = input.dataset.answerSection;
+        setAnswerSheetAnswer(section, Number(input.dataset.answerNumber), input.value);
+        const count = [...view.querySelectorAll(`[data-answer-section="${section}"]`)].filter((node) => node.value.trim()).length;
+        const countEl = view.querySelector("[data-sheet-answered]");
+        if (countEl) countEl.textContent = `${count} / 40`;
+      });
+    });
+    view.querySelectorAll("[data-writing-key]").forEach((textarea) => {
+      textarea.addEventListener("input", () => {
+        const key = textarea.dataset.writingKey;
+        setWritingAnswer(key, textarea.value);
+        const countEl = view.querySelector(`[data-writing-count="${key}"]`);
+        const target = key === "task1" ? 150 : 250;
+        if (countEl) countEl.textContent = `${wordCount(textarea.value)} / ${target} 词`;
+      });
+    });
+    view.querySelector("[data-clear-sheet]")?.addEventListener("click", async () => {
+      const label = active === "listening" ? "听力" : active === "reading" ? "阅读" : "写作";
+      const ok = await confirmSheet({
+        title: `清空${label}答卷？`,
+        body: "只会清空这一栏，其他两栏会保留。清空后无法恢复。",
+        confirmText: "清空这一栏",
+        danger: true
+      });
+      if (!ok) return;
+      clearAnswerSheetSection(active);
+      if (active === "writing") {
+        view.querySelectorAll("[data-writing-key]").forEach((textarea) => {
+          textarea.value = "";
+          const key = textarea.dataset.writingKey;
+          const countEl = view.querySelector(`[data-writing-count="${key}"]`);
+          if (countEl) countEl.textContent = `0 / ${key === "task1" ? 150 : 250} 词`;
+        });
+      } else {
+        view.querySelectorAll(`[data-answer-section="${active}"]`).forEach((input) => { input.value = ""; });
+        const countEl = view.querySelector("[data-sheet-answered]");
+        if (countEl) countEl.textContent = "0 / 40";
+      }
+      toast(`${label}答卷已清空。`);
+    });
+    view.querySelector("[data-print-sheet]")?.addEventListener("click", () => {
+      document.body.classList.add("printing-sheet");
+      window.print();
+      window.setTimeout(() => document.body.classList.remove("printing-sheet"), 500);
+    });
+  }
+}
+
 // ---------- strategies playbook ----------
 
 function renderStrategies() {
@@ -1372,7 +1582,7 @@ function renderStrategies() {
           ${items.map((item, index) => `
             <article class="strategy-item">
               <span class="strategy-no">${String(index + 1).padStart(2, "0")}</span>
-              <div><h3>${esc(item.title)}</h3><p>${esc(item.body)}</p></div>
+              <div><h3>${esc(item.title)}${item.fieldNote ? '<span class="strategy-note">小红书经验</span>' : ''}</h3><p>${esc(item.body)}</p></div>
             </article>`).join("")}
         </div>
         <p class="strategy-src"><span>参考来源：</span>${sources.map((source) => `<a href="${esc(source.url)}" target="_blank" rel="noopener">${esc(source.label)} ${icon("external")}</a>`).join("")}</p>
@@ -1384,13 +1594,21 @@ function renderStrategies() {
       <div class="task-heading">
         <div class="kicker">IELTS TEST-TAKING PLAYBOOK</div>
         <h1>做题攻略 · ${STRATEGIES.length} 条</h1>
-        <p class="sub">这是根据 British Council、IDP 和 IELTS.org 的官方考试说明与备考建议，整理成的可执行动作。每天首页给你一条，做完任务后的弹窗再给你一条；这里是全部。</p>
+        <p class="sub">这是根据 British Council、IDP 和 IELTS.org 的官方考试说明与备考建议，加上从公开小红书经验帖里筛出的实战动作，整理成的可执行方法。每天首页给你一条，做完任务后的弹窗再给你一条；这里是全部。</p>
       </div>
-      <div class="info-note" style="margin-bottom:12px">${icon("info")} 资料核对：2026-12-18。下面是整理后的做题建议，不是官方原文；考试规则以考点通知和官方最新页面为准。</div>
+      <div class="info-note" style="margin-bottom:8px">${icon("info")} 资料核对：2026-12-18。标「小红书经验」的 5 条来自公开帖子，已用官方规则过滤，不是官方原文；考试规则以考点通知和官方最新页面为准。</div>
+      <div class="info-note" style="margin-bottom:12px">${icon("star")} <b>新补的 5 条小红书经验：</b>地图题先钉起点 · 大写/数字先圈 · 匹配题最后做 · 判断题盯范围/因果 · Part 2 用真实故事串题。</div>
       <a class="res-card strategy-entry" href="#/resources" style="display:block;text-decoration:none">
         <div class="row">
           <div class="task-icon tone-sky">${icon("book")}</div>
           <div class="grow"><div class="kicker">MORE PREP</div><h3>更多免费资料和加练工具</h3><p>机考熟悉测试、IDP/BC 备考中心、写作反馈、听力与发音工具。</p></div>
+          ${icon("right")}
+        </div>
+      </a>
+      <a class="res-card strategy-entry" href="#/exam" style="display:block;text-decoration:none">
+        <div class="row">
+          <div class="task-icon tone-sky">${icon("clipboard")}</div>
+          <div class="grow"><div class="kicker">TEST DAY</div><h3>机考流程与完整答卷</h3><p>8 步考试流程、听力/阅读 40 题输入区和写作 Task 1/2。</p></div>
           ${icon("right")}
         </div>
       </a>
@@ -1430,10 +1648,17 @@ function renderResources() {
         <p class="sub">${esc(res.note)}</p>
       </div>
       <div class="info-note" style="margin-bottom:12px">${icon("info")} 资料核对时间：${esc(res.updated)}。购买链接、官方样题和评分标准都在这里；App 不复制剑桥真题原文。</div>
+      <a class="res-card strategy-entry" href="#/exam" style="display:block;text-decoration:none">
+        <div class="row">
+          <div class="task-icon tone-sky">${icon("clipboard")}</div>
+          <div class="grow"><div class="kicker">IELTS ON COMPUTER</div><h3>机考全流程 &amp; 完整答卷</h3><p>从进场到查成绩 8 步；听力/阅读 1–40 题输入区，写作 Task 1/2；附官方机考样卷和答案。</p></div>
+          ${icon("right")}
+        </div>
+      </a>
       <a class="res-card strategy-entry" href="#/strategies" style="display:block;text-decoration:none">
         <div class="row">
           <div class="task-icon tone-violet">${icon("compass")}</div>
-          <div class="grow"><div class="kicker">TEST-TAKING PLAYBOOK</div><h3>36 条做题攻略</h3><p>听力、阅读、写作、口语、机考现场；每条都配官方来源，首页每天给你一条。</p></div>
+          <div class="grow"><div class="kicker">TEST-TAKING PLAYBOOK</div><h3>${STRATEGIES.length} 条做题攻略</h3><p>听力、阅读、写作、口语、机考现场；每条都附来源（官方或经验帖），首页每天给你一条。</p></div>
           ${icon("right")}
         </div>
       </a>
@@ -1468,7 +1693,8 @@ function updateDocumentTitle(name) {
     resources: "资料与真题 · 雅思神仙",
     placement: "水平定位 · 雅思神仙",
     focus: "今日补弱 · 雅思神仙",
-    strategies: "备考攻略 · 雅思神仙"
+    strategies: "备考攻略 · 雅思神仙",
+    exam: "机考流程与答卷 · 雅思神仙"
   };
   document.title = titles[name] || titles.home;
 }
@@ -1489,6 +1715,7 @@ function renderRoute(opts = {}) {
     || next.name === "settings"
     || next.name === "resources"
     || next.name === "strategies"
+    || next.name === "exam"
     || (next.name === "task" && routeTask && (routeTask.diagnostic || routeTask.type === "booking"));
   if (gateActive && !allowedBeforePlacement) {
     history.replaceState(null, "", `${location.pathname}${location.search}#/placement`);
@@ -1527,6 +1754,8 @@ function renderRoute(opts = {}) {
       renderFocus();
     } else if (next.name === "strategies") {
       renderStrategies();
+    } else if (next.name === "exam") {
+      renderExam();
     }
   } catch (error) {
     console.error(error);
@@ -1582,6 +1811,10 @@ function boot() {
   });
   renderRoute();
   window.addEventListener("hashchange", () => renderRoute());
+  window.addEventListener("beforeprint", () => {
+    if (document.getElementById("exam-print-area")) document.body.classList.add("printing-sheet");
+  });
+  window.addEventListener("afterprint", () => document.body.classList.remove("printing-sheet"));
   registerServiceWorker();
   bootAIStatus();
 }
