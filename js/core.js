@@ -6,7 +6,7 @@ export const TARGET_SUM = 31.0;
 export const TARGET_COMBO = { listening: 8.0, reading: 8.0, writing: 7.5, speaking: 7.5 };
 export const TARGET_RAW = { listening: "35–36 / 40", reading: "35–36 / 40" };
 
-export const INITIAL_BASELINE = { listening: 6.0, reading: 7.0, writing: 6.5, speaking: 5.5 };
+export const INITIAL_BASELINE = { listening: 6.0, reading: 7.0, writing: 5.5, speaking: 6.5 };
 
 // The user is in Chengdu and wants to sit the test 60 days from 2026-12-15.
 // BC/NEEA has no 13 February session, but IDP Chengdu Wuhou does: 2027-02-13 14:00.

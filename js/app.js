@@ -5,7 +5,7 @@ import {
   canRepairYesterday, getAbility, getStats, getBadgeList, todayContext,
   dateForPlanDay, tasksDoneForDay, isTaskDone, saveAIReport, clearAIHistory,
   appendAIHistory, syncFocusSkillOrder, getFocusLog, completeFocus,
-  getAnswerSheet, setAnswerSheetAnswer, setWritingAnswer, clearAnswerSheetSection
+  getAnswerSheet, setAnswerSheetAnswer, setWritingAnswer, clearAnswerSheetSection, restorePlacement
 } from "./store.js";
 import { PLAN, TASKS, PHASES, WEEKS, phaseOf, weekOf, getDay, getTask } from "./plan.js";
 import { DATA } from "./content/index.js";
@@ -393,6 +393,7 @@ function renderPlacement() {
       <div class="placement-progress" aria-hidden="true"><i style="width:${tasks.length ? Math.round((doneCount / tasks.length) * 100) : 0}%"></i></div>
       <div class="tiny" style="margin-top:7px">已完成 ${doneCount} / ${tasks.length} · 还差 ${pendingCount} 项</div>
     </div>
+    <button class="btn btn-ghost btn-sm btn-block" type="button" data-restore-placement style="margin-top:9px">${icon("upload")} 我已经测过 · 恢复上次定位成绩</button>
     <div class="sec-head"><h2>定位测</h2><span class="tiny">建议先听读，写作放最后</span></div>
     <div class="task-list">${cards}</div>
     <div class="tip">
@@ -432,6 +433,7 @@ function renderPlacement() {
       toast("复制失败，可以截图结果页。");
     }
   });
+  view.querySelector("[data-restore-placement]")?.addEventListener("click", openRestorePlacementSheet);
 }
 
 
@@ -719,6 +721,45 @@ function reportHTML(report, stored, status, ctx) {
       </details>
       <div class="task-actions" style="margin-top:12px">${button}</div>
     </div>`;
+}
+
+function openRestorePlacementSheet() {
+  const baseline = getState().setup.baseline || {};
+  const fields = [
+    ["listening", "听力", baseline.listening],
+    ["reading", "阅读", baseline.reading],
+    ["writing", "写作", baseline.writing],
+    ["speaking", "口语", baseline.speaking]
+  ];
+  openSheet({
+    title: "恢复上次定位成绩",
+    kicker: "ALREADY TESTED?",
+    body: `
+      <p class="sub">如果你已经在别的浏览器或设备做完四项定位，把当时的四科成绩填进来，就可以跳过重测。只填真实成绩；恢复后会把四项定位测标记为已完成。</p>
+      <div class="form-grid" style="margin-top:12px">
+        ${fields.map(([id, label, value]) => `<div class="form-field"><label for="restore-${id}">${label}</label><select id="restore-${id}">${bandOptions(Number(value) || 6)}</select></div>`).join("")}
+      </div>
+      <div class="info-note" style="margin-top:12px">${icon("info")} 恢复后 App 会按这四科重新排每日顺序；之后新的模考或评分会覆盖这里的记录。不会重复发定位测金币。</div>
+    `,
+    footer: `
+      <button class="btn btn-secondary" type="button" data-restore-cancel>先不恢复</button>
+      <button class="btn btn-primary" type="button" data-restore-save>恢复并继续</button>
+    `,
+    onMount(sheet, close) {
+      sheet.querySelector("[data-restore-cancel]")?.addEventListener("click", close);
+      sheet.querySelector("[data-restore-save]")?.addEventListener("click", () => {
+        const scores = {};
+        for (const [skill] of fields) {
+          scores[skill] = Number(sheet.querySelector(`#restore-${skill}`)?.value);
+        }
+        const res = restorePlacement(scores);
+        if (!res.ok) { toast(res.error || "四科分数都要填。"); return; }
+        close();
+        toast("已恢复定位成绩。");
+        renderRoute({ keepScroll: true });
+      });
+    }
+  });
 }
 
 function openAISetupSheet() {
@@ -1177,7 +1218,7 @@ function renderSettings() {
             <select id="set-goal">${[30, 45, 60, 75, 90, 120].map((n) => `<option value="${n}" ${Number(state.setup.goalMinutes) === n ? "selected" : ""}>${n} 分钟</option>`).join("")}</select>
           </div>
           <div class="section-label" style="margin-top:14px">${icon("target")} 起点估分（可改）</div>
-          <p class="desc">兜底起点（仅用于导入或尚未完成定位的数据；正常流程会先做 4 项定位测，完成后以实际摸底/模考/评分记录为准）。专八 60、四六级 500+ 的背景预设为：听 6.0 / 读 7.0 / 写 6.5 / 说 5.5。</p>
+          <p class="desc">兜底起点（仅用于导入或尚未完成定位的数据；正常流程会先做 4 项定位测，完成后以实际摸底/模考/评分记录为准）。按你的最新摸底预填：听 6.0 / 读 7.0 / 写 5.5 / 说 6.5。</p>
           <div class="form-grid" style="margin-top:9px">
             ${baselineField("listening", "听力", state.setup.baseline.listening)}
             ${baselineField("reading", "阅读", state.setup.baseline.reading)}

@@ -9,7 +9,7 @@ import { DATA } from "../js/content/index.js";
 import { FOCUS_DRILLS, focusDrillFor, focusDrillsFor } from "../js/content/focus.js";
 import { STRATEGIES, STRATEGY_GROUPS, STRATEGY_SOURCES, strategyForDay, strategyForTask } from "../js/content/strategies.js";
 import { EXAM_KEYS, EXAM_FLOW, EXAM_SOURCES, ANSWER_GROUPS, OFFICIAL_ANSWERS } from "../js/content/exam.js";
-import { initState, getState, replaceState, getAbility, getAnswerSheet, setAnswerSheetAnswer, setWritingAnswer, clearAnswerSheetSection } from "../js/store.js";
+import { initState, getState, replaceState, getAbility, getAnswerSheet, setAnswerSheetAnswer, setWritingAnswer, clearAnswerSheetSection, restorePlacement } from "../js/store.js";
 
 test("overall band follows IELTS rounding", () => {
   assert.equal(overallBand(7.25), 7.5);
@@ -193,6 +193,28 @@ test("tied target gaps prioritize the lower current band and both skills are fla
     const ability = getAbility();
     assert.equal(ability.weakest, "writing");
     assert.deepEqual(ability.weakestSkills, ["writing", "listening"]);
+  } finally {
+    replaceState(original);
+  }
+});
+
+test("an already-tested learner can restore the four diagnostic bands without retaking", () => {
+  const original = JSON.parse(JSON.stringify(getState()));
+  try {
+    const next = JSON.parse(JSON.stringify(original));
+    next.completedTasks = {};
+    next.submissions = {};
+    next.setup.restoredPlacement = null;
+    replaceState(next);
+    const restored = restorePlacement({ listening: 6.0, reading: 7.0, writing: 5.5, speaking: 6.5 });
+    assert.equal(restored.ok, true);
+    const ability = getAbility();
+    assert.equal(ability.diagnosticsDone, true);
+    assert.deepEqual(ability.sources, { listening: "手动恢复", reading: "手动恢复", writing: "手动恢复", speaking: "手动恢复" });
+    assert.equal(ability.confidence, "手动恢复");
+    assert.equal(ability.weakest, "writing");
+    assert.deepEqual(ability.weakestSkills, ["writing", "listening"]);
+    assert.equal(TASKS.filter((task) => task.diagnostic).every((task) => Boolean(getState().completedTasks[task.id])), true);
   } finally {
     replaceState(original);
   }

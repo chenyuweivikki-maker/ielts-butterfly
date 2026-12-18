@@ -521,6 +521,27 @@ export function updateSetup(patch) {
   return { ok: true };
 }
 
+export function restorePlacement(scores = {}) {
+  const s = getState();
+  const normalized = {};
+  for (const skill of ["listening", "reading", "writing", "speaking"]) {
+    const value = Number(scores?.[skill]);
+    if (!Number.isFinite(value)) return { ok: false, error: "四科分数都要填。" };
+    normalized[skill] = clampBand(value);
+  }
+  const now = nowISO();
+  const diagnosticTasks = TASKS.filter((task) => task.diagnostic);
+  for (const task of diagnosticTasks) {
+    if (!s.completedTasks[task.id]) {
+      s.completedTasks[task.id] = { completedAt: now, coins: 0, restored: true };
+    }
+  }
+  s.setup.baseline = { ...s.setup.baseline, ...normalized };
+  s.setup.restoredPlacement = { scores: normalized, at: now };
+  saveState();
+  return { ok: true, scores: normalized };
+}
+
 export function setAISettings(patch) {
   const s = getState();
   const ai = { ...s.settings.ai, ...patch };
@@ -630,6 +651,9 @@ export function getAbility() {
   const bands = {};
   const sources = {};
   const detail = {};
+  const restored = s.setup.restoredPlacement?.scores && typeof s.setup.restoredPlacement.scores === "object"
+    ? s.setup.restoredPlacement.scores
+    : null;
 
   for (const skill of ["listening", "reading"]) {
     const mocks = mockMeasurements(skill);
@@ -644,7 +668,11 @@ export function getAbility() {
       data = diag[diag.length - 1].band;
       sources[skill] = "首次摸底";
       detail[skill] = { measurements: diag, kind: "diagnostic" };
-    } else if (skill === "listening" || skill === "reading") {
+    } else if (restored && Number.isFinite(Number(restored[skill]))) {
+      data = restored[skill];
+      sources[skill] = "手动恢复";
+      detail[skill] = { measurements: [], kind: "restored" };
+    } else {
       data = s.setup.baseline[skill];
       sources[skill] = "背景预估";
       detail[skill] = { measurements: [], kind: "baseline" };
@@ -660,6 +688,10 @@ export function getAbility() {
       bands[skill] = clampBand(data);
       sources[skill] = last.length > 1 ? "最近 2 次评分" : "最近 1 次评分";
       detail[skill] = { measurements: last, kind: "feedback" };
+    } else if (restored && Number.isFinite(Number(restored[skill]))) {
+      bands[skill] = clampBand(restored[skill]);
+      sources[skill] = "手动恢复";
+      detail[skill] = { measurements: [], kind: "restored" };
     } else {
       bands[skill] = clampBand(s.setup.baseline[skill]);
       sources[skill] = "背景预估";
@@ -699,7 +731,13 @@ export function getAbility() {
     weakestSkills,
     diagnosticsDone,
     diagnosticsProgress: { done: diagnosticDone, total: diagnosticTasks.length },
-    confidence: diagnosticsDone ? (Object.values(detail).some((d) => d.kind === "mock") ? "摸底 + 模考" : "摸底 + 练习评分") : "背景预估"
+    confidence: diagnosticsDone
+      ? (Object.values(detail).every((d) => d.kind === "restored")
+        ? "手动恢复"
+        : Object.values(detail).some((d) => d.kind === "mock")
+          ? "摸底 + 模考"
+          : "摸底 + 练习评分")
+      : "背景预估"
   };
 }
 
