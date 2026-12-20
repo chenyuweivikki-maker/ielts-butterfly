@@ -118,14 +118,18 @@ function normalizeState(saved) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(merged.setup.startDate)) merged.setup.startDate = todayISO();
   if (!/^\d{4}-\d{2}-\d{2}$/.test(merged.setup.examDate)) merged.setup.examDate = addDays(merged.setup.startDate, 60);
   if (diffDays(merged.setup.startDate, merged.setup.examDate) < 0) merged.setup.examDate = addDays(merged.setup.startDate, 60);
-  // One-time move from the original 2026-12-15/2027-02-13 window to the
-  // 2026-12-18 restart and IDP 2027-02-17 session. Progress and scores stay.
-  if (merged.setup.startDate === "2026-12-15" || merged.setup.examDate === "2027-02-13") {
-    merged.setup.startDate = "2026-12-18";
-    merged.setup.examDate = "2027-02-17";
-    merged.setup.registrationDeadline = "2027-02-12";
+  // One-time move from the legacy 12/15 or 12/18 starts to the 12/20 restart,
+  // and from the old 2/13 or 2/17 targets to IDP 2/19. Progress and scores stay.
+  if (!merged.setup.planDates20261220) {
+    const legacyStart = merged.setup.startDate === "2026-12-15" || merged.setup.startDate === "2026-12-18";
+    const legacyExam = merged.setup.examDate === "2027-02-13" || merged.setup.examDate === "2027-02-17";
+    if (legacyStart || legacyExam) {
+      merged.setup.startDate = "2026-12-20";
+      merged.setup.examDate = "2027-02-19";
+      merged.setup.registrationDeadline = "2027-02-14";
+    }
+    merged.setup.planDates20261220 = true;
   }
-  merged.setup.planDates20261218 = true;
   merged.setup.examCity = String(merged.setup.examCity || EXAM_DEFAULTS.city).trim() || EXAM_DEFAULTS.city;
   if (!/^\d{4}-\d{2}-\d{2}$/.test(merged.setup.registrationDeadline || "")) {
     merged.setup.registrationDeadline = addDays(merged.setup.examDate, -3);

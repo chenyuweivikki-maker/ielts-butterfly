@@ -286,31 +286,37 @@ test("streak calculation handles today, yesterday and gaps", () => {
   assert.equal(diffDays("2026-12-15", addDays("2026-12-15", 60)), 60);
 });
 
-test("the 12/18 restart targets IDP 2/17 with one buffer day", () => {
+test("the 12/20 restart targets IDP 2/19 with one buffer day", () => {
   assert.equal(EXAM_DEFAULTS.city, "成都");
   assert.equal(EXAM_DEFAULTS.provider, "IDP");
-  assert.equal(EXAM_DEFAULTS.examDate, "2027-02-17");
-  assert.equal(EXAM_DEFAULTS.registrationDeadline, "2027-02-12");
-  assert.equal(diffDays("2026-12-18", EXAM_DEFAULTS.examDate), 61);
+  assert.equal(EXAM_DEFAULTS.examDate, "2027-02-19");
+  assert.equal(EXAM_DEFAULTS.registrationDeadline, "2027-02-14");
+  assert.equal(diffDays("2026-12-20", EXAM_DEFAULTS.examDate), 61);
   assert.equal(diffDays(EXAM_DEFAULTS.registrationDeadline, EXAM_DEFAULTS.examDate), 5);
-  // Day 60 from 12/18 is 2/15, leaving 2/16 as the buffer before 2/17.
-  assert.equal(addDays("2026-12-18", 59), "2027-02-15");
+  // Day 60 from 12/20 is 2/17, leaving 2/18 as the buffer before 2/19.
+  assert.equal(addDays("2026-12-20", 59), "2027-02-17");
 });
 
-test("old 12/15 and 2/13 saved windows migrate without clearing placement", () => {
+test("old 12/15, 12/18 and 2/13, 2/17 saved windows migrate without clearing placement", () => {
   const original = JSON.parse(JSON.stringify(getState()));
   try {
-    const next = JSON.parse(JSON.stringify(original));
-    next.setup.startDate = "2026-12-15";
-    next.setup.examDate = "2027-02-13";
-    next.setup.registrationDeadline = "2027-02-08";
-    delete next.setup.planDates20261218;
-    next.completedTasks = { "d01-2": { completedAt: "2026-12-15T08:00:00.000Z", coins: 8 } };
-    replaceState(next);
-    assert.equal(getState().setup.startDate, "2026-12-18");
-    assert.equal(getState().setup.examDate, "2027-02-17");
-    assert.equal(getState().setup.registrationDeadline, "2027-02-12");
-    assert.ok(getState().completedTasks["d01-2"]);
+    const cases = [
+      { start: "2026-12-15", exam: "2027-02-13", deadline: "2027-02-08" },
+      { start: "2026-12-18", exam: "2027-02-17", deadline: "2027-02-12" }
+    ];
+    for (const old of cases) {
+      const next = JSON.parse(JSON.stringify(original));
+      next.setup.startDate = old.start;
+      next.setup.examDate = old.exam;
+      next.setup.registrationDeadline = old.deadline;
+      delete next.setup.planDates20261220;
+      next.completedTasks = { "d01-2": { completedAt: "2026-12-15T08:00:00.000Z", coins: 8 } };
+      replaceState(next);
+      assert.equal(getState().setup.startDate, "2026-12-20");
+      assert.equal(getState().setup.examDate, "2027-02-19");
+      assert.equal(getState().setup.registrationDeadline, "2027-02-14");
+      assert.ok(getState().completedTasks["d01-2"]);
+    }
   } finally {
     replaceState(original);
   }
@@ -324,6 +330,7 @@ test("a missed day can be made today and the rest of the plan can move back", ()
     next.setup.examDate = "2027-02-17";
     next.setup.registrationDeadline = "2027-02-12";
     next.setup.planDates20261218 = true;
+    next.setup.planDates20261220 = true;
     next.completedTasks = {};
     replaceState(next);
     // On 12/22 the learner is on Day 5 but wants to resume from Day 3.
@@ -343,18 +350,19 @@ test("the optional booking task does not block Day 1 check-in", () => {
   const original = JSON.parse(JSON.stringify(getState()));
   try {
     const next = JSON.parse(JSON.stringify(original));
-    next.setup.startDate = "2026-12-18";
-    next.setup.examDate = "2027-02-17";
+    next.setup.startDate = "2026-12-20";
+    next.setup.examDate = "2027-02-19";
+    next.setup.planDates20261220 = true;
     next.checkedIn = [];
     next.completedTasks = {};
     for (const task of getDay(1).tasks.filter((task) => !task.optional)) {
-      next.completedTasks[task.id] = { completedAt: "2026-12-18T08:00:00.000Z", coins: task.coins };
+      next.completedTasks[task.id] = { completedAt: "2026-12-20T08:00:00.000Z", coins: task.coins };
     }
     replaceState(next);
     assert.equal(tasksDoneForDay(1).all, true);
     assert.equal(tasksDoneForDay(1).total, 4);
-    syncTodayCheckin("2026-12-18");
-    assert.equal(getState().checkedIn.includes("2026-12-18"), true);
+    syncTodayCheckin("2026-12-20");
+    assert.equal(getState().checkedIn.includes("2026-12-20"), true);
   } finally {
     replaceState(original);
   }

@@ -1286,7 +1286,7 @@ function renderSettings() {
             <div class="form-field"><label for="set-exam-city">考试城市</label><input id="set-exam-city" type="text" value="${esc(state.setup.examCity || "")}" placeholder="成都" autocomplete="off" /></div>
             <div class="form-field"><label for="set-reg-deadline">报名截止日</label><input id="set-reg-deadline" type="date" value="${esc(state.setup.registrationDeadline || "")}" /></div>
           </div>
-          <p class="hint">当前目标是 <b>IDP</b> 的 2027-02-17（周三）14:00 成都武侯 A 类场：2/16 没有 IDP 场次；按官方规则最晚约 <b>2/12 24:00</b> 报名（以系统为准）。你还没报名，可以按自己的节奏稍后再报；使用顺延时考试目标日会跟着调整。改考试日时请同步改报名截止日。 <a href="${esc(bookingInfo?.idpDatesUrl || "https://www.idpielts.cn/")}" target="_blank" rel="noopener" style="color:var(--blue-deep);font-weight:800">打开 IDP 成都 A 类考位</a></p>
+          <p class="hint">当前目标是 <b>IDP</b> 的 2027-02-19（周五）14:00 成都武侯 A 类场：2/18 留作缓冲；按官方规则最晚约 <b>2/14 24:00</b> 报名（以系统为准）。你还没报名，可以按自己的节奏稍后再报；使用顺延时考试目标日会跟着调整。改考试日时请同步改报名截止日。 <a href="${esc(bookingInfo?.idpDatesUrl || "https://www.idpielts.cn/")}" target="_blank" rel="noopener" style="color:var(--blue-deep);font-weight:800">打开 IDP 成都 A 类考位</a></p>
           <div class="form-field">
             <label for="set-goal">每日核心时长</label>
             <select id="set-goal">${[30, 45, 60, 75, 90, 120].map((n) => `<option value="${n}" ${Number(state.setup.goalMinutes) === n ? "selected" : ""}>${n} 分钟</option>`).join("")}</select>
@@ -1510,7 +1510,7 @@ function examSourceLinks(ids = []) {
 function examTargetHTML() {
   const state = getState();
   const booking = DATA.booking?.[0];
-  const isDefault = state.setup.examDate === "2027-02-17" && state.setup.examCity === "成都";
+  const isDefault = state.setup.examDate === "2027-02-19" && state.setup.examCity === "成都";
   const bookingTask = TASKS.find((task) => task.type === "booking");
   const bookingDone = bookingTask ? isTaskDone(bookingTask.id) : false;
   const daysLeft = diffDays(todayISO(), state.setup.examDate);
@@ -1730,7 +1730,7 @@ function renderStrategies() {
         <h1>做题攻略 · ${STRATEGIES.length} 条</h1>
         <p class="sub">这是根据 British Council、IDP 和 IELTS.org 的官方考试说明与备考建议，加上从公开小红书经验帖里筛出的实战动作，整理成的可执行方法。每天首页给你一条，做完任务后的弹窗再给你一条；这里是全部。</p>
       </div>
-      <div class="info-note" style="margin-bottom:8px">${icon("info")} 资料核对：2026-12-18。标「小红书经验」的 5 条来自公开帖子，已用官方规则过滤，不是官方原文；考试规则以考点通知和官方最新页面为准。</div>
+      <div class="info-note" style="margin-bottom:8px">${icon("info")} 资料核对：2026-12-20。标「小红书经验」的 5 条来自公开帖子，已用官方规则过滤，不是官方原文；考试规则以考点通知和官方最新页面为准。</div>
       <div class="info-note" style="margin-bottom:12px">${icon("star")} <b>新补的 5 条小红书经验：</b>地图题先钉起点 · 大写/数字先圈 · 匹配题最后做 · 判断题盯范围/因果 · Part 2 用真实故事串题。</div>
       <a class="res-card strategy-entry" href="#/resources" style="display:block;text-decoration:none">
         <div class="row">

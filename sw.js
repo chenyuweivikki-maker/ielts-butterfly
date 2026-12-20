@@ -1,4 +1,4 @@
-const CACHE_NAME = "ielts-shenxian-v14";
+const CACHE_NAME = "ielts-shenxian-v15";
 const CORE = [
   "./",
   "./index.html",

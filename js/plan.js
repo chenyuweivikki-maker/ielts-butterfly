@@ -34,7 +34,7 @@ const booking = (ref, min) => ({ type: "booking", ref, minutes: min, optional: t
 
 const days = [
   // ---------------- Week 1 · 找坐标 ----------------
-  { day: 1, week: 1, phase: 1, title: "先看清 8.0，按自己的节奏开始", goal: "完成三项摸底校准起点；考位可以稍后再报，先把学习跑起来。", tip: "摸底不查词；口语先开口，录音留档。写作摸底放到明天。目标场是 IDP 2/17 14:00 成都武侯；2/16 没有 IDP 场次，计划结束后的 2/16 留作缓冲。报名任务不挡打卡。", tasks: [
+  { day: 1, week: 1, phase: 1, title: "先看清 8.0，按自己的节奏开始", goal: "完成三项摸底校准起点；考位可以稍后再报，先把学习跑起来。", tip: "摸底不查词；口语先开口，录音留档。写作摸底放到明天。目标场是 IDP 2/19 14:00 成都武侯；计划结束后的 2/18 留作缓冲。报名任务不挡打卡。", tasks: [
     article("a1", 10),
     listen("l1", "摸底听力 · Part 1：摄影课报名", 15, { diagnostic: true }),
     read("r1", "摸底阅读 · T/F/NG：城市降温", 20, { diagnostic: true }),
