@@ -282,6 +282,63 @@ function openShiftPlanSheet(missedDays, ctx) {
   });
 }
 
+function openHomeToolsSheet(ctx, tip) {
+  const state = getState();
+  const ability = getAbility();
+  const ai = getAIStatus();
+  const day = ctx.day;
+  const tipContent = strategyForDay(day, ability);
+  const focusDrills = focusDrillsFor(ability, ctx.dayNo);
+  const focusMinutes = focusDrills.reduce((sum, drill) => sum + drill.minutes, 0);
+  const focusDone = Boolean(getFocusLog(ctx.date));
+  const booking = TASKS.find((task) => task.type === "booking");
+  const bookingDone = Boolean(booking && isTaskDone(booking.id));
+  const bookingText = bookingDone
+    ? "已完成"
+    : `可选 · 目标 ${formatShortDate(state.setup.examDate)} · 截止 ${formatShortDate(state.setup.registrationDeadline)}`;
+  const aiText = ai.verified
+    ? `已验证 · ${ai.verifiedModel || ai.model}`
+    : ai.ready
+      ? "Key 已保存，未验证"
+      : "本地兜底";
+  const rows = (items) => `<div class="menu">${items.map((item) => `
+    <${item.href ? `a class="menu-item" href="${item.href}"` : `button class="menu-item" type="button"`}>
+      <span class="m-ico">${icon(item.icon)}</span>
+      <span class="m-main"><span class="m-title">${esc(item.title)}</span><span class="m-desc">${esc(item.desc)}</span></span>
+      ${icon("right", "chev")}
+    </${item.href ? "a" : "button"}>`).join("")}</div>`;
+  openSheet({
+    title: "更多功能",
+    kicker: "ALL TOOLS",
+    body: `
+      <p class="sub">先做今日任务；下面这些需要时再打开。</p>
+      <div class="section-label" style="margin-top:12px">今天</div>
+      ${rows([
+        { href: "#/focus", icon: "target", title: "8.0 加练", desc: focusDone ? "今天已完成" : `${focusMinutes} 分钟 · 完成后 +10 金币` },
+        { href: "#/ai", icon: "ai", title: "小蝶老师", desc: aiText },
+        { href: "#/strategies", icon: "compass", title: "今日攻略", desc: tipContent?.title || `${STRATEGIES.length} 条做题攻略` }
+      ])}
+      <div class="section-label" style="margin-top:14px">备考工具</div>
+      ${rows([
+        { href: "#/placement", icon: "target", title: "水平定位", desc: `听 ${band(ability.bands.listening)} · 读 ${band(ability.bands.reading)} · 写 ${band(ability.bands.writing)} · 说 ${band(ability.bands.speaking)}` },
+        { href: booking ? `#/task/${booking.id}` : "#/plan/1", icon: "calendar", title: "考试报名", desc: bookingText },
+        { href: "#/exam", icon: "clipboard", title: "机考流程与答卷", desc: "8 步流程、听力/阅读/写作答卷" },
+        { href: "#/resources", icon: "book", title: "学习资料与真题", desc: "剑桥 21 / 20、官方免费练习" }
+      ])}
+      <div class="section-label" style="margin-top:14px">其他</div>
+      ${rows([
+        { href: "#/settings", icon: "gear", title: "设置", desc: "开始日、考试日、AI、数据备份" },
+        { href: "#/me", icon: "me", title: "我的", desc: "能力、徽章、金币小铺" }
+      ])}
+      <div class="tip" style="margin-top:14px">
+        <img class="tip-butterfly" src="./assets/butterfly.svg" alt="" />
+        <div class="tip-bubble"><span class="tip-label">小蝶提醒</span>${esc(tip)}</div>
+      </div>
+      <p class="foot-note">练习题为原创仿真题，不是考场原题。真题请用剑桥雅思 21 / 20，详见<a href="#/resources" style="color:var(--blue-deep);font-weight:800">资料与真题</a>；考前一天看<a href="#/exam" style="color:var(--blue-deep);font-weight:800">机考流程与答卷</a>。</p>
+    `
+  });
+}
+
 function renderHome() {
   const state = getState();
   const ctx = todayContext();
@@ -291,11 +348,11 @@ function renderHome() {
   const status = tasksDoneForDay(ctx.day);
   const checkedIn = state.checkedIn.includes(ctx.date);
   const active = ctx.mode === "active";
-  const firstIncomplete = day.tasks.find((task) => !task.optional && !isTaskDone(task.id));
   const shiftLimit = ctx.mode === "active" ? ctx.dayNo - 1 : ctx.mode === "after" ? 60 : 0;
   const missedShiftDays = PLAN.filter((d) => d.day <= shiftLimit && !tasksDoneForDay(d).all);
-  const storedReport = state.aiReports[ctx.date];
   const aiStatus = getAIStatus();
+  const focusMinutes = focusDrillsFor(ability, ctx.dayNo).reduce((sum, drill) => sum + drill.minutes, 0);
+  const focusDone = Boolean(getFocusLog(ctx.date));
   const quick = active ? [
     { label: "今日进度", value: `${status.done}/${status.total}`, small: "项", iconName: "target" },
     { label: "累计学习", value: String(stats.minutes), small: "分钟", iconName: "clock" },
@@ -305,7 +362,7 @@ function renderHome() {
     { label: "累计学习", value: String(stats.minutes), small: "分钟", iconName: "clock" },
     { label: "当前估分", value: band(ability.overall), small: "→ 8.0", iconName: "chart" }
   ];
-  const tasksHTML = active ? day.tasks.map((task) => {
+  const tasksHTML = active ? day.tasks.filter((task) => !task.optional).map((task) => {
     const done = isTaskDone(task.id);
     const meta = TYPE_META[task.type] || TYPE_META.article;
     return `
@@ -319,14 +376,6 @@ function renderHome() {
       </a>`;
   }).join("") : `<div class="card tight"><p class="sub">${ctx.mode === "before" ? "还没有到开始日。可以先把开始日改成今天，或继续看看计划。" : "主计划已经走完。现在最重要的是回顾错题和保持输出。"}</p></div>`;
 
-  const aiTitle = storedReport?.headline || (aiStatus.verified ? "今天的反馈，交给老师看一看" : aiStatus.ready ? "Key 已填，测试一下 Claude" : "现在先用本地判断陪你");
-  const aiText = storedReport
-    ? "今天的学习记录已经生成复盘。"
-    : aiStatus.verified
-      ? (active && status.all ? "今天的任务完成了，让 AI 老师按四项标准看看你的写作和口语转写。" : "做完一项，就可以带着你的文字来问问题；AI 老师会按雅思四项标准给具体建议。")
-      : aiStatus.ready
-        ? "Key 已保存，但还没点「保存并测试」。先测试连接，确认 Claude 能回复；验证前界面只显示未验证。"
-        : "AI 老师还没接通，现在会用本地规则做估算。接上 CCSub 后，写作和口语会得到逐句反馈。";
   const tip = ctx.examIn === 0
     ? "今天考试：带齐证件，按平时节奏来。考前一晚别刷新题，睡够比多背 20 个词重要。"
     : ctx.mode === "before"
@@ -358,25 +407,31 @@ function renderHome() {
     <div class="quick-strip">
       ${quick.map((q) => `<div class="quick-item"><div class="q-label">${icon(q.iconName, "sm")}${esc(q.label)}</div><div class="q-val">${esc(q.value)} <small>${esc(q.small)}</small></div></div>`).join("")}
     </div>
-    ${diagnosisBannerHTML(ability)}
-    ${bookingBannerHTML(ctx)}
-    ${strategyCardHTML(ctx.day, ability)}
-    ${focusCardHTML(ability, ctx)}
-    <div class="sec-head"><h2>${active || ctx.mode === "before" ? "今日任务" : "计划收尾"}</h2>${active ? `<a class="sec-link" href="#/plan/${ctx.dayNo}">完整计划 ${icon("right")}</a>` : `<a class="sec-link" href="#/plan/60">回看计划 ${icon("right")}</a>`}</div>
+    <div class="sec-head"><h2>${active || ctx.mode === "before" ? "先做这几件" : "计划收尾"}</h2>${active ? `<a class="sec-link" href="#/plan/${ctx.dayNo}">完整计划 ${icon("right")}</a>` : `<a class="sec-link" href="#/plan/60">回看计划 ${icon("right")}</a>`}</div>
     <div class="task-list">${tasksHTML}</div>
-    <div class="card blue" style="margin-top:16px">
-      <div class="between" style="align-items:flex-start">
-        <div><div class="kicker">小蝶老师</div><h3 style="margin-top:3px">${esc(aiTitle)}</h3></div>
-        <div class="task-icon tone-sky">${icon("ai")}</div>
-      </div>
-      <p class="sub" style="margin-top:7px">${esc(aiText)}</p>
-      <div class="task-actions" style="margin-top:11px"><a class="btn btn-soft btn-sm" href="#/ai">${storedReport ? "看今日复盘" : "去 AI 老师"} ${icon("arrow")}</a>${!aiStatus.verified ? `<button class="btn btn-secondary btn-sm" type="button" data-open-ai-setup>${aiStatus.ready ? "测试 AI" : "接通 AI"}</button>` : ""}</div>
+    <div class="home-tools-label">有余力再看</div>
+    <div class="home-tools">
+      <a class="home-tool" href="#/focus">
+        <span class="home-tool-ico">${icon("target")}</span>
+        <strong>8.0 加练</strong>
+        <small>${focusDone ? "今天已完成" : `${focusMinutes} 分钟`}</small>
+      </a>
+      <a class="home-tool" href="#/ai">
+        <span class="home-tool-ico">${icon("ai")}</span>
+        <strong>AI 老师</strong>
+        <small>${aiStatus.verified ? "已验证" : aiStatus.ready ? "未验证" : "本地兜底"}</small>
+      </a>
+      <a class="home-tool" href="#/strategies">
+        <span class="home-tool-ico">${icon("compass")}</span>
+        <strong>做题攻略</strong>
+        <small>${STRATEGIES.length} 条</small>
+      </a>
+      <button class="home-tool" type="button" data-open-home-tools>
+        <span class="home-tool-ico">${icon("cards")}</span>
+        <strong>更多</strong>
+        <small>报名 · 资料</small>
+      </button>
     </div>
-    <div class="tip">
-      <img class="tip-butterfly" src="./assets/butterfly.svg" alt="" />
-      <div class="tip-bubble"><span class="tip-label">小蝶提醒</span>${esc(tip)}</div>
-    </div>
-    <p class="foot-note">练习题为原创仿真题，不是考场原题。真题请用剑桥雅思 21 / 20，详见<a href="#/resources" style="color:var(--blue-deep);font-weight:800">资料与真题</a>；考前一天看<a href="#/exam" style="color:var(--blue-deep);font-weight:800">机考流程与答卷</a>。</p>
   `;
 
   view.querySelector("[data-start-today]")?.addEventListener("click", () => {
@@ -389,6 +444,7 @@ function renderHome() {
     renderRoute();
   });
   view.querySelector("[data-open-shift]")?.addEventListener("click", () => openShiftPlanSheet(missedShiftDays, ctx));
+  view.querySelector("[data-open-home-tools]")?.addEventListener("click", () => openHomeToolsSheet(ctx, tip));
 }
 
 
@@ -723,19 +779,9 @@ function renderPlan() {
         <div class="meta"><span>已完成 ${stats.tasks} / ${totalTasks} 个任务</span><span>${progressPct}%</span></div>
       </div>
     </div>
-    ${diagnosisBannerHTML(ability)}
-    ${bookingBannerHTML(ctx)}
-    ${focusCardHTML(ability, ctx)}
     ${planDetail(selectedDay, ctx, state, today)}
     <div class="sec-head"><h2>9 周路线</h2><span class="sec-link-group"><a class="sec-link" href="#/exam">机考流程</a><a class="sec-link" href="#/resources">资料与真题 ${icon("right")}</a></span></div>
     ${weeksHTML}
-    <a class="res-card" href="#/resources" style="display:block;text-decoration:none">
-      <div class="row">
-        <div class="task-icon tone-amber">${icon("book")}</div>
-        <div class="grow"><div class="kicker">PRIMARY SOURCE</div><h3>剑桥雅思 21 Academic</h3><p>2026 年 7 月出版，计划第 7/14/21/28/35/42/49/56 天会用到 Test 1–4。另附剑桥 20 和官方免费练习。</p></div>
-        ${icon("right")}
-      </div>
-    </a>
     <p class="foot-note">Day 7/14/21/28/35/49/56 是听力阅读、写作口语的真题日；可拆成两天，或调到周末。第 58/59 天是加练和终局模考。</p>
   `;
 }
@@ -1185,24 +1231,40 @@ function renderMe() {
     <div class="sec-head"><h2>能力估算</h2><a class="sec-link" href="#/ai">找 AI 老师 ${icon("right")}</a></div>
     ${abilityCardHTML(ability)}
 
-    <div class="sec-head"><h2>徽章</h2><span class="task-count">${badges.filter((b) => b.unlocked).length} / ${badges.length}</span></div>
-    <div class="badge-grid">
-      ${badges.map((badge) => `<div class="badge ${badge.unlocked ? "" : "locked"}" title="${esc(badge.desc)}"><div class="b-ico">${icon(badge.icon)}</div><div class="b-name">${esc(badge.name)}</div></div>`).join("")}
-    </div>
-
-    <div class="sec-head"><h2>金币小铺</h2><span class="chip coin small">${icon("coin")}${state.coins}</span></div>
-    ${repair.ok ? `
-      <div class="card coral" style="margin-bottom:10px">
-        <div class="between">
-          <div><div class="kicker">STREAK REPAIR</div><h3 style="margin-top:2px">昨天漏打卡了？</h3><p class="sub" style="margin-top:3px">用 1 张补签卡，把连续天数接回来。库存 ${state.inventory.repairCards} 张。</p></div>
-          <button class="btn btn-coral btn-sm" type="button" data-repair>补签</button>
+    <details class="fold">
+      <summary>
+        <span class="fold-ico">${icon("gift")}</span>
+        <span class="fold-main"><span class="fold-title">徽章</span><span class="fold-desc">已解锁 ${badges.filter((b) => b.unlocked).length} / ${badges.length}</span></span>
+        ${icon("right", "chev fold-chev")}
+      </summary>
+      <div class="fold-body">
+        <div class="badge-grid">
+          ${badges.map((badge) => `<div class="badge ${badge.unlocked ? "" : "locked"}" title="${esc(badge.desc)}"><div class="b-ico">${icon(badge.icon)}</div><div class="b-name">${esc(badge.name)}</div></div>`).join("")}
         </div>
-      </div>` : ""}
-    <div class="shop-grid">${shopCards}</div>
-    <div class="card" style="margin-top:12px">
-      <div class="section-label">${icon("drop")} 皮肤</div>
-      ${themeRows}
-    </div>
+      </div>
+    </details>
+
+    <details class="fold">
+      <summary>
+        <span class="fold-ico">${icon("coin")}</span>
+        <span class="fold-main"><span class="fold-title">金币小铺与皮肤</span><span class="fold-desc">${state.coins} 金币 · 兑换补签卡 / 主题</span></span>
+        ${icon("right", "chev fold-chev")}
+      </summary>
+      <div class="fold-body">
+        ${repair.ok ? `
+          <div class="card coral" style="margin-bottom:10px">
+            <div class="between">
+              <div><div class="kicker">STREAK REPAIR</div><h3 style="margin-top:2px">昨天漏打卡了？</h3><p class="sub" style="margin-top:3px">用 1 张补签卡，把连续天数接回来。库存 ${state.inventory.repairCards} 张。</p></div>
+              <button class="btn btn-coral btn-sm" type="button" data-repair>补签</button>
+            </div>
+          </div>` : ""}
+        <div class="shop-grid">${shopCards}</div>
+        <div class="card" style="margin-top:12px">
+          <div class="section-label">${icon("drop")} 皮肤</div>
+          ${themeRows}
+        </div>
+      </div>
+    </details>
     <div class="sec-head"><h2>更多</h2></div>
     <div class="menu">
       <a class="menu-item" href="#/resources">
@@ -1306,8 +1368,13 @@ function renderSettings() {
           <button class="btn btn-primary btn-block" type="button" data-save-setup style="margin-top:12px">${icon("check")} 保存学习设置</button>
         </section>
 
-        <section class="card ai-settings">
-          <h3>AI 老师 · Claude via CCSub</h3>
+        <details class="fold ai-settings" ${status.verified ? "" : "open"}>
+          <summary>
+            <span class="fold-ico">${icon("ai")}</span>
+            <span class="fold-main"><span class="fold-title">AI 老师 · Claude via CCSub</span><span class="fold-desc">${status.verified ? "已验证" : status.ready ? "Key 已保存，未验证" : "本地兜底"}</span></span>
+            ${icon("right", "chev fold-chev")}
+          </summary>
+          <div class="fold-body">
           <p class="desc">小蝶老师用 Claude 看你的写作、口语转写和每日记录。没有 Key 也能用，所有评分会标注“本地估算 · 非官方”。</p>
           <div class="status-line ${status.verified ? "online" : "offline"}" style="margin-top:10px">${icon(status.verified ? "check" : "info")} ${statusLine}</div>
           <label class="checkbox-row"><input type="checkbox" id="ai-enabled" ${ai.enabled ? "checked" : ""} /> <span>启用 AI 老师</span></label>
@@ -1339,7 +1406,7 @@ function renderSettings() {
           <div class="form-field">
             <label for="ai-key">CCSub API Key（可选，只保存在本机）</label>
             <input id="ai-key" type="password" placeholder="${status.hasStoredKey ? "本机已保存，留空则不修改" : "sk-..."}" autocomplete="off" spellcheck="false" />
-            <div class="hint">${status.hasKey ? `当前 Key 来源：${status.hasStoredKey ? "本机" : "代理环境变量"}。` : "Key 可以填在这里，也可以放在 server.py 的环境变量里。公网版请填 Worker 的根地址（不要加 /api/ai），Key 放在这里，只保存在当前浏览器。"} 导出备份时会自动去掉 Key。</div>
+            <div class="hint">${status.hasKey ? `当前 Key 来源：${status.hasStoredKey ? "本机" : "代理环境变量"}。` : "Key 可以填在这里，也可以放在 server.py 的环境变量里。公网版请填 Pages 或自定义代理的根地址（不要加 /api/ai），Key 放在这里，只保存在当前浏览器。"} 导出备份时会自动去掉 Key。</div>
           </div>
           <p class="desc" style="margin-top:9px">本机部署：在项目里创建 <b>.env</b>，再由 <b>server.py</b> 代理；公网静态页需要单独的 AI 代理（见 README）。当前代理：${esc(proxyText)}；CCSub 上游地址：<b>${esc(ai.baseUrl || "https://www.ccsub.net")}</b>。</p>
           <div class="code-line">AI_API_KEY=sk-...<br>AI_BASE_URL=https://www.ccsub.net<br>AI_MODEL=claude-sonnet-5-5<br>AI_FORMAT=anthropic</div>
@@ -1349,15 +1416,21 @@ function renderSettings() {
           </div>
           ${status.hasStoredKey ? `<button class="text-link" type="button" data-clear-key style="margin-top:10px">清除本机 Key</button>` : ""}
           <p class="desc" style="margin-top:9px">AI 只看文字，不会收到你的录音。口语发音无法从转写准确判断；正式评分以考官为准。</p>
-        </section>
+          </div>
+        </details>
 
         <section class="card">
           <h3>体验</h3>
           <label class="checkbox-row"><input type="checkbox" id="sound-toggle" ${state.settings.sound ? "checked" : ""} /> <span>完成任务时播放轻提示音</span></label>
         </section>
 
-        <section class="card">
-          <h3>数据与备份</h3>
+        <details class="fold">
+          <summary>
+            <span class="fold-ico">${icon("download")}</span>
+            <span class="fold-main"><span class="fold-title">数据与备份</span><span class="fold-desc">本机记录 · 导出 / 导入 / 清空</span></span>
+            ${icon("right", "chev fold-chev")}
+          </summary>
+          <div class="fold-body">
           <p class="desc">所有学习记录默认只在本机浏览器。导出 JSON 可以换设备恢复；导出时会去掉 API Key。</p>
           <div class="data-actions" style="margin-top:11px">
             <button class="btn btn-secondary btn-sm" type="button" data-export>${icon("download")} 导出备份</button>
@@ -1369,16 +1442,23 @@ function renderSettings() {
             <button class="btn btn-ghost btn-sm" type="button" data-reset>${icon("trash")} 清空全部数据</button>
           </div>
           <div class="warning-note" style="margin-top:11px">清空全部数据会删除任务、金币、连续打卡和 AI 记录，且无法撤销。</div>
-        </section>
+          </div>
+        </details>
 
-        <section class="card">
-          <h3>关于</h3>
+        <details class="fold">
+          <summary>
+            <span class="fold-ico">${icon("info")}</span>
+            <span class="fold-main"><span class="fold-title">关于</span><span class="fold-desc">雅思神仙 · 60 天计划</span></span>
+            ${icon("right", "chev fold-chev")}
+          </summary>
+          <div class="fold-body">
           <p class="desc">雅思神仙 · 自用的 60 天雅思备考 PWA。App 内练习为原创仿真题，真题请购买剑桥雅思 21/20 并使用纸质书。AI 评分是练习参考，不是官方成绩。</p>
           <div class="data-actions" style="margin-top:10px">
             <a class="btn btn-soft btn-sm" href="#/resources">${icon("book")} 资料与真题</a>
             <a class="btn btn-secondary btn-sm" href="#/ai">${icon("ai")} AI 老师</a>
           </div>
-        </section>
+          </div>
+        </details>
       </div>
     </div>`;
 
