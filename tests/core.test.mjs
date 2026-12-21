@@ -63,12 +63,13 @@ test("placement-driven focus ordering moves weak-skill tasks first without movin
 });
 
 test("optional focus drills have both levels for every skill and follow the weakest skill", () => {
-  assert.equal(FOCUS_DRILLS.length, 24);
+  assert.equal(FOCUS_DRILLS.length, 120);
   for (const skill of ["listening", "reading", "writing", "speaking"]) {
     for (const tier of ["foundation", "refine"]) {
-      assert.equal(FOCUS_DRILLS.filter((drill) => drill.skill === skill && drill.tier === tier).length, 3);
+      assert.equal(FOCUS_DRILLS.filter((drill) => drill.skill === skill && drill.tier === tier).length, 15);
     }
   }
+  assert.equal(new Set(FOCUS_DRILLS.map((drill) => drill.task.label)).size, 120);
   const ability = { diagnosticsDone: true, weakest: "speaking", gaps: { listening: 1, reading: 1, writing: 0.5, speaking: 1.5 } };
   const first = focusDrillFor(ability, 1);
   const second = focusDrillFor(ability, 2);

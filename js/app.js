@@ -10,7 +10,7 @@ import {
 } from "./store.js";
 import { PLAN, TASKS, PHASES, WEEKS, phaseOf, weekOf, getDay, getTask } from "./plan.js";
 import { DATA } from "./content/index.js";
-import { focusDrillsFor } from "./content/focus.js";
+import { focusDrillsFor, FOCUS_DRILLS } from "./content/focus.js";
 import { STRATEGY_GROUPS, STRATEGIES, STRATEGY_SOURCES, strategyForDay, strategyGroupOf } from "./content/strategies.js";
 import { EXAM_SOURCES, EXAM_KEYS, EXAM_FLOW, ANSWER_GROUPS, OFFICIAL_ANSWERS } from "./content/exam.js";
 import {
@@ -687,6 +687,7 @@ function renderFocus() {
           <span class="type-pill">${icon("target")}${esc(skillNames)}</span>
           <span class="pill">${icon("clock")}${total} 分钟</span>
           <span class="pill">${icon("coin")}+10</span>
+          <span class="pill">${icon("book")}${FOCUS_DRILLS.length} 个具体任务</span>
         </div>
         <h1>8.0 双科加练</h1>
         <p class="sub">每轮点开一个具体任务；两轮都做完，再回这里领 +10。核心任务优先，时间不够可以不做加练。</p>

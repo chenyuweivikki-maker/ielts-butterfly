@@ -1,7 +1,12 @@
 // Short optional drills. They are picked by the weakest skill and its current
 // gap: "foundation" when the gap is at least 1.0 band, otherwise "refine".
 // They add targeted practice without changing the 60-day core plan.
-export const FOCUS_DRILLS = [
+import { LISTENING } from "./listening.js";
+import { READING } from "./reading.js";
+import { WRITING } from "./writing.js";
+import { SPEAKING } from "./speaking.js";
+
+export const BASE_DRILLS = [
   // ---------- listening · foundation ----------
   {
     id: "l-found-1",
@@ -323,6 +328,108 @@ export const FOCUS_DRILLS = [
     win: "重录版比第一版多了 1 个具体细节，时长更稳。"
   }
 ];
+
+
+// 120 concrete assignments: 24 drills × 5 target tasks. The target pool is
+// split into 15 foundation and 15 refine tasks for each skill.
+const titleOf = (items, id) => items.find((item) => item.id === id)?.title || id;
+
+const listeningTarget = (ref, scope) => ({
+  type: "listening",
+  ref,
+  label: `听力《${titleOf(LISTENING, ref)}》${scope}`,
+  note: `只做 ${scope}，做完核对答案。`
+});
+const readingTarget = (ref, scope) => ({
+  type: "reading",
+  ref,
+  label: `阅读《${titleOf(READING, ref)}》${scope}`,
+  note: `只做 ${scope}，做完核对定位句或证据句。`
+});
+const writingTarget = (ref, scope) => ({
+  type: "writing",
+  ref,
+  label: `写作《${titleOf(WRITING, ref)}》· ${scope}`,
+  note: `只写${scope}，不写全文。`
+});
+const speakingTarget = (ref, scope) => {
+  const isPart2 = scope === "Part 2";
+  return {
+    type: "speaking",
+    ref,
+    label: isPart2 ? `口语 Part 2《${titleOf(SPEAKING, ref)}》` : `口语《${titleOf(SPEAKING, ref)}》${scope}`,
+    note: isPart2 ? "只准备 1 分钟，录音 2 分钟；只加 1 个具体细节。" : `只答 ${scope}，每题 3 句。`
+  };
+};
+
+const listeningSpecs = [
+  ["l1", "Q1–Q2"], ["l1", "Q3–Q4"], ["l1", "Q5–Q6"],
+  ["l2", "Q1–Q2"], ["l2", "Q3–Q4"], ["l2", "Q5–Q6"],
+  ["l3", "Q1–Q2"], ["l3", "Q3–Q5"], ["l3", "Q1–Q3"],
+  ["l4", "Q1–Q2"], ["l4", "Q3–Q5"], ["l4", "Q1–Q3"],
+  ["l5", "Q1–Q2"], ["l5", "Q3–Q5"], ["l5", "Q1–Q3"],
+  ["l6", "Q1–Q2"], ["l6", "Q3–Q4"], ["l6", "Q5–Q6"],
+  ["l7", "Q1–Q2"], ["l7", "Q3–Q4"], ["l7", "Q5–Q6"],
+  ["l8", "Q1–Q2"], ["l8", "Q3–Q4"], ["l8", "Q5–Q6"],
+  ["l8", "Q2–Q5"], ["l7", "Q2–Q5"], ["l6", "Q1–Q3"],
+  ["l7", "Q1–Q3"], ["l8", "Q1–Q3"], ["l6", "Q2–Q4"]
+];
+const readingSpecs = [
+  ["r1", "Q1–Q2"], ["r1", "Q3–Q4"], ["r1", "Q5–Q6"], ["r1", "Q1–Q3"], ["r1", "Q4–Q6"],
+  ["r2", "Q1–Q2"], ["r2", "Q3–Q4"], ["r2", "Q5–Q6"], ["r2", "Q1–Q3"], ["r2", "Q4–Q6"],
+  ["r3", "Q1–Q2"], ["r3", "Q3–Q4"], ["r3", "Q5–Q6"], ["r3", "Q1–Q3"], ["r3", "Q4–Q6"],
+  ["r4", "Q1–Q2"], ["r4", "Q3–Q4"], ["r4", "Q5–Q6"], ["r4", "Q1–Q3"], ["r4", "Q4–Q6"],
+  ["r1", "Q1–Q4"], ["r1", "Q2–Q5"], ["r1", "Q3–Q6"],
+  ["r2", "Q1–Q4"], ["r2", "Q2–Q5"], ["r2", "Q3–Q6"],
+  ["r3", "Q1–Q4"], ["r3", "Q2–Q5"], ["r3", "Q3–Q6"],
+  ["r4", "Q1–Q4"]
+];
+const writingSpecs = [
+  ["w2", "开头段"], ["w3", "主体段"], ["w4", "开头段"], ["w5", "主体段"], ["w6", "主体段"],
+  ["w7", "开头段"], ["w8", "主体段"], ["w9", "结尾段"], ["w11", "开头段"], ["w12", "主体段"],
+  ["w13", "开头段"], ["w14", "主体段"], ["w15", "提纲"], ["w16", "主体段"], ["w1", "开头段"],
+  ["t1", "开头段"], ["t2", "概述"], ["t3", "细节段"], ["t4", "开头段"], ["t5", "概述"],
+  ["t6", "细节段"], ["t7", "开头段"], ["t8", "概述"], ["t9", "细节段"], ["t10", "开头段"],
+  ["t11", "概述"], ["w1", "主体段"], ["w6", "开头段"], ["w11", "主体段"], ["w14", "结尾段"]
+];
+const speakingSpecs = [
+  ["s1", "Q1–Q2"], ["s2", "Q1–Q2"], ["s3", "Q1–Q2"], ["s4", "Q1–Q2"], ["s5", "Q1–Q2"], ["s6", "Q1–Q2"],
+  ["s1", "Q3–Q4"], ["s2", "Q3–Q4"], ["s3", "Q3–Q4"], ["s4", "Q3–Q4"], ["s5", "Q3–Q4"], ["s6", "Q3–Q4"],
+  ["s1", "Q1"], ["s2", "Q1"], ["s3", "Q1"],
+  ["s7", "Part 2"], ["s8", "Part 2"], ["s9", "Part 2"], ["s10", "Part 2"], ["s11", "Part 2"],
+  ["s12", "Part 2"], ["s13", "Part 2"], ["s14", "Part 2"], ["s15", "Part 2"], ["s16", "Part 2"],
+  ["s17", "Q1–Q2"], ["s18", "Q1–Q2"], ["s19", "Q1–Q2"], ["s20", "Q1–Q2"], ["s17", "Q3–Q4"]
+];
+
+const TARGET_POOLS = {
+  listening: listeningSpecs.map(([ref, scope]) => listeningTarget(ref, scope)),
+  reading: readingSpecs.map(([ref, scope]) => readingTarget(ref, scope)),
+  writing: writingSpecs.map(([ref, scope]) => writingTarget(ref, scope)),
+  speaking: speakingSpecs.map(([ref, scope]) => speakingTarget(ref, scope))
+};
+
+const generated = [];
+for (const skill of ["listening", "reading", "writing", "speaking"]) {
+  for (const tier of ["foundation", "refine"]) {
+    const methods = BASE_DRILLS.filter((drill) => drill.skill === skill && drill.tier === tier);
+    const pool = TARGET_POOLS[skill];
+    const tierTargets = tier === "foundation" ? pool.slice(0, 15) : pool.slice(15);
+    const variants = [];
+    methods.forEach((method, methodIndex) => {
+      for (let variantIndex = 0; variantIndex < 5; variantIndex += 1) {
+        const target = tierTargets[methodIndex * 5 + variantIndex];
+        variants.push({ ...method, task: target, _variant: variantIndex, _method: methodIndex });
+      }
+    });
+    variants.sort((a, b) => a._variant - b._variant || a._method - b._method);
+    for (const item of variants) {
+      const { _variant, _method, ...rest } = item;
+      generated.push({ ...rest, id: `${rest.id}-v${_variant + 1}` });
+    }
+  }
+}
+
+export const FOCUS_DRILLS = generated;
 
 export function focusDrillFor(ability, dayNo = 1) {
   if (!ability?.diagnosticsDone) return null;
