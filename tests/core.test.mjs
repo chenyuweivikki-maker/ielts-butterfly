@@ -9,7 +9,7 @@ import { DATA } from "../js/content/index.js";
 import { FOCUS_DRILLS, focusDrillFor, focusDrillsFor } from "../js/content/focus.js";
 import { STRATEGIES, STRATEGY_GROUPS, STRATEGY_SOURCES, strategyForDay, strategyForTask } from "../js/content/strategies.js";
 import { EXAM_KEYS, EXAM_FLOW, EXAM_SOURCES, ANSWER_GROUPS, OFFICIAL_ANSWERS } from "../js/content/exam.js";
-import { initState, getState, replaceState, getAbility, getAnswerSheet, setAnswerSheetAnswer, setWritingAnswer, clearAnswerSheetSection, restorePlacement, tasksDoneForDay, syncTodayCheckin, shiftPlanFromDay, setAISettings, markAIKeyVerified, exportPayload } from "../js/store.js";
+import { initState, getState, replaceState, getAbility, getAnswerSheet, setAnswerSheetAnswer, setWritingAnswer, clearAnswerSheetSection, restorePlacement, tasksDoneForDay, syncTodayCheckin, shiftPlanFromDay, setAISettings, markAIKeyVerified, exportPayload, DEFAULT_AI_PROXY } from "../js/store.js";
 
 test("overall band follows IELTS rounding", () => {
   assert.equal(overallBand(7.25), 7.5);
@@ -217,6 +217,21 @@ test("an already-tested learner can restore the four diagnostic bands without re
     assert.equal(ability.weakest, "writing");
     assert.deepEqual(ability.weakestSkills, ["writing", "listening"]);
     assert.equal(TASKS.filter((task) => task.diagnostic).every((task) => Boolean(getState().completedTasks[task.id])), true);
+  } finally {
+    replaceState(original);
+  }
+});
+
+test("the legacy workers.dev proxy migrates to the Pages endpoint", () => {
+  const original = JSON.parse(JSON.stringify(getState()));
+  try {
+    const next = JSON.parse(JSON.stringify(original));
+    next.settings.ai.proxyUrl = "https://ielts-butterfly-ai.chenyuweivikki299.workers.dev";
+    next.settings.ai.keyVerifiedAt = "2026-12-18T08:00:00.000Z";
+    next.settings.ai.keyVerifiedModel = "claude-test";
+    replaceState(next);
+    assert.equal(getState().settings.ai.proxyUrl, DEFAULT_AI_PROXY);
+    assert.equal(getState().settings.ai.keyVerifiedAt, "");
   } finally {
     replaceState(original);
   }

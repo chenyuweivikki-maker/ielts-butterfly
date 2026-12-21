@@ -223,29 +223,50 @@ AI_FORMAT=anthropic
 
 ### 方式 B：公网静态页（需要 AI 代理）
 
-GitHub Pages 是纯静态，浏览器直连 CCSub 会被 CORS 拦住；所以公网版需要一个代理。仓库里已经带了 Cloudflare Worker：
+GitHub Pages 是纯静态，浏览器直连 CCSub 会被 CORS 拦住；所以公网版需要一个代理。仓库里有两个可达性方案：
+
+**默认：Cloudflare Pages**（`pages-ai/`）
 
 ```bash
-cd worker
-npm install
-npx wrangler login          # 或 npx wrangler deploy --temporary
-npx wrangler deploy
+npx wrangler pages deploy pages-ai --project-name ielts-butterfly-ai --branch main
 ```
 
 已部署到：
 
 ```text
+https://ielts-butterfly-ai.pages.dev
+```
+
+App 默认就用这个地址；打开 App 的「连接 AI 老师」弹窗时，代理地址会自动填好。旧版保存的 `workers.dev` 地址会迁移到这个 Pages 地址，并清掉旧的验证状态，打开 App 时自动重新验证。
+
+- Pages 的 `_worker.js` 是 `worker/worker.mjs` 的同一套代理逻辑，接收 App 发来的 `X-User-API-Key`，用它调用 CCSub；**不需要在代理里存 Key**。
+- 只有在换账号或重建 Pages 项目时才需要重新部署。
+- **为什么换 Pages**：`workers.dev` 在部分中国大陆网络不可达；Pages 域名实测可用。`worker/` 里的 Cloudflare Worker 仍保留作备用，适合能访问 `workers.dev` 的网络。
+
+**备用：Cloudflare Worker**（`worker/`）
+
+```bash
+cd worker
+npm install
+npx wrangler login
+npx wrangler deploy
+```
+
+Worker 已部署在：
+
+```text
 https://ielts-butterfly-ai.chenyuweivikki299.workers.dev
 ```
 
-这个地址已经是 App 的默认 AI 代理；打开 App 的「连接 AI 老师」弹窗时，代理地址会自动填好。`npx wrangler deploy` 只有在换账号或重建 Worker 时才需要再执行。
-
-- Worker 默认接收 App 发来的 `X-User-API-Key`，用它调用 CCSub；**不需要在 Worker 里存 Key**。
-- 也可以设置 `AI_API_KEY` secret，但这会让知道 Worker URL 的任何人消耗你的额度；公开部署时更推荐让用户在 App 里填自己的 Key。
+- 也可以设置 `AI_API_KEY` secret，但这会让知道代理 URL 的任何人消耗你的额度；更推荐让用户在 App 里填自己的 Key。
 - `worker/wrangler.jsonc` 里默认 `AI_BASE_URL=https://www.ccsub.net`、`AI_MODEL=claude-sonnet-5-5`、`AI_FORMAT=anthropic`。
-- 公网 Worker 已部署；用户已在 App 里填入了 CCSub Key，但还没点「保存并测试」，所以实时 Claude 评分尚未验证。把 Key 粘进「连接 AI 老师」密码弹窗（只存在当前设备）后，点「保存并测试」即可。
-- 不要把 Key 发到聊天里；弹窗使用密码输入框，并只通过 `X-User-API-Key` 发给 Worker。
+- 用户已在 App 里填入 CCSub Key；打开 App 会自动做一次连接测试，成功显示「已验证」，失败（例如 Key 无效、余额不足）可以点「保存并测试」查看错误。实时 Claude 评分仍以你的 Key 实际返回为准。
+- 不要把 Key 发到聊天里；弹窗使用密码输入框，并只通过 `X-User-API-Key` 发给代理。
 
+### 安全
+
+- 不要把真实 Key 提交到 Git；`.env`、`.dev.vars` 已在 `.gitignore`。
+- 导出备份会自动清空 `settings.ai.apiKey` 与 Key 验证状态。
 ### 安全
 
 - 不要把真实 Key 提交到 Git；`.env`、`.dev.vars` 已在 `.gitignore`。
@@ -265,7 +286,7 @@ https://ielts-butterfly-ai.chenyuweivikki299.workers.dev
 
 - Plan 校验：60 天、152 个任务；多数普通日约 55–65 分钟（Day 1 含报名约 75 分钟；真题/长练日更长）。
 - 430×932、DPR 3 下 Chrome headless 完整跑过：首页 → 方法课 → 听力 6/6 → 阅读 6/6 → 口语本地反馈 → 报名任务 → 完成全部 5 项 → 打卡弹层 → 刷新后连续天数和金币仍在。
-- 另外验证过：定位测前置门禁（未完成时首页/计划/AI/我全部重定向到定位页，报名与设置仍可达）、四项摸底完成后的结果页和计划解锁、按定位重排每日技能顺序与「重点」标记、每日 8.0 双科加练（两轮，+10 金币）与奖励、可选报名任务不挡打卡、按天顺延计划与日期迁移、Key 已保存但未验证的状态提示、打开时自动补验证、41 条攻略库（含 5 条小红书经验）、每日攻略卡与任务完成后弹层提示、机考流程与答卷、机考流程/答卷自动保存与打印、资料页新增免费工具链接、写作本地/AI 批改、口语 AI 反馈、每日复盘、Mock 记分（听力 34 / 阅读 35 → 7.5 / 8.0）、金币小铺、补签卡、晴空蓝/星河蓝/月光蓝皮肤、导出/导入、Service Worker 离线。
+- 另外验证过：定位测前置门禁（未完成时首页/计划/AI/我全部重定向到定位页，报名与设置仍可达）、四项摸底完成后的结果页和计划解锁、按定位重排每日技能顺序与「重点」标记、每日 8.0 双科加练（两轮，+10 金币）与奖励、可选报名任务不挡打卡、按天顺延计划与日期迁移、Key 已保存但未验证的状态提示、打开时自动补验证、Pages 代理迁移、41 条攻略库（含 5 条小红书经验）、每日攻略卡与任务完成后弹层提示、机考流程与答卷、机考流程/答卷自动保存与打印、资料页新增免费工具链接、写作本地/AI 批改、口语 AI 反馈、每日复盘、Mock 记分（听力 34 / 阅读 35 → 7.5 / 8.0）、金币小铺、补签卡、晴空蓝/星河蓝/月光蓝皮肤、导出/导入、Service Worker 离线。
 - 360px 宽：无横向溢出，输入框字号 16px，iOS 不自动放大。
 - AI 代理：本地 mock 上游验证过 chat、写作 JSON、口语 JSON、每日复盘、连接测试；客户端填 Key（不写 `server.py` 的 env）也走通了。AI 代理被拦截/离线时，页面会显示未连接并继续本地兜底；Key 只填未测试时显示“未验证”，不会误报已连接。
 - 离线：注册 Service Worker 后断网刷新仍能打开首页和听力任务，音频缓存 200。
@@ -297,7 +318,8 @@ ielts-butterfly/
   scripts/make_listening.py  生成听力音频和 JS 模块
   scripts/make_icons.py      生成图标和启动图
   assets/                    图标、音频、地图
-  worker/                    Cloudflare Worker AI 代理
+  worker/                    Cloudflare Worker AI 代理（备用）
+  pages-ai/                  Cloudflare Pages AI 代理（当前默认）
   docs/60天学习计划.md        可打印的详细计划
   desktop/                   Mac 图标、icns、启动器
 ```

@@ -10,7 +10,8 @@ import {
 } from "./core.js";
 
 const STORAGE_KEY = "ielts-butterfly-v1";
-export const DEFAULT_AI_PROXY = "https://ielts-butterfly-ai.chenyuweivikki299.workers.dev";
+export const DEFAULT_AI_PROXY = "https://ielts-butterfly-ai.pages.dev";
+const LEGACY_AI_PROXY = "https://ielts-butterfly-ai.chenyuweivikki299.workers.dev";
 let state = null;
 let memoryBackup = null;
 
@@ -89,10 +90,19 @@ function normalizeState(saved) {
   const merged = mergeDeep(base, saved || {});
   merged.version = 1;
 
-  // The public app ships with the deployed Worker as its default proxy.
-  // Empty saved values (older builds) pick it up once; a user can still edit it.
-  if (merged.settings?.ai && !merged.settings.ai.proxyUrl) {
-    merged.settings.ai.proxyUrl = DEFAULT_AI_PROXY;
+  // The public app ships with the Pages proxy as its default. Older builds
+  // saved the workers.dev URL, which is not reachable on many China networks;
+  // move that saved default once. A user-entered custom proxy is left alone.
+  if (merged.settings?.ai) {
+    const proxy = String(merged.settings.ai.proxyUrl || "").trim().replace(/\/+$/, "");
+    if (!proxy || proxy === LEGACY_AI_PROXY) {
+      const changed = proxy !== DEFAULT_AI_PROXY;
+      merged.settings.ai.proxyUrl = DEFAULT_AI_PROXY;
+      if (changed) {
+        merged.settings.ai.keyVerifiedAt = "";
+        merged.settings.ai.keyVerifiedModel = "";
+      }
+    }
   }
 
   // Soft migration from earlier blue/pink theme builds to the current blue starry skins.

@@ -853,8 +853,8 @@ function openAISetupSheet() {
       </div>
       <div class="form-field">
         <label for="sheet-ai-proxy">AI 代理地址</label>
-        <input id="sheet-ai-proxy" type="url" value="${esc(ai.proxyUrl || "")}" placeholder="https://xxx.workers.dev" autocomplete="off" />
-        <p class="hint">公网版必须通过代理访问 CCSub（CCSub 不允许浏览器直接跨域），填 Worker 根地址，不要加 /api/ai。</p>
+        <input id="sheet-ai-proxy" type="url" value="${esc(ai.proxyUrl || "")}" placeholder="https://ielts-butterfly-ai.pages.dev" autocomplete="off" />
+        <p class="hint">公网版必须通过代理访问 CCSub（CCSub 不允许浏览器直接跨域），填 Pages 或自定义代理根地址，不要加 /api/ai。</p>
       </div>
       <label class="checkbox-row"><input type="checkbox" id="sheet-ai-enabled" ${ai.enabled ? "checked" : ""} /> <span>启用 AI 老师</span></label>
       <div class="info-note" data-ai-test-result hidden style="margin-top:10px"></div>
@@ -1333,7 +1333,7 @@ function renderSettings() {
             </div>
             <div class="form-field">
               <label for="ai-proxy">AI 代理地址</label>
-              <input id="ai-proxy" type="url" value="${esc(ai.proxyUrl || "")}" placeholder="https://你的代理.workers.dev" autocomplete="off" />
+              <input id="ai-proxy" type="url" value="${esc(ai.proxyUrl || "")}" placeholder="https://ielts-butterfly-ai.pages.dev" autocomplete="off" />
             </div>
           </div>
           <div class="form-field">
