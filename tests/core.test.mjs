@@ -389,3 +389,12 @@ test("target combination is 31.0 and reaches 8.0 overall", () => {
   assert.equal(TARGET_SUM, 31);
   assert.equal(overallBand(sum / 4), 8.0);
 });
+
+test("every 8.0 bonus drill points to a concrete scheduled task", () => {
+  for (const drill of FOCUS_DRILLS) {
+    assert.ok(drill.task, `${drill.id} should have a specific task`);
+    assert.ok(drill.task.label && drill.task.note, `${drill.id} should describe the task`);
+    const target = TASKS.find((task) => task.type === drill.task.type && task.ref === drill.task.ref);
+    assert.ok(target, `${drill.id} target ${drill.task.type}/${drill.task.ref} should be in the plan`);
+  }
+});

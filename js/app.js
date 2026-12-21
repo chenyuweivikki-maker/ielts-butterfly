@@ -351,7 +351,8 @@ function renderHome() {
   const shiftLimit = ctx.mode === "active" ? ctx.dayNo - 1 : ctx.mode === "after" ? 60 : 0;
   const missedShiftDays = PLAN.filter((d) => d.day <= shiftLimit && !tasksDoneForDay(d).all);
   const aiStatus = getAIStatus();
-  const focusMinutes = focusDrillsFor(ability, ctx.dayNo).reduce((sum, drill) => sum + drill.minutes, 0);
+  const focusDrills = focusDrillsFor(ability, ctx.dayNo);
+  const focusMinutes = focusDrills.reduce((sum, drill) => sum + drill.minutes, 0);
   const focusDone = Boolean(getFocusLog(ctx.date));
   const quick = active ? [
     { label: "今日进度", value: `${status.done}/${status.total}`, small: "项", iconName: "target" },
@@ -409,13 +410,24 @@ function renderHome() {
     </div>
     <div class="sec-head"><h2>${active || ctx.mode === "before" ? "先做这几件" : "计划收尾"}</h2>${active ? `<a class="sec-link" href="#/plan/${ctx.dayNo}">完整计划 ${icon("right")}</a>` : `<a class="sec-link" href="#/plan/60">回看计划 ${icon("right")}</a>`}</div>
     <div class="task-list">${tasksHTML}</div>
-    <div class="home-tools-label">有余力再看</div>
+    ${focusDrills.length ? `
+      <div class="sec-head home-boost-head"><h2>有余力再加练</h2><a class="sec-link" href="#/focus">${focusDone ? "已完成" : `${focusMinutes} 分钟 · +10`} ${icon("right")}</a></div>
+      <div class="task-list">
+        ${focusDrills.map((drill) => {
+          const meta = TYPE_META[drill.task?.type] || TYPE_META.article;
+          return `<a class="task-card focus-task-row ${focusDone ? "done" : ""}" href="#/focus">
+            <span class="task-icon tone-${meta.tone}">${icon(meta.icon)}</span>
+            <span class="task-main">
+              <span class="task-title">${esc(drill.task?.label || drill.title)}</span>
+              <span class="task-meta"><span>${esc(drill.title)}</span><i class="dot"></i><span>${drill.minutes} 分钟</span><span class="day-badge focus">加练</span></span>
+            </span>
+            <span class="task-status">${focusDone ? icon("check") : ""}</span>
+          </a>`;
+        }).join("")}
+      </div>
+    ` : ""}
+    <div class="home-tools-label">其他工具</div>
     <div class="home-tools">
-      <a class="home-tool" href="#/focus">
-        <span class="home-tool-ico">${icon("target")}</span>
-        <strong>8.0 加练</strong>
-        <small>${focusDone ? "今天已完成" : `${focusMinutes} 分钟`}</small>
-      </a>
       <a class="home-tool" href="#/ai">
         <span class="home-tool-ico">${icon("ai")}</span>
         <strong>AI 老师</strong>
@@ -616,6 +628,11 @@ function dayStrategyHTML(day, ability) {
     </div>`;
 }
 
+function focusTargetTask(drill) {
+  if (!drill?.task) return null;
+  return TASKS.find((task) => task.type === drill.task.type && task.ref === drill.task.ref) || null;
+}
+
 function renderFocus() {
   const ability = getAbility();
   const ctx = todayContext();
@@ -633,22 +650,33 @@ function renderFocus() {
   const skillNames = [...new Set(drills.map((drill) => drill.skill))].map(skillLabel).join(" + ");
   const cards = drills.map((drill, index) => {
     const meta = SKILL_META[drill.skill];
-    const target = ctx.day.tasks.find((task) => abilitySkillOf(task) === drill.skill);
+    const target = focusTargetTask(drill);
     return `
-      <div class="card" style="margin-top:12px">
+      <div class="card focus-drill" style="margin-top:12px">
         <div class="article-meta">
           <span class="type-pill">${icon(meta.icon)}${esc(meta.label)}</span>
           <span class="pill">${icon("clock")}${drill.minutes} 分钟</span>
-          ${target ? `<a class="pill" href="#/task/${target.id}">配今天的任务 ${icon("right")}</a>` : ""}
         </div>
         <h2 style="margin-top:8px">${index + 1}. ${esc(drill.title)}</h2>
-        <p class="sub">${esc(drill.why)}</p>
-        <div class="section-label">${icon("compass")} 今日怎么练</div>
-        <ol class="focus-steps">${drill.steps.map((step) => `<li>${esc(step)}</li>`).join("")}</ol>
-        <div class="card blue" style="margin-top:12px">
-          <div class="kicker">TODAY'S WIN</div>
-          <p class="sub" style="margin-top:5px">${esc(drill.win)}</p>
-        </div>
+        ${target ? `<a class="focus-target" href="#/task/${target.id}">
+          <span class="focus-target-ico">${icon(meta.icon)}</span>
+          <span class="focus-target-main"><span class="kicker">具体任务</span><strong>${esc(drill.task?.label || target.title)}</strong><small>${esc(drill.task?.note || "点开做完整题目。")}</small></span>
+          ${icon("right")}
+        </a>` : `<div class="info-note" style="margin-top:10px">${icon("info")} 这轮暂时没有匹配到具体任务，请先看下面的练习方法。</div>`}
+        <details class="fold" style="margin-top:10px">
+          <summary>
+            <span class="fold-ico">${icon("compass")}</span>
+            <span class="fold-main"><span class="fold-title">怎么做</span><span class="fold-desc">${esc(drill.why)}</span></span>
+            ${icon("right", "chev fold-chev")}
+          </summary>
+          <div class="fold-body">
+            <ol class="focus-steps">${drill.steps.map((step) => `<li>${esc(step)}</li>`).join("")}</ol>
+            <div class="card blue" style="margin-top:12px">
+              <div class="kicker">TODAY'S WIN</div>
+              <p class="sub" style="margin-top:5px">${esc(drill.win)}</p>
+            </div>
+          </div>
+        </details>
       </div>`;
   }).join("");
   view.innerHTML = `
@@ -661,7 +689,7 @@ function renderFocus() {
           <span class="pill">${icon("coin")}+10</span>
         </div>
         <h1>8.0 双科加练</h1>
-        <p class="sub">今天用两轮短练加码：${esc(skillNames)}。两轮都做完，再按 App 的顺序做核心任务。</p>
+        <p class="sub">每轮点开一个具体任务；两轮都做完，再回这里领 +10。核心任务优先，时间不够可以不做加练。</p>
       </div>
       ${done ? `<div class="info-note" style="margin-bottom:12px">${icon("check")} 今天已经完成这次 8.0 加练。可以做，但不用重复领金币。</div>` : ""}
       ${cards}
