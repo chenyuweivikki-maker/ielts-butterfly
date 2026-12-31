@@ -1,6 +1,6 @@
 # 雅思神仙 · 90 天雅思备考 PWA
 
-> 一只小蝶，陪你用 90 天：前 5 周主攻听说读，第 36 天起集中写作；第 1 个月只学习，第 30/45/60/75/90 天各一次剑桥真题全真考核；每天 4 个新词 + 1 个写作短语，外加可选的 20 分钟 8.0 加练。  
+> 一只小蝶，陪你用 90 天：前 5 周主攻听说读，第 36 天起集中写作；第 1 个月只学习，第 31/45/59/73/87 天各一次剑桥真题全真考核（都排在周日）；每天 4 个新词 + 1 个写作短语，外加可选的 20 分钟 8.0 加练。  
 > 先做 4 项定位测，再按你的实际起点进入 90 天计划。实考目标 7.5，训练难度按 8.0。专为 iPhone 15 Pro Max 做的单页 PWA：计划、听说读写任务、真题考核、每日做题攻略、机考流程与完整答卷、打卡金币、连续天数、礼物、徽章、Claude AI 老师和通义直接语音对练。
 
 **线上地址**：https://chenyuweivikki-maker.github.io/ielts-butterfly/  
@@ -118,17 +118,17 @@ App 把做题攻略做成了三层：
 |---|---|---|---|
 | 1 · 听说读打底 | Day 1–7 | 先让听、说、读跑起来 | 听/读/说摸底、Part 1、T/F/NG、每日单词 |
 | 2 · 听说读提速 | Day 8–21 | 听力口语成形，阅读跟上 | 听力题型、Part 2/3、阅读定位 |
-| 3 · 听说读收口 | Day 22–35 | 第 30 天第一次全真考核 | 考核前不排整模考；Day 30 剑桥 21 Test 1 |
+| 3 · 听说读收口 | Day 22–35 | 第 31 天第一次全真考核 | 考核前不排整模考；Day 31 剑桥 21 Test 1 |
 | 4 · 写作集中 | Day 36–55 | Task 1 + Task 2 连续写 | 5 种 Task 1、15 篇 Task 2、Day 45 Test 2 |
-| 5 · 全科强化 | Day 56–75 | 双周考核 + 查漏补缺 | Day 60 Test 3、Day 75 Test 4 |
-| 6 · 冲刺收口 | Day 76–90 | 最后两次全真考核 | Day 90 剑桥 20 Test 1 |
+| 5 · 全科强化 | Day 56–75 | 双周考核 + 查漏补缺 | Day 59 Test 3、Day 73 Test 4 |
+| 6 · 冲刺收口 | Day 76–90 | 最后两次全真考核 | Day 87 剑桥 20 Test 1 |
 
-- **第 1 个月不排整模考**：Day 1–29 全是学习任务；Day 30 才开始第一次全真考核。之后每 15 天一次：**Day 30 / 45 / 60 / 75 / 90**。
+- **第 1 个月不排整模考**：Day 1–30 全是学习任务；Day 31 才开始第一次全真考核。之后每两周一次，全部排在周日：**Day 31 / 45 / 59 / 73 / 87**。
 - 全真考核用 **剑桥 21 Test 1–4 + 剑桥 20 Test 1**：听力 + 阅读 + 写作一次做完（175 分钟），再做一组全真口语模考（Part 1–3，20 分钟），最后在 App 里填四项成绩。考核日约 205 分钟，建议放周末或拆成上午/下午。
 - 日常核心多数日子 **60–80 分钟（含每日单词）**，外加两轮 20 分钟 8.0 加练；Day 1 含可选报名约 75 分钟。Day 1–55 主攻听说读，Day 36 起进入写作集中，Day 61 后保持写作 + 口语 + 隔天听读。
 - 每天的任务都写在 App 的「今日任务」里；计划页能看完整 90 天，共 6 个阶段、13 周。
 - 内置 27 个写作任务（16 个 Task 2 + 11 个 Task 1）、8 套听力、4 篇阅读、**29 组口语（含 5 组全真口语模考）**、11 张方法卡、240 个雅思词 + 76 张写作短语/短句卡；计划排入全部 16 个 Task 2 和 5 个 Task 1。
-- **5 个全真考核日**全部标在日历上：Day 30、45、60、75、90。Day 1 的报名任务 `d01-5` 是可选。
+- **5 个全真考核日**全部标在日历上：Day 31、45、59、73、87（都是周日）。Day 1 的报名任务 `d01-5` 是可选。
 - 全书计划共 **306 个任务**；每天都有 1 个单词任务。前 60 天用 240 词 + 76 张写作短语；Day 61–90 是滚动复习（到期卡为主，剩余写作短语继续过）。
 - **顺延**：首页会显示「顺延计划 · 有 N 天没完成」；选一天把它的核心任务变成今天，整个 90 天计划往后推；已完成的定位、任务、金币和打卡不会清空。还没报名时，考试目标日也会一起顺延（可手动取消勾选）。
 
@@ -173,8 +173,8 @@ App 把做题攻略做成了三层：
 
 | 用途 | 资料 | 说明 |
 |---|---|---|
-| 主用真题 | **Cambridge IELTS 21 Academic**（2026 年 7 月出版） | 4 套完整学术类真题；Day 30 / 45 / 60 / 75 使用 Test 1–4 全真考核（听+读+写） |
-| 加练真题 | **Cambridge IELTS 20 Academic**（2025 年 7 月出版） | Day 90 使用 Test 1 作为最后一场全真考核。[购买/查看](https://www.cambridge.org/gb/cambridgeenglish/catalog/cambridge-english-exams-ielts/ielts-20-practice-test) |
+| 主用真题 | **Cambridge IELTS 21 Academic**（2026 年 7 月出版） | 4 套完整学术类真题；Day 31 / 45 / 59 / 73 使用 Test 1–4 全真考核（听+读+写） |
+| 加练真题 | **Cambridge IELTS 20 Academic**（2025 年 7 月出版） | Day 87 使用 Test 1 作为最后一场全真考核。[购买/查看](https://www.cambridge.org/gb/cambridgeenglish/catalog/cambridge-english-exams-ielts/ielts-20-practice-test) |
 | 官方免费 | [British Council Academic 免费练习](https://takeielts.britishcouncil.org/prepare/ielts-free-practice-mock-tests/academic) | 听说读写题型和 Mini Mock |
 | 官方样题 | [IELTS Sample Test Questions](https://ielts.org/take-a-test/preparation-resources/sample-test-questions) | 核对真实题型 |
 | 评分标准 | [British Council: How is IELTS assessed](https://takeielts.britishcouncil.org/results/how-is-ielts-assessed) | 四项 Band descriptors |

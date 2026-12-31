@@ -5,7 +5,7 @@ import { CONTENT } from "./content/index.js";
 export const PHASES = [
   { id: 1, name: "听说读打底", subtitle: "先让听、说、读跑起来", from: 1, to: 7 },
   { id: 2, name: "听说读提速", subtitle: "听力口语成形，阅读跟上", from: 8, to: 21 },
-  { id: 3, name: "听说读收口", subtitle: "第 30 天第一次全真考核", from: 22, to: 35 },
+  { id: 3, name: "听说读收口", subtitle: "第 31 天第一次全真考核", from: 22, to: 35 },
   { id: 4, name: "写作集中", subtitle: "Task 1 + Task 2 连续写", from: 36, to: 55 },
   { id: 5, name: "全科强化", subtitle: "双周考核 + 查漏补缺", from: 56, to: 75 },
   { id: 6, name: "冲刺收口", subtitle: "最后两次全真考核与轻量收口", from: 76, to: 90 }
@@ -16,15 +16,15 @@ export const WEEKS = [
   { id: 2, title: "听说读第一轮", focus: "听力题型 + Part 1/2", from: 8, to: 14 },
   { id: 3, title: "听说读第二轮", focus: "Part 2/3 + 阅读定位", from: 15, to: 21 },
   { id: 4, title: "听说读第三轮", focus: "Part 3/4 + 阅读专项", from: 22, to: 28 },
-  { id: 5, title: "听说读收口 + 第一次考核", focus: "盲听、限时、第 30 天全真考核", from: 29, to: 35 },
+  { id: 5, title: "听说读收口 + 第一次考核", focus: "盲听、限时、第 31 天全真考核", from: 29, to: 35 },
   { id: 6, title: "写作集中：Task 1 + Task 2 起步", focus: "5 种 Task 1 + 审题", from: 36, to: 42 },
   { id: 7, title: "Task 2 连续写", focus: "每天一篇，只改一个重点", from: 43, to: 49 },
   { id: 8, title: "Task 2 收尾 + 第二次考核", focus: "全文 + 第 45 天全真考核", from: 50, to: 56 },
-  { id: 9, title: "全科强化：第三次考核", focus: "第 60 天全真考核 + 全科查漏", from: 57, to: 63 },
+  { id: 9, title: "全科强化：第三次考核", focus: "第 59 天全真考核 + 全科查漏", from: 57, to: 63 },
   { id: 10, title: "全科强化：写作 + 口语", focus: "每天一篇 + 每周口语模考", from: 64, to: 70 },
-  { id: 11, title: "全科强化：第四次考核", focus: "第 75 天全真考核", from: 71, to: 77 },
+  { id: 11, title: "全科强化：第四次考核", focus: "第 73 天全真考核", from: 71, to: 77 },
   { id: 12, title: "冲刺：把错题变分数", focus: "全文重写 + 高频错因", from: 78, to: 84 },
-  { id: 13, title: "最后 6 天 + 第五次考核", focus: "第 90 天终极考核", from: 85, to: 90 }
+  { id: 13, title: "最后 6 天 + 第五次考核", focus: "第 87 天终极考核", from: 85, to: 90 }
 ];
 
 const article = (ref, min) => ({ type: "article", ref, minutes: min });
@@ -239,7 +239,7 @@ const days = [
 
 // ---- 90-day extension ----------------------------------------------------
 // The first 30 days are study-only: no Cambridge mock is scheduled before
-// Day 30. From Day 30 onward there is a full checkpoint every 15 days.
+// Day 31. From Day 31 onward there are five Sunday full checkpoints.
 const revisedDays = [
   { day: 7, week: 1, phase: 1, title: "听力表格 + 阅读定位 + 口语旅行", goal: "把 Part 1 表格、T/F/NG 和旅行题连起来，不急着模考。", tip: "第一周只学方法；把错因写清楚，比早模考更有用。", tasks: [
     words(10), listen("l2", "听力 · Part 1 表格：健身房会员", 25), read("r2", "阅读 · T/F/NG 专项：机器老师", 25), speak("s6", "口语 · Part 1：Travel", 20)
@@ -339,6 +339,22 @@ lateDays.push(checkpointDay(75, 11, 5, "第四次全真考核：剑桥 21 Test 4
 lateDays.push(checkpointDay(90, 13, 6, "第五次全真考核：剑桥 20 Test 1", "m20-1-full", "s29", "90 天最后一场全真考核；听读写和口语按考试来。", "分数只作最后校准；做完按错因轻量复习，别再加新题。"));
 lateDays.sort((a, b) => a.day - b.day);
 days.push(...lateDays);
+
+// Full checkpoints are moved to Sundays so the 205-minute mock does not land on
+// a workday. Day 1-30 is the first study month; Day 31 is the first checkpoint.
+const swapDayPayloads = (first, second) => {
+  const a = days.findIndex((day) => day.day === first);
+  const b = days.findIndex((day) => day.day === second);
+  if (a === -1 || b === -1) throw new Error(`cannot swap day ${first}/${second}`);
+  const firstDay = days[a];
+  const secondDay = days[b];
+  days[a] = { ...secondDay, day: first };
+  days[b] = { ...firstDay, day: second };
+};
+swapDayPayloads(30, 31);
+swapDayPayloads(59, 60);
+swapDayPayloads(73, 75);
+swapDayPayloads(87, 90);
 
 function resolveTitle(task) {
   const c = CONTENT;

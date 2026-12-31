@@ -36,8 +36,8 @@ test("plan has 90 days and 306 tasks, with five full checkpoints and a booking t
   assert.equal(TASKS.length, 306);
   assert.equal(PLAN.filter((d) => d.mock).length, 5);
   assert.equal(PLAN.reduce((sum, d) => sum + d.tasks.length, 0), 306);
-  assert.deepEqual(PLAN.filter((d) => d.mock).map((d) => d.day), [30, 45, 60, 75, 90]);
-  assert.ok(PLAN.filter((d) => d.day < 30).every((d) => !d.mock), "no mock before the first month ends");
+  assert.deepEqual(PLAN.filter((d) => d.mock).map((d) => d.day), [31, 45, 59, 73, 87]);
+  assert.ok(PLAN.filter((d) => d.day <= 30).every((d) => !d.mock), "no mock before the first month ends");
   assert.deepEqual(PLAN.filter((d) => d.mock).map((d) => d.tasks.find((t) => t.type === "mock").ref), ["m21-1-full", "m21-2-full", "m21-3-full", "m21-4-full", "m20-1-full"]);
   assert.equal(PHASES.length, 6);
   assert.equal(WEEKS.length, 13);
