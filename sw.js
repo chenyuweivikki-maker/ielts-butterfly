@@ -1,4 +1,4 @@
-const CACHE_NAME = "ielts-shenxian-v19";
+const CACHE_NAME = "ielts-shenxian-v20";
 const CORE = [
   "./",
   "./index.html",
@@ -10,6 +10,8 @@ const CORE = [
   "./js/core.js",
   "./js/store.js",
   "./js/plan.js",
+  "./js/plan-legacy.js",
+  "./js/words.js",
   "./js/ui.js",
   "./js/charts.js",
   "./js/audio.js",
@@ -20,6 +22,9 @@ const CORE = [
   "./js/content/writing.js",
   "./js/content/speaking.js",
   "./js/content/vocab.js",
+  "./js/content/words.js",
+  "./js/content/words-a.js",
+  "./js/content/words-b.js",
   "./js/content/articles.js",
   "./js/content/mocks.js",
   "./js/content/papers.js",

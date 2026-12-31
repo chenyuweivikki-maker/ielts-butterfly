@@ -35,6 +35,7 @@ export const TYPE_META = {
   writing: { label: "写作", skill: "W", icon: "pen", tone: "amber" },
   speaking: { label: "口语", skill: "S", icon: "mic", tone: "coral" },
   vocab: { label: "语块", skill: "V", icon: "cards", tone: "violet" },
+  words: { label: "单词", skill: "V", icon: "cards", tone: "violet" },
   article: { label: "方法", skill: "G", icon: "compass", tone: "sky" },
   mock: { label: "真题日", skill: "M", icon: "flag", tone: "navy" },
   paper: { label: "纸面练习", skill: "M", icon: "clipboard", tone: "sea" },

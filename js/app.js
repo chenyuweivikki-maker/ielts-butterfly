@@ -127,7 +127,7 @@ function focusTopbar(kicker, title, href, ariaLabel) {
 
 // ---------- home ----------
 
-function homeHero(ctx, state, status, checkedIn, stats, ability) {
+function homeHero(ctx, state, status, checkedIn) {
   const day = ctx.day;
   const first = day.tasks.find((task) => !task.optional && !isTaskDone(task.id));
   const active = ctx.mode === "active";
@@ -149,50 +149,50 @@ function homeHero(ctx, state, status, checkedIn, stats, ability) {
     countLabel = "天前已考试";
   }
   const kicker = ctx.mode === "before"
-    ? "尚未开始 · 60 天雅思计划"
+    ? "尚未开始 · 60 天计划"
     : ctx.mode === "after"
       ? "DAY 60+ · 主计划完成"
       : `DAY ${ctx.dayNo} / 60 · ${phaseOf(ctx.dayNo)?.name || ""}`;
   const title = ctx.mode === "before"
-    ? "先看一眼 60 天飞升路线"
+    ? "先看一眼 60 天路线"
     : ctx.mode === "after"
       ? (ctx.examIn === 0 ? "今天考试，稳住节奏" : "60 天主计划已经走完")
       : (ctx.examIn === 0 ? "今天考试，稳住节奏" : day.title);
-  const desc = ctx.mode === "before"
-    ? `计划从 ${formatShortDate(state.setup.startDate)} 开始。想提前开始，可以把开始日改成今天。`
-    : ctx.mode === "after"
-      ? "接下来不用刷新题：回看错题、写作结构和口语关键词，保持手感。"
-      : day.goal;
   let actions = "";
   if (active) {
     if (first) {
-      actions = `<a class="btn btn-white" href="#/task/${first.id}">${status.done > 0 ? "继续" : "开始"}今天的学习 ${icon("arrow")}</a>`;
+      actions = `<a class="btn btn-white" href="#/task/${first.id}">${status.done > 0 ? "继续" : "开始"} ${icon("arrow")}</a>`;
     } else {
-      actions = `<a class="btn btn-white" href="#/ai">${icon("ai")} 让 AI 老师复盘今天</a><a class="btn btn-ghost" href="#/plan/${ctx.dayNo}">回看任务</a>`;
+      actions = `<a class="btn btn-white" href="#/ai">${icon("ai")} AI 复盘</a><a class="btn btn-ghost" href="#/plan/${ctx.dayNo}">回看</a>`;
     }
   } else if (ctx.mode === "before") {
     actions = `<button class="btn btn-white" type="button" data-start-today>从今天开始 ${icon("arrow")}</button>`;
   } else {
-    actions = `<a class="btn btn-white" href="#/ai">${icon("ai")} 去 AI 老师复盘</a>`;
+    actions = `<a class="btn btn-white" href="#/ai">${icon("ai")} 去复盘</a>`;
   }
-  const progress = active ? `
-    <div class="hero-progress">
-      <div class="bar"><i style="width:${status.total ? Math.round((status.done / status.total) * 100) : 0}%"></i></div>
-      <div class="meta"><span>今日 ${status.done}/${status.total} 项</span><span>${checkedIn ? "已打卡" : status.all ? "今日已完成" : "核心完成即可打卡"}</span></div>
+  const pct = status.total ? Math.round((status.done / status.total) * 100) : 0;
+  const ring = active ? `
+    <div class="today-ring" style="--p:${pct}">
+      <span class="today-ring-label"><strong>${status.done}/${status.total}</strong><small>今日</small></span>
     </div>` : "";
   return `
-    <div class="hero ${allDone ? "done" : ""}">
-      <div class="hero-inner">
-        <div class="hero-kicker">${icon("calendar")} ${esc(kicker)}</div>
-        <div class="hero-count"><strong>${esc(String(countValue))}</strong><span>${esc(countLabel)}</span></div>
-        <div class="hero-title">${esc(title)}</div>
-        <div class="hero-desc">${esc(desc)}</div>
+    <div class="today-card ${allDone ? "done" : ""}">
+      <div class="today-card-top">
+        <span class="today-day">${icon("calendar")} ${esc(kicker)}</span>
+        <span class="today-count">${esc(String(countValue))} ${esc(countLabel)}</span>
+        <button class="today-info" type="button" data-open-day-info aria-label="今日说明">${icon("info")}</button>
+      </div>
+      <div class="today-card-main">
+        ${ring}
+        <div class="today-card-copy">
+          <div class="today-kicker">${active ? "今天的重点" : ctx.mode === "before" ? "准备出发" : "计划完成"}</div>
+          <h2>${esc(title)}</h2>
+        </div>
       </div>
       <div class="hero-actions">${actions}</div>
-      ${progress}
+      ${active ? `<div class="today-status">${checkedIn ? "今天已打卡" : allDone ? "核心完成，可以打卡" : "核心完成即可打卡"}</div>` : ""}
     </div>`;
 }
-
 function bookingBannerHTML(ctx) {
   const state = getState();
   const booking = TASKS.find((task) => task.type === "booking");
@@ -339,6 +339,33 @@ function openHomeToolsSheet(ctx, tip) {
   });
 }
 
+function openDayInfoSheet(ctx) {
+  const state = getState();
+  const ability = getAbility();
+  const day = ctx.day;
+  const strategy = strategyForDay(day, ability);
+  const tip = ctx.examIn === 0
+    ? "今天考试：带齐证件，按平时节奏来，睡够比多背 20 个词重要。"
+    : ctx.mode === "after"
+      ? "主计划结束后，保持听力和口语手感，别在考前一天刷全新模考。"
+      : day.tip;
+  openSheet({
+    title: "今天怎么学",
+    kicker: ctx.mode === "active" ? `DAY ${ctx.dayNo} / 60` : "TODAY",
+    body: `
+      <p class="sub">${esc(formatDateCN(ctx.date))}</p>
+      <div class="info-note" style="margin-top:12px">${icon("target")}<span>${esc(day.goal)}</span></div>
+      <div class="tip" style="margin-top:14px">
+        <img class="tip-butterfly" src="./assets/butterfly.svg" alt="" />
+        <div class="tip-bubble"><span class="tip-label">小蝶提醒</span>${esc(tip)}</div>
+      </div>
+      ${strategy ? `<div class="section-label" style="margin-top:14px">今日攻略</div>
+      <div class="card tight" style="margin-top:6px"><strong>${esc(strategy.title)}</strong><p class="sub" style="margin-top:4px">${esc(strategy.body)}</p></div>` : ""}
+      <div class="task-actions" style="margin-top:14px"><a class="btn btn-soft btn-sm" href="#/plan/${ctx.dayNo}">看完整计划 ${icon("right")}</a></div>
+    `
+  });
+}
+
 function renderHome() {
   const state = getState();
   const ctx = todayContext();
@@ -350,33 +377,9 @@ function renderHome() {
   const active = ctx.mode === "active";
   const shiftLimit = ctx.mode === "active" ? ctx.dayNo - 1 : ctx.mode === "after" ? 60 : 0;
   const missedShiftDays = PLAN.filter((d) => d.day <= shiftLimit && !tasksDoneForDay(d).all);
-  const aiStatus = getAIStatus();
   const focusDrills = focusDrillsFor(ability, ctx.dayNo);
   const focusMinutes = focusDrills.reduce((sum, drill) => sum + drill.minutes, 0);
   const focusDone = Boolean(getFocusLog(ctx.date));
-  const quick = active ? [
-    { label: "今日进度", value: `${status.done}/${status.total}`, small: "项", iconName: "target" },
-    { label: "累计学习", value: String(stats.minutes), small: "分钟", iconName: "clock" },
-    { label: "当前估分", value: band(ability.overall), small: "→ 8.0", iconName: "chart" }
-  ] : [
-    { label: "连续打卡", value: String(stats.streak), small: "天", iconName: "flame" },
-    { label: "累计学习", value: String(stats.minutes), small: "分钟", iconName: "clock" },
-    { label: "当前估分", value: band(ability.overall), small: "→ 8.0", iconName: "chart" }
-  ];
-  const tasksHTML = active ? day.tasks.filter((task) => !task.optional).map((task) => {
-    const done = isTaskDone(task.id);
-    const meta = TYPE_META[task.type] || TYPE_META.article;
-    return `
-      <a class="task-card ${done ? "done" : ""} ${day.mock && !done ? "test-day" : ""}" href="#/task/${task.id}">
-        <span class="task-icon tone-${meta.tone}">${icon(meta.icon)}</span>
-        <span class="task-main">
-          <span class="task-title">${esc(task.title)}</span>
-          <span class="task-meta"><span>${esc(meta.label)}</span><i class="dot"></i><span>${task.minutes} 分钟</span><i class="dot"></i><span>+${task.coins}</span>${task.diagnostic ? `<span class="day-badge">摸底</span>` : ""}${task.optional ? `<span class="day-badge">可选</span>` : ""}${ability.diagnosticsDone && (ability.weakestSkills || [ability.weakest]).includes(abilitySkillOf(task)) ? `<span class="day-badge focus">重点</span>` : ""}</span>
-        </span>
-        <span class="task-status">${done ? icon("check") : ""}</span>
-      </a>`;
-  }).join("") : `<div class="card tight"><p class="sub">${ctx.mode === "before" ? "还没有到开始日。可以先把开始日改成今天，或继续看看计划。" : "主计划已经走完。现在最重要的是回顾错题和保持输出。"}</p></div>`;
-
   const tip = ctx.examIn === 0
     ? "今天考试：带齐证件，按平时节奏来。考前一晚别刷新题，睡够比多背 20 个词重要。"
     : ctx.mode === "before"
@@ -384,66 +387,54 @@ function renderHome() {
       : ctx.mode === "after"
         ? "主计划结束后，保持听力和口语的手感，别在考前一天刷全新模考。"
         : day.tip;
+  const requiredTasks = active ? day.tasks.filter((task) => !task.optional) : [];
+  const unfinished = requiredTasks.filter((task) => !isTaskDone(task.id));
+  const finished = requiredTasks.filter((task) => isTaskDone(task.id));
+  const taskRow = (task, done) => {
+    const meta = TYPE_META[task.type] || TYPE_META.article;
+    return `
+      <a class="lesson-row ${done ? "done" : ""} ${day.mock && !done ? "test-day" : ""}" href="#/task/${task.id}">
+        <span class="task-icon tone-${meta.tone}">${icon(meta.icon)}</span>
+        <span class="lesson-main"><span class="lesson-title">${esc(task.title)}</span><span class="lesson-meta">${esc(meta.label)} · ${task.minutes} 分钟</span></span>
+        <span class="lesson-end">${done ? icon("check") : icon("right")}</span>
+      </a>`;
+  };
+  const taskList = active
+    ? `${unfinished.length ? `<div class="lesson-list">${unfinished.map((task) => taskRow(task, false)).join("")}</div>` : ""}
+       ${finished.length ? `<details class="fold completed-fold">
+         <summary><span class="fold-ico">${icon("check")}</span><span class="fold-main"><span class="fold-title">已完成 ${finished.length} 项</span><span class="fold-desc">点开可以回看</span></span>${icon("right", "chev fold-chev")}</summary>
+         <div class="fold-body"><div class="lesson-list">${finished.map((task) => taskRow(task, true)).join("")}</div></div>
+       </details>` : ""}`
+    : `<div class="card tight"><p class="sub">${ctx.mode === "before" ? "还没有到开始日。可以在设置里把开始日改成今天。" : "主计划已经走完。现在最重要的是回顾错题和保持输出。"}</p></div>`;
+  const boostRows = focusDrills.map((drill) => {
+    const meta = TYPE_META[drill.task?.type] || TYPE_META.article;
+    return `<a class="lesson-row ${focusDone ? "done" : ""}" href="#/focus">
+      <span class="task-icon tone-${meta.tone}">${icon(meta.icon)}</span>
+      <span class="lesson-main"><span class="lesson-title">${esc(drill.task?.label || drill.title)}</span><span class="lesson-meta">${esc(drill.title)} · ${drill.minutes} 分钟</span></span>
+      <span class="lesson-end">${focusDone ? icon("check") : icon("right")}</span>
+    </a>`;
+  }).join("");
 
   view.innerHTML = `
     <header class="topbar">
       <div class="brand">
         <img src="./assets/butterfly.svg" alt="" />
-        <div><div class="brand-name">雅思神仙</div><div class="brand-sub">60 天 · 向 8.0 飞升</div></div>
+        <div class="brand-name">雅思神仙</div>
       </div>
       <div class="top-actions">
         <span class="chip flame" title="连续打卡">${icon("flame")}${stats.streak} 天</span>
         <span class="chip coin" title="金币">${icon("coin")}${state.coins}</span>
-        <a class="icon-btn" href="#/settings" aria-label="设置">${icon("gear")}</a>
+        <button class="icon-btn" type="button" data-open-home-tools aria-label="更多功能">${icon("cards")}</button>
       </div>
     </header>
-    <section class="home-top">
-      <div class="hello">
-        <div class="home-date">${esc(formatDateCN(ctx.date))}</div>
-        <h1 class="home-title">${ctx.mode === "active" ? (status.all ? "今天已经飞过一程了" : status.done ? "继续，飞一点是一点" : "今天也向 8.0 飞一点") : ctx.mode === "before" ? "先看清要飞的方向" : "已经走完 60 天"}</h1>
-      </div>
-    </section>
-    ${homeHero(ctx, state, status, checkedIn, stats, ability)}
-    ${missedShiftDays.length ? `<button class="btn btn-soft btn-block shift-home-btn" type="button" data-open-shift>${icon("calendar")} 顺延计划 · 有 ${missedShiftDays.length} 天没完成</button>` : ""}
-    <div class="quick-strip">
-      ${quick.map((q) => `<div class="quick-item"><div class="q-label">${icon(q.iconName, "sm")}${esc(q.label)}</div><div class="q-val">${esc(q.value)} <small>${esc(q.small)}</small></div></div>`).join("")}
-    </div>
-    <div class="sec-head"><h2>${active || ctx.mode === "before" ? "先做这几件" : "计划收尾"}</h2>${active ? `<a class="sec-link" href="#/plan/${ctx.dayNo}">完整计划 ${icon("right")}</a>` : `<a class="sec-link" href="#/plan/60">回看计划 ${icon("right")}</a>`}</div>
-    <div class="task-list">${tasksHTML}</div>
+    ${homeHero(ctx, state, status, checkedIn)}
+    ${missedShiftDays.length ? `<button class="btn btn-soft btn-sm shift-home-btn" type="button" data-open-shift>${icon("calendar")} 顺延计划 · 有 ${missedShiftDays.length} 天没完成</button>` : ""}
+    <div class="sec-head"><h2>${active || ctx.mode === "before" ? "今天要做" : "计划收尾"}</h2></div>
+    ${taskList}
     ${focusDrills.length ? `
       <div class="sec-head home-boost-head"><h2>有余力再加练</h2><a class="sec-link" href="#/focus">${focusDone ? "已完成" : `${focusMinutes} 分钟 · +10`} ${icon("right")}</a></div>
-      <div class="task-list">
-        ${focusDrills.map((drill) => {
-          const meta = TYPE_META[drill.task?.type] || TYPE_META.article;
-          return `<a class="task-card focus-task-row ${focusDone ? "done" : ""}" href="#/focus">
-            <span class="task-icon tone-${meta.tone}">${icon(meta.icon)}</span>
-            <span class="task-main">
-              <span class="task-title">${esc(drill.task?.label || drill.title)}</span>
-              <span class="task-meta"><span>${esc(drill.title)}</span><i class="dot"></i><span>${drill.minutes} 分钟</span><span class="day-badge focus">加练</span></span>
-            </span>
-            <span class="task-status">${focusDone ? icon("check") : ""}</span>
-          </a>`;
-        }).join("")}
-      </div>
+      <div class="lesson-list">${boostRows}</div>
     ` : ""}
-    <div class="home-tools-label">其他工具</div>
-    <div class="home-tools">
-      <a class="home-tool" href="#/ai">
-        <span class="home-tool-ico">${icon("ai")}</span>
-        <strong>AI 老师</strong>
-        <small>${aiStatus.verified ? "已验证" : aiStatus.ready ? "未验证" : "本地兜底"}</small>
-      </a>
-      <a class="home-tool" href="#/strategies">
-        <span class="home-tool-ico">${icon("compass")}</span>
-        <strong>做题攻略</strong>
-        <small>${STRATEGIES.length} 条</small>
-      </a>
-      <button class="home-tool" type="button" data-open-home-tools>
-        <span class="home-tool-ico">${icon("cards")}</span>
-        <strong>更多</strong>
-        <small>报名 · 资料</small>
-      </button>
-    </div>
   `;
 
   view.querySelector("[data-start-today]")?.addEventListener("click", () => {
@@ -456,6 +447,7 @@ function renderHome() {
     renderRoute();
   });
   view.querySelector("[data-open-shift]")?.addEventListener("click", () => openShiftPlanSheet(missedShiftDays, ctx));
+  view.querySelector("[data-open-day-info]")?.addEventListener("click", () => openDayInfoSheet(ctx));
   view.querySelector("[data-open-home-tools]")?.addEventListener("click", () => openHomeToolsSheet(ctx, tip));
 }
 
@@ -775,34 +767,35 @@ function renderPlan() {
   const totalTasks = TASKS.length;
   const progressPct = totalTasks ? Math.round((stats.tasks / totalTasks) * 100) : 0;
   const currentWeek = weekOf(currentDay);
+  const selectedWeek = weekOf(selected);
   const selectedDay = getDay(selected) || getDay(1);
   const planEnd = dateForPlanDay(60);
-  const bufferDays = diffDays(planEnd, state.setup.examDate);
+  const bufferDays = Math.max(0, diffDays(planEnd, state.setup.examDate) - 1);
   const weeksHTML = WEEKS.map((week) => {
     const days = PLAN.filter((d) => d.day >= week.from && d.day <= week.to);
     const testWeek = days.some((d) => d.mock);
     const current = currentWeek?.id === week.id ? "current" : "";
+    const open = week.id === currentWeek?.id || week.id === selectedWeek?.id;
     return `
-      <section class="week-block ${current} ${testWeek ? "test-week" : ""}">
-        <div class="week-head">
+      <details class="week-block ${current} ${testWeek ? "test-week" : ""}" ${open ? "open" : ""}>
+        <summary class="week-head">
           <div><div class="week-label">WEEK ${week.id}</div><div class="week-title">${esc(week.title)}</div><div class="week-focus">${esc(week.focus)}</div></div>
-        </div>
+          <span class="week-chev">${icon("right")}</span>
+        </summary>
         <div class="day-grid">${days.map((d) => planDayCell(d, ctx, selected, today)).join("")}</div>
-      </section>`;
+      </details>`;
   }).join("");
 
   view.innerHTML = `
     <div class="page-head">
       <div class="kicker">THE 60-DAY ROUTE</div>
       <h1>60 天飞升路线</h1>
-      <p class="sub">目标是 8.0：核心多数日子 55–65 分钟，再加两轮 20 分钟 8.0 双科加练；Day 1 含报名约 75 分钟核心；真题日需要 1.5–2 小时。计划按日历走，漏掉的一天会显示在日历里。</p>
+      <p class="sub">前 5 周主攻听说读，第 36 天起集中写作；每天单词不断。漏掉的一天会显示在日历里。</p>
     </div>
     <div class="plan-summary">
       <div class="plan-top">${icon("compass")} 当前阶段 · ${currentPhase.id} ${esc(currentPhase.name)}</div>
       <h2>${esc(currentPhase.subtitle)}</h2>
       <p class="sub">Day ${currentDay} / 60 · 考试日 ${esc(formatDateLong(state.setup.examDate))} · ${esc(state.setup.examCity || "成都")}</p>
-      <p class="sub">报名截止 ${esc(formatDateLong(state.setup.registrationDeadline))}${bufferDays > 1 ? ` · 计划结束后到考试还有 ${bufferDays} 天（缓冲日 ${formatShortDate(addDays(planEnd, 1))}–${formatShortDate(addDays(state.setup.examDate, -1))}）` : bufferDays === 1 ? " · 考试在计划结束次日" : ""}</p>
-      <div class="phase-pills">${phasePills(currentDay)}</div>
       <div class="plan-progress">
         <div class="bar"><i style="width:${progressPct}%"></i></div>
         <div class="meta"><span>已完成 ${stats.tasks} / ${totalTasks} 个任务</span><span>${progressPct}%</span></div>
@@ -1253,12 +1246,17 @@ function renderMe() {
         <div class="profile-stat"><strong>${stats.minutes}</strong><span>累计 · 分钟</span></div>
         <div class="profile-stat"><strong>${state.coins}</strong><span>金币</span></div>
       </div>
-      <div class="tiny" style="margin-top:11px;line-height:1.6">${esc(state.setup.background)}</div>
-      <div class="tiny" style="margin-top:4px">考试日：${esc(formatDateLong(state.setup.examDate))} · 最高连续 ${stats.best} 天</div>
+      <div class="tiny" style="margin-top:11px">考试日：${esc(formatDateLong(state.setup.examDate))} · 最高连续 ${stats.best} 天</div>
     </div>
 
-    <div class="sec-head"><h2>能力估算</h2><a class="sec-link" href="#/ai">找 AI 老师 ${icon("right")}</a></div>
-    ${abilityCardHTML(ability)}
+    <details class="fold ability-fold">
+      <summary>
+        <span class="fold-ico">${icon("chart")}</span>
+        <span class="fold-main"><span class="fold-title">当前估分 ${band(ability.overall)} → 8.0</span><span class="fold-desc">听 ${band(ability.bands.listening)} · 读 ${band(ability.bands.reading)} · 写 ${band(ability.bands.writing)} · 说 ${band(ability.bands.speaking)}</span></span>
+        ${icon("right", "chev fold-chev")}
+      </summary>
+      <div class="fold-body">${abilityCardHTML(ability)}</div>
+    </details>
 
     <details class="fold">
       <summary>

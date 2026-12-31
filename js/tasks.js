@@ -3,7 +3,8 @@
 import { getTask, getDay, TASKS } from "./plan.js";
 import { CONTENT } from "./content/index.js";
 import {
-  getSubmission, saveSubmission, completeTask, isTaskDone, getState, tasksDoneForDay, syncFocusSkillOrder
+  getSubmission, saveSubmission, completeTask, isTaskDone, getState, tasksDoneForDay, syncFocusSkillOrder,
+  getWordProgress, recordWordReview
 } from "./store.js";
 import {
   TYPE_META, BADGES, wordCount, isAnswerCorrect, correctAnswerText, escapeHTML,
@@ -17,6 +18,7 @@ import { audioPlayerHTML, setupAudioPlayer } from "./audio.js";
 import { setupRecorder } from "./recorder.js";
 import { evaluateWriting, evaluateSpeaking, getAIStatus } from "./ai.js";
 import { STRATEGIES, strategyForTask, strategyGroupOf } from "./content/strategies.js";
+import { buildWordDeck } from "./words.js";
 
 const esc = escapeHTML;
 let cleanups = [];
@@ -823,6 +825,180 @@ function renderSpeaking(root, task, item, submission, done) {
   bindFinish(root, task);
 }
 
+
+// ---------- daily words ----------
+
+function renderWords(root, task, submission, done) {
+  const state = getState();
+  const progress = getWordProgress();
+  const date = todayISO();
+  const deck = buildWordDeck(progress, task.day, date, state.setup.wordStartDay || 1);
+  const queue = [...deck.newCards, ...deck.reviewCards];
+  const total = queue.length;
+  const counts = `${deck.newCards.length} 个新词/短语 + ${deck.reviewCards.length} 个复习`;
+  let revealed = false;
+  let answered = 0;
+
+  const cardFront = (card) => {
+    if (card.kind === "word") {
+      return `<span class="word-kind">单词</span><div class="word-big">${esc(card.word)}<button class="word-speak" type="button" data-word-speak aria-label="朗读">${icon("volume")}</button></div><div class="word-pos">${esc(card.pos || "")}</div><div class="word-phrase-front">${esc(card.phrase)}</div><div class="word-hint">点一下看意思</div>`;
+    }
+    return `<span class="word-kind">写作短语</span><div class="word-big word-big-phrase">${esc(card.phrase)}<button class="word-speak" type="button" data-word-speak aria-label="朗读">${icon("volume")}</button></div><div class="word-hint">点一下看用法</div>`;
+  };
+  const cardBack = (card) => {
+    const head = `${esc(card.kind === "word" ? card.word : card.phrase)}<button class="word-speak" type="button" data-word-speak aria-label="朗读">${icon("volume")}</button>`;
+    if (card.kind === "word") {
+      return `<div class="word-back-title">${head}</div><div class="word-back-pos">${esc(card.pos || "")}</div><div class="word-cn">${esc(card.cn)}</div><div class="word-phrase-back"><span>${esc(card.phrase)}</span><small>${esc(card.phraseCn || "")}</small></div><div class="word-example">${esc(card.example)}</div>${card.exampleCn ? `<div class="word-example-cn">${esc(card.exampleCn)}</div>` : ""}`;
+    }
+    return `<div class="word-back-title word-back-phrase">${head}</div><div class="word-cn">${esc(card.cn)}</div><div class="word-example">${esc(card.example)}</div>`;
+  };
+
+  root.innerHTML = `
+    ${topbar(task, done)}
+    <div class="task-body word-body">
+      ${heading(task, `<p class="sub">4 个新词 + 1 个写作短语；快速过，不用抄写。</p>`)}
+      ${done ? doneBanner() : ""}
+      <div class="word-summary">
+        <span>${icon("cards")}${esc(counts)}</span>
+        <span data-word-left>剩 ${total} 张</span>
+      </div>
+      <div class="word-progress"><i data-word-bar style="width:${total ? 0 : 100}%"></i></div>
+      <div class="word-end" data-word-end ${total ? "hidden" : ""}>
+        <div class="word-end-mark">${icon("check")}</div>
+        <h2>今天的单词过完了</h2>
+        <p class="sub">${esc(counts)} 都过了一遍。</p>
+      </div>
+      <div class="word-stage" data-word-stage ${total ? "" : "hidden"}>
+        <div class="word-card" data-word-card tabindex="0" role="button" aria-label="点一下看意思">
+          <div class="word-face word-front" data-word-front></div>
+          <div class="word-face word-back" data-word-back hidden></div>
+        </div>
+      </div>
+      <div class="word-actions" data-word-actions hidden>
+        <button class="btn btn-secondary btn-word" type="button" data-word-unknown>不认识</button>
+        <button class="btn btn-primary btn-word" type="button" data-word-known>认识</button>
+      </div>
+      <p class="word-swipe-hint" data-word-swipe-hint hidden>左滑不认识 · 右滑认识</p>
+      ${!done ? hiddenFinishSlot(task) : ""}
+    </div>`;
+
+  const stage = root.querySelector("[data-word-stage]");
+  const card = root.querySelector("[data-word-card]");
+  const front = root.querySelector("[data-word-front]");
+  const back = root.querySelector("[data-word-back]");
+  const actions = root.querySelector("[data-word-actions]");
+  const end = root.querySelector("[data-word-end]");
+  const left = root.querySelector("[data-word-left]");
+  const bar = root.querySelector("[data-word-bar]");
+  const finishSlot = root.querySelector("[data-finish-slot]");
+  const swipeHint = root.querySelector("[data-word-swipe-hint]");
+  const unknownBtn = root.querySelector("[data-word-unknown]");
+  const knownBtn = root.querySelector("[data-word-known]");
+
+  const paint = () => {
+    const current = queue[0];
+    if (!current) {
+      if (stage) stage.hidden = true;
+      if (actions) actions.hidden = true;
+      if (end) end.hidden = false;
+      if (swipeHint) swipeHint.hidden = true;
+      if (finishSlot) finishSlot.hidden = Boolean(done);
+      if (left) left.textContent = "剩 0 张";
+      if (bar) bar.style.width = "100%";
+      return;
+    }
+    if (front) { front.innerHTML = cardFront(current); front.hidden = false; }
+    if (back) { back.innerHTML = cardBack(current); back.hidden = true; }
+    if (actions) actions.hidden = true;
+    if (swipeHint) swipeHint.hidden = true;
+    if (end) end.hidden = true;
+    if (left) left.textContent = `剩 ${queue.length} 张`;
+    if (bar) bar.style.width = `${total ? Math.min(100, Math.round((answered / Math.max(1, total)) * 100)) : 100}%`;
+    card?.classList.remove("flipped");
+    revealed = false;
+  };
+
+  const reveal = () => {
+    if (!queue.length || revealed) return;
+    revealed = true;
+    if (front) front.hidden = true;
+    if (back) back.hidden = false;
+    if (actions) actions.hidden = false;
+    if (swipeHint) swipeHint.hidden = false;
+    card?.classList.add("flipped");
+  };
+
+  const answer = (known) => {
+    if (!queue.length || !revealed) return;
+    const current = queue.shift();
+    recordWordReview(current.id, known, date);
+    answered += 1;
+    if (!known && !current._retry) queue.push({ ...current, _retry: true });
+    paint();
+  };
+
+  const speak = () => {
+    const current = queue[0];
+    if (!current) return;
+    const text = current.kind === "word" ? current.word : current.phrase.replace(/\.\.\./g, "");
+    if (!("speechSynthesis" in window)) { toast("这个浏览器暂不支持朗读。"); return; }
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = "en-GB";
+    utterance.rate = 0.94;
+    window.speechSynthesis.speak(utterance);
+  };
+  card?.addEventListener("click", (event) => {
+    if (event.target.closest("[data-word-speak]")) {
+      event.stopPropagation();
+      speak();
+      return;
+    }
+    reveal();
+  });
+  card?.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      reveal();
+    }
+  });
+  knownBtn?.addEventListener("click", () => answer(true));
+  unknownBtn?.addEventListener("click", () => answer(false));
+
+  if (stage) {
+    let startX = null;
+    let dragged = false;
+    stage.addEventListener("pointerdown", (event) => {
+      if (!revealed) return;
+      startX = event.clientX;
+      dragged = false;
+      stage.setPointerCapture?.(event.pointerId);
+    });
+    stage.addEventListener("pointermove", (event) => {
+      if (startX == null) return;
+      const dx = event.clientX - startX;
+      if (Math.abs(dx) > 10) dragged = true;
+      card.style.transform = `translateX(${dx}px) rotate(${dx / 42}deg)`;
+    });
+    stage.addEventListener("pointerup", (event) => {
+      if (startX == null) return;
+      const dx = event.clientX - startX;
+      startX = null;
+      card.style.transform = "";
+      if (dx > 70) answer(true);
+      else if (dx < -70) answer(false);
+      else if (dragged) paint();
+    });
+    stage.addEventListener("pointercancel", () => {
+      startX = null;
+      if (card) card.style.transform = "";
+    });
+  }
+
+  paint();
+  bindFinish(root, task);
+}
+
 // ---------- vocabulary ----------
 
 function shuffle(list) {
@@ -1203,6 +1379,10 @@ export function renderTask(root, taskId) {
   }
   const submission = getSubmission(taskId);
   const done = isTaskDone(taskId);
+  if (task.type === "words") {
+    renderWords(root, task, submission, done);
+    return;
+  }
   const map = { listening: "listening", reading: "reading", writing: "writing", speaking: "speaking", vocab: "vocab", article: "articles", mock: "mocks", paper: "papers", booking: "booking" };
   const content = CONTENT[map[task.type]]?.[task.ref];
   if (!content) {

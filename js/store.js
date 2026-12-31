@@ -2,6 +2,7 @@
 import {
   PLAN, TASKS, TASKS_BY_ID, getDay, getTask, setFocusSkillOrder
 } from "./plan.js";
+import { LEGACY_TASK_MAP } from "./plan-legacy.js";
 import {
   CHECKIN_BONUS, MILESTONES, TARGET_SUM, TARGET_OVERALL, TARGET_COMBO,
   INITIAL_BASELINE, EXAM_DEFAULTS, addDays, diffDays, todayISO, listeningBand, readingBand,
@@ -32,7 +33,9 @@ function createDefaultState(now = todayISO()) {
       targetOverall: TARGET_OVERALL,
       goalMinutes: 60,
       baseline: { ...INITIAL_BASELINE },
-      background: "专八 60 分 · 四六级 500+ · 发音尚可但很少开口 · 听力久未练 · 阅读写作相对强、但久未系统学雅思"
+      background: "专八 60 分 · 四六级 500+ · 发音尚可但很少开口 · 听力久未练 · 阅读写作相对强、但久未系统学雅思",
+      planVersion: 2,
+      wordStartDay: 1
     },
     settings: {
       ai: {
@@ -63,6 +66,7 @@ function createDefaultState(now = todayISO()) {
     aiReports: {},
     reflections: {},
     focusLog: {},
+    wordProgress: {},
     answerSheet: {
       listening: Array(40).fill(""),
       reading: Array(40).fill(""),
@@ -85,7 +89,68 @@ function mergeDeep(base, saved) {
   return saved === undefined ? base : saved;
 }
 
+function dayOfTaskId(id) {
+  const match = /^d(\d+)-/.exec(String(id || ""));
+  return match ? Number(match[1]) : 0;
+}
+
+function buildTaskIndexes() {
+  const byDayRef = new Map();
+  const byRef = new Map();
+  for (const task of TASKS) {
+    byDayRef.set(`${task.day}|${task.type}|${task.ref || ""}`, task);
+    if (task.ref) {
+      const key = `${task.type}|${task.ref}`;
+      if (!byRef.has(key)) byRef.set(key, task);
+    }
+  }
+  return { byDayRef, byRef };
+}
+
+function migratePlanTaskIds(merged) {
+  const { byDayRef, byRef } = buildTaskIndexes();
+  const resolved = new Map();
+  const resolve = (id) => {
+    if (resolved.has(id)) return resolved.get(id);
+    const spec = LEGACY_TASK_MAP[id];
+    let target = null;
+    if (spec) {
+      const [type, ref] = spec;
+      const day = dayOfTaskId(id);
+      if (type === "vocab") {
+        target = TASKS.find((task) => task.day === day && task.type === "words") || TASKS.find((task) => task.type === "words");
+      } else {
+        target = byDayRef.get(`${day}|${type}|${ref || ""}`) || byRef.get(`${type}|${ref || ""}`) || null;
+      }
+    }
+    const newId = target ? target.id : (spec ? `legacy:${id}` : null);
+    resolved.set(id, newId);
+    return newId;
+  };
+  const remap = (source) => {
+    const out = {};
+    for (const [id, value] of Object.entries(source || {})) {
+      const next = resolve(id);
+      if (!next) continue;
+      if (!out[next] || (value?.completedAt && !out[next]?.completedAt)) out[next] = value;
+    }
+    return out;
+  };
+  merged.completedTasks = remap(merged.completedTasks);
+  merged.submissions = remap(merged.submissions);
+  const planDay = Math.max(1, Math.min(60, diffDays(merged.setup.startDate, todayISO()) + 1));
+  merged.setup.wordStartDay = planDay;
+  for (let day = 1; day < planDay; day += 1) {
+    const wordTask = TASKS.find((task) => task.day === day && task.type === "words");
+    if (wordTask && !merged.completedTasks[wordTask.id]) {
+      merged.completedTasks[wordTask.id] = { completedAt: nowISO(), coins: 0, legacy: true };
+    }
+  }
+  merged.setup.planVersion = 2;
+}
+
 function normalizeState(saved) {
+  const savedPlanVersion = Number(saved?.setup?.planVersion || 1);
   const base = createDefaultState(saved?.setup?.startDate || todayISO());
   const merged = mergeDeep(base, saved || {});
   merged.version = 1;
@@ -115,6 +180,7 @@ function normalizeState(saved) {
   // Guard against malformed imports.
   merged.completedTasks = merged.completedTasks && typeof merged.completedTasks === "object" ? merged.completedTasks : {};
   merged.submissions = merged.submissions && typeof merged.submissions === "object" ? merged.submissions : {};
+  merged.wordProgress = merged.wordProgress && typeof merged.wordProgress === "object" ? merged.wordProgress : {};
   merged.checkedIn = [...new Set(Array.isArray(merged.checkedIn) ? merged.checkedIn.filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)) : [])].sort();
   merged.checks = merged.checks && typeof merged.checks === "object" ? merged.checks : {};
   merged.coins = Math.max(0, Number(merged.coins) || 0);
@@ -140,6 +206,8 @@ function normalizeState(saved) {
     }
     merged.setup.planDates20261220 = true;
   }
+  if (savedPlanVersion < 2) migratePlanTaskIds(merged);
+  merged.setup.wordStartDay = Math.max(1, Math.min(60, Number(merged.setup.wordStartDay) || 1));
   merged.setup.examCity = String(merged.setup.examCity || EXAM_DEFAULTS.city).trim() || EXAM_DEFAULTS.city;
   if (!/^\d{4}-\d{2}-\d{2}$/.test(merged.setup.registrationDeadline || "")) {
     merged.setup.registrationDeadline = addDays(merged.setup.examDate, -3);
@@ -455,6 +523,30 @@ export function useRepairCard(dateISO = todayISO()) {
   const newBadges = unlockBadges();
   saveState();
   return { ok: true, streak, newBadges };
+}
+
+export function getWordProgress() {
+  return getState().wordProgress || {};
+}
+
+export function recordWordReview(cardId, known, dateISO = todayISO()) {
+  const s = getState();
+  if (!s.wordProgress) s.wordProgress = {};
+  const prev = s.wordProgress[cardId] || { streak: 0, seen: false, lapses: 0 };
+  const intervals = [1, 3, 7, 14, 30];
+  const streak = known ? Math.max(0, Number(prev.streak) || 0) + 1 : 0;
+  const dueDate = addDays(dateISO, known ? intervals[Math.min(Math.max(0, streak - 1), intervals.length - 1)] : 1);
+  s.wordProgress[cardId] = {
+    seen: true,
+    known: Boolean(known),
+    streak,
+    dueDate,
+    lastDate: dateISO,
+    lapses: (Number(prev.lapses) || 0) + (known ? 0 : 1),
+    updatedAt: nowISO()
+  };
+  saveState();
+  return s.wordProgress[cardId];
 }
 
 export function getFocusLog(dateISO = todayISO()) {
@@ -852,6 +944,7 @@ export function getStats() {
     mock: byType("mock"),
     paper: byType("paper"),
     vocab: byType("vocab"),
+    words: byType("words"),
     article: byType("article"),
     bySkill
   };

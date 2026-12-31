@@ -6,10 +6,12 @@ import {
 } from "../js/core.js";
 import { PLAN, TASKS, getDay, setFocusSkillOrder } from "../js/plan.js";
 import { DATA } from "../js/content/index.js";
+import { WORDS, WRITING_PHRASES } from "../js/content/words.js";
+import { buildWordDeck, newCardsForDay } from "../js/words.js";
 import { FOCUS_DRILLS, focusDrillFor, focusDrillsFor } from "../js/content/focus.js";
 import { STRATEGIES, STRATEGY_GROUPS, STRATEGY_SOURCES, strategyForDay, strategyForTask } from "../js/content/strategies.js";
 import { EXAM_KEYS, EXAM_FLOW, EXAM_SOURCES, ANSWER_GROUPS, OFFICIAL_ANSWERS } from "../js/content/exam.js";
-import { initState, getState, replaceState, getAbility, getAnswerSheet, setAnswerSheetAnswer, setWritingAnswer, clearAnswerSheetSection, restorePlacement, tasksDoneForDay, syncTodayCheckin, shiftPlanFromDay, setAISettings, markAIKeyVerified, exportPayload, DEFAULT_AI_PROXY } from "../js/store.js";
+import { initState, getState, replaceState, getAbility, getAnswerSheet, setAnswerSheetAnswer, setWritingAnswer, clearAnswerSheetSection, restorePlacement, tasksDoneForDay, syncTodayCheckin, shiftPlanFromDay, setAISettings, markAIKeyVerified, exportPayload, DEFAULT_AI_PROXY, recordWordReview } from "../js/store.js";
 
 test("overall band follows IELTS rounding", () => {
   assert.equal(overallBand(7.25), 7.5);
@@ -29,11 +31,11 @@ test("listening and academic reading raw score conversion", () => {
   assert.equal(readingBand(23), 6.0);
 });
 
-test("plan has 60 days and 152 tasks, with 10 mock days and a booking task", () => {
+test("plan has 60 days and 186 tasks, with 9 mock days and a booking task", () => {
   assert.equal(PLAN.length, 60);
-  assert.equal(TASKS.length, 152);
-  assert.equal(PLAN.filter((d) => d.mock).length, 10);
-  assert.equal(PLAN.reduce((sum, d) => sum + d.tasks.length, 0), 152);
+  assert.equal(TASKS.length, 186);
+  assert.equal(PLAN.filter((d) => d.mock).length, 9);
+  assert.equal(PLAN.reduce((sum, d) => sum + d.tasks.length, 0), 186);
   const booking = TASKS.find((task) => task.type === "booking");
   assert.ok(booking);
   assert.equal(booking.day, 1);
@@ -44,7 +46,7 @@ test("plan has 60 days and 152 tasks, with 10 mock days and a booking task", () 
 
 test("placement uses four diagnostic tasks from the first two days", () => {
   const diagnostics = TASKS.filter((task) => task.diagnostic);
-  assert.deepEqual(diagnostics.map((task) => task.id), ["d01-2", "d01-3", "d01-4", "d02-1"]);
+  assert.deepEqual(diagnostics.map((task) => task.id), ["d01-2", "d01-3", "d01-4", "d02-2"]);
   assert.deepEqual(diagnostics.map((task) => task.type), ["listening", "reading", "speaking", "writing"]);
   assert.equal(diagnostics.reduce((sum, task) => sum + task.minutes, 0), 90);
 });
@@ -53,13 +55,13 @@ test("placement-driven focus ordering moves weak-skill tasks first without movin
   try {
     setFocusSkillOrder(["speaking", "listening", "reading", "writing"]);
     const day = getDay(1);
-    assert.deepEqual(day.tasks.map((task) => task.type), ["article", "speaking", "listening", "reading", "booking"]);
-    assert.equal(day.tasks[0].ref, "a1");
+    assert.deepEqual(day.tasks.map((task) => task.type), ["words", "speaking", "listening", "reading", "booking"]);
+    assert.equal(day.tasks[0].type, "words");
     assert.equal(day.tasks[1].ref, "s1");
   } finally {
     setFocusSkillOrder(null);
   }
-  assert.deepEqual(getDay(1).tasks.map((task) => task.type), ["article", "listening", "reading", "speaking", "booking"]);
+  assert.deepEqual(getDay(1).tasks.map((task) => task.type), ["words", "listening", "reading", "speaking", "booking"]);
 });
 
 test("optional focus drills have both levels for every skill and follow the weakest skill", () => {
@@ -263,7 +265,7 @@ test("every day has tasks and every resource ref validates", () => {
   for (const day of PLAN) {
     assert.ok(day.tasks.length >= 1, `day ${day.day} has no tasks`);
     assert.ok(day.totalMinutes > 0);
-    assert.ok(day.totalMinutes <= 110);
+    assert.ok(day.totalMinutes <= 130);
   }
   const contentCount = {
     listening: DATA.listening.length, reading: DATA.reading.length, writing: DATA.writing.length,
@@ -397,5 +399,83 @@ test("every 8.0 bonus drill points to a concrete scheduled task", () => {
     assert.ok(drill.task.label && drill.task.note, `${drill.id} should describe the task`);
     const target = TASKS.find((task) => task.type === drill.task.type && task.ref === drill.task.ref);
     assert.ok(target, `${drill.id} target ${drill.task.type}/${drill.task.ref} should be in the plan`);
+  }
+});
+
+
+test("the plan puts listening/speaking/reading first and starts the writing block at day 36", () => {
+  const writing = TASKS.filter((task) => task.type === "writing");
+  const earlyWriting = writing.filter((task) => task.day < 36);
+  assert.deepEqual(earlyWriting.map((task) => task.ref), ["w1"]);
+  assert.ok(writing.filter((task) => task.day >= 36).length >= 20);
+  for (const day of PLAN) assert.equal(day.tasks.filter((task) => task.type === "words").length, 1);
+});
+
+test("the two word batches form 240 unique words plus 76 writing phrase cards", () => {
+  assert.equal(WORDS.length, 240);
+  assert.equal(new Set(WORDS.map((item) => item.id)).size, 240);
+  assert.equal(new Set(WORDS.map((item) => item.word)).size, 240);
+  assert.equal(WRITING_PHRASES.length, 76);
+  assert.ok(WORDS.every((item) => item.word && item.cn && item.phrase && item.example && item.exampleCn));
+  assert.ok(WRITING_PHRASES.some((item) => item.phrase.includes("It is widely argued")));
+  const deck = buildWordDeck({}, 1, "2026-12-31", 1);
+  assert.equal(deck.newCards.length, 5);
+  assert.equal(deck.reviewCards.length, 0);
+  assert.equal(newCardsForDay(1, 1).length, 5);
+  assert.equal(newCardsForDay(60, 1).length, 5);
+});
+
+test("word review intervals grow after known answers and reset after a miss", () => {
+  const original = JSON.parse(JSON.stringify(getState()));
+  try {
+    const next = JSON.parse(JSON.stringify(original));
+    next.wordProgress = {};
+    replaceState(next);
+    recordWordReview("w001", true, "2026-12-31");
+    assert.equal(getState().wordProgress.w001.dueDate, "2027-01-01");
+    recordWordReview("w001", true, "2027-01-01");
+    assert.equal(getState().wordProgress.w001.dueDate, "2027-01-04");
+    recordWordReview("w001", false, "2027-01-04");
+    assert.equal(getState().wordProgress.w001.streak, 0);
+    assert.equal(getState().wordProgress.w001.dueDate, "2027-01-05");
+  } finally {
+    replaceState(original);
+  }
+});
+
+test("old saved task IDs are remapped and past daily-word tasks are filled", () => {
+  const original = JSON.parse(JSON.stringify(getState()));
+  try {
+    const old = JSON.parse(JSON.stringify(original));
+    delete old.setup.planVersion;
+    old.setup.startDate = "2026-12-20";
+    old.setup.examDate = "2027-02-19";
+    old.setup.registrationDeadline = "2027-02-14";
+    old.setup.planDates20261220 = true;
+    old.setup.wordStartDay = undefined;
+    old.completedTasks = {
+      "d01-2": { completedAt: "2026-12-20T08:00:00.000Z", coins: 8 },
+      "d01-3": { completedAt: "2026-12-20T08:00:00.000Z", coins: 10 },
+      "d01-4": { completedAt: "2026-12-20T08:00:00.000Z", coins: 8 },
+      "d02-1": { completedAt: "2026-12-21T08:00:00.000Z", coins: 20 },
+      "d04-2": { completedAt: "2026-12-23T08:00:00.000Z", coins: 15 }
+    };
+    old.submissions = { "d04-2": { type: "writing", ref: "w2", draft: "legacy draft" } };
+    replaceState(old);
+    const next = getState();
+    assert.equal(next.setup.planVersion, 2);
+    assert.equal(next.setup.wordStartDay, 12);
+    assert.equal(next.completedTasks["d01-2"].coins, 8);
+    assert.equal(next.completedTasks["d01-3"].coins, 10);
+    assert.equal(next.completedTasks["d01-4"].coins, 8);
+    assert.ok(next.completedTasks[TASKS.find((t) => t.ref === "w1").id]);
+    assert.ok(next.completedTasks[TASKS.find((t) => t.ref === "w2").id]);
+    assert.equal(next.submissions[TASKS.find((t) => t.ref === "w2").id].draft, "legacy draft");
+    for (let day = 1; day <= 11; day += 1) {
+      const wordTask = TASKS.find((t) => t.day === day && t.type === "words");
+      assert.ok(next.completedTasks[wordTask.id], `day ${day} words should be filled`);
+    }
+  } finally {
+    replaceState(original);
   }
 });
