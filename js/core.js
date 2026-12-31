@@ -1,24 +1,27 @@
 // Pure helpers: dates, IELTS band maths, labels, rewards. No DOM, no storage.
-export const DAY_COUNT = 60;
+export const DAY_COUNT = 90;
 export const CHECKIN_BONUS = 30;
-export const TARGET_OVERALL = 8.0;
+export const TARGET_OVERALL = 8.0; // training standard; exam goal is 7.5
+// Real-exam target: 7.5. The learning plan deliberately trains at 8.0 so the
+// exam target has margin.
+export const EXAM_GOAL_OVERALL = 7.5;
 export const TARGET_SUM = 31.0;
 export const TARGET_COMBO = { listening: 8.0, reading: 8.0, writing: 7.5, speaking: 7.5 };
 export const TARGET_RAW = { listening: "35–36 / 40", reading: "35–36 / 40" };
 
 export const INITIAL_BASELINE = { listening: 6.0, reading: 7.0, writing: 5.5, speaking: 6.5 };
 
-// The user starts the 60-day plan on 2027-01-01 and targets the next IDP
-// Chengdu Wuhou session that preserves the full runway: 2027-03-06.
-// The 60 plan days end on 2027-03-01; 3/2-3/5 are buffer days and 3/6 is the
-// next date after that window. IDP's published deadline convention makes the
-// deadline 2027-03-01 24:00; verify session time and seats in the IDP system.
+// The user starts the 90-day plan on 2027-01-01 and targets the first IDP
+// Chengdu Wuhou session after the full runway: 2027-04-03.
+// Day 90 is 2027-03-31; 4/1-4/2 are buffer days. The real-exam target is 7.5,
+// while all training and mock standards are set at 8.0. IDP April 2027 has
+// test dates throughout the month; verify Chengdu time and seats in IDP.
 export const EXAM_DEFAULTS = {
   city: "成都",
   provider: "IDP",
-  examDate: "2027-03-06",
-  registrationDeadline: "2027-03-01",
-  registrationOpened: "2026-11-24",
+  examDate: "2027-04-03",
+  registrationDeadline: "2027-03-29",
+  registrationOpened: "2026-12-11",
   examType: "IELTS Academic · 机考"
 };
 
@@ -62,8 +65,10 @@ export const MILESTONES = [
   { days: 14, coins: 80, title: "双周稳飞", line: "两周了，你已经在往前飞，而不是原地打转。" },
   { days: 21, coins: 100, title: "习惯成翼", line: "21 天，学习开始变成生活的一部分。" },
   { days: 30, coins: 150, title: "满月蝶舞", line: "一个月。回头看看，你已经飞出去很远。" },
-  { days: 45, coins: 180, title: "冲刺花路", line: "只剩最后两周，保持这个节奏。" },
-  { days: 60, coins: 300, title: "破茧成蝶", line: "60 天走完。接下来去考场，把翅膀展开。" }
+  { days: 45, coins: 180, title: "半程花路", line: "90 天过半。第一轮考核已经给你坐标，继续把弱项往前推。" },
+  { days: 60, coins: 220, title: "三分之二", line: "60 天完成，还剩 30 天；把写作和口语的稳定性拉起来。" },
+  { days: 75, coins: 260, title: "最后十五天", line: "75 天完成。接下来只做少数正确的事，把节奏守住。" },
+  { days: 90, coins: 360, title: "破茧成蝶", line: "90 天走完。按训练标准进考场，实考目标 7.5。" }
 ];
 
 export const BADGES = [
@@ -80,7 +85,8 @@ export const BADGES = [
   { id: "streak-21", name: "习惯成翼", desc: "连续学习 21 天", icon: "flame" },
   { id: "streak-30", name: "满月蝶舞", desc: "连续学习 30 天", icon: "flame" },
   { id: "streak-45", name: "冲刺花路", desc: "连续学习 45 天", icon: "flame" },
-  { id: "streak-60", name: "破茧成蝶", desc: "连续学习 60 天", icon: "flame" }
+  { id: "streak-60", name: "三分之二", desc: "连续学习 60 天", icon: "flame" },
+  { id: "streak-90", name: "破茧成蝶", desc: "连续学习 90 天", icon: "flame" }
 ];
 
 export const WEEKDAYS_CN = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];

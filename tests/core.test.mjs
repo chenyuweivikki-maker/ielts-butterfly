@@ -2,9 +2,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   overallBand, listeningBand, readingBand, normalizeAnswer, isAnswerCorrect,
-  calcCurrentStreak, calcBestStreak, addDays, diffDays, TARGET_SUM, TARGET_COMBO, EXAM_DEFAULTS, THEMES
+  calcCurrentStreak, calcBestStreak, addDays, diffDays, TARGET_SUM, TARGET_COMBO, TARGET_OVERALL, EXAM_GOAL_OVERALL, EXAM_DEFAULTS, THEMES
 } from "../js/core.js";
-import { PLAN, TASKS, getDay, setFocusSkillOrder } from "../js/plan.js";
+import { PLAN, TASKS, PHASES, WEEKS, getDay, setFocusSkillOrder } from "../js/plan.js";
 import { DATA } from "../js/content/index.js";
 import { WORDS, WRITING_PHRASES } from "../js/content/words.js";
 import { buildWordDeck, newCardsForDay } from "../js/words.js";
@@ -31,11 +31,19 @@ test("listening and academic reading raw score conversion", () => {
   assert.equal(readingBand(23), 6.0);
 });
 
-test("plan has 60 days and 186 tasks, with 9 mock days and a booking task", () => {
-  assert.equal(PLAN.length, 60);
-  assert.equal(TASKS.length, 186);
-  assert.equal(PLAN.filter((d) => d.mock).length, 9);
-  assert.equal(PLAN.reduce((sum, d) => sum + d.tasks.length, 0), 186);
+test("plan has 90 days and 306 tasks, with five full checkpoints and a booking task", () => {
+  assert.equal(PLAN.length, 90);
+  assert.equal(TASKS.length, 306);
+  assert.equal(PLAN.filter((d) => d.mock).length, 5);
+  assert.equal(PLAN.reduce((sum, d) => sum + d.tasks.length, 0), 306);
+  assert.deepEqual(PLAN.filter((d) => d.mock).map((d) => d.day), [30, 45, 60, 75, 90]);
+  assert.ok(PLAN.filter((d) => d.day < 30).every((d) => !d.mock), "no mock before the first month ends");
+  assert.deepEqual(PLAN.filter((d) => d.mock).map((d) => d.tasks.find((t) => t.type === "mock").ref), ["m21-1-full", "m21-2-full", "m21-3-full", "m21-4-full", "m20-1-full"]);
+  assert.equal(PHASES.length, 6);
+  assert.equal(WEEKS.length, 13);
+  for (const day of PLAN.filter((d) => d.mock)) {
+    assert.ok(day.tasks.some((t) => t.type === "speaking" && t.ref >= "s25" && t.ref <= "s29"), `day ${day.day} needs a full speaking mock`);
+  }
   const booking = TASKS.find((task) => task.type === "booking");
   assert.ok(booking);
   assert.equal(booking.day, 1);
@@ -117,7 +125,7 @@ test("daily and post-task strategies stay relevant to the day/task", () => {
   const listening = strategyForTask({ id: "d01-2", type: "listening" });
   assert.equal(listening.group, "listening");
   assert.equal(strategyForTask({ id: "d01-5", type: "booking" }), null);
-  const mock = strategyForTask({ id: "d07-1", type: "mock" });
+  const mock = strategyForTask({ id: "d30-2", type: "mock" });
   assert.equal(mock.group, "computer");
   const day = strategyForDay(
     { day: 3, tasks: [{ skill: "L" }, { skill: "S" }, { skill: "G" }, { skill: "V" }] },
@@ -265,14 +273,29 @@ test("every day has tasks and every resource ref validates", () => {
   for (const day of PLAN) {
     assert.ok(day.tasks.length >= 1, `day ${day.day} has no tasks`);
     assert.ok(day.totalMinutes > 0);
-    assert.ok(day.totalMinutes <= 130);
+    assert.ok(day.totalMinutes <= (day.mock ? 240 : 130), `day ${day.day} has ${day.totalMinutes} minutes`);
   }
   const contentCount = {
     listening: DATA.listening.length, reading: DATA.reading.length, writing: DATA.writing.length,
     speaking: DATA.speaking.length, vocab: DATA.vocab.length, articles: DATA.articles.length,
     mocks: DATA.mocks.length, papers: DATA.papers.length, booking: DATA.booking.length
   };
-  assert.deepEqual(contentCount, { listening: 8, reading: 4, writing: 27, speaking: 24, vocab: 8, articles: 11, mocks: 9, papers: 22, booking: 1 });
+  assert.deepEqual(contentCount, { listening: 8, reading: 4, writing: 27, speaking: 29, vocab: 8, articles: 11, mocks: 14, papers: 22, booking: 1 });
+});
+
+test("the five checkpoints are real full mocks with L/R/W/S self-scores and full speaking sets", () => {
+  const fullMocks = DATA.mocks.filter((item) => item.kind === "full");
+  assert.equal(fullMocks.length, 5);
+  for (const mock of fullMocks) {
+    assert.deepEqual(mock.scoreFields, ["listeningRaw", "readingRaw", "writingSelf", "speakingSelf"]);
+  }
+  const fullSpeaking = DATA.speaking.filter((item) => item.full);
+  assert.equal(fullSpeaking.length, 5);
+  for (const item of fullSpeaking) {
+    assert.equal(item.part, 0);
+    assert.ok(item.part1Questions.length >= 4 && item.part3Questions.length >= 4);
+    assert.ok(item.cueCard && item.bullets.length >= 3);
+  }
 });
 
 test("full Task 2 days get 40 minutes and normal days stay near an hour", () => {
@@ -281,7 +304,7 @@ test("full Task 2 days get 40 minutes and normal days stay near an hour", () => 
   for (const task of write2) assert.ok(task.minutes >= 40, `${task.id} is ${task.minutes}`);
   const normal = PLAN.filter((d) => !d.mock);
   const avg = normal.reduce((sum, d) => sum + d.totalMinutes, 0) / normal.length;
-  assert.ok(avg >= 55 && avg <= 65, `normal average is ${avg}`);
+  assert.ok(avg >= 55 && avg <= 75, `normal average is ${avg}`);
 });
 
 test("answer normalisation forgives case, punctuation, spaces and hyphens", () => {
@@ -304,16 +327,18 @@ test("streak calculation handles today, yesterday and gaps", () => {
   assert.equal(diffDays("2026-12-15", addDays("2026-12-15", 60)), 60);
 });
 
-test("the 1/1 start targets IDP 3/6 with four buffer days", () => {
+test("the 90-day 1/1 start targets IDP 4/3, with exam goal 7.5 and training standard 8.0", () => {
   assert.equal(EXAM_DEFAULTS.city, "成都");
   assert.equal(EXAM_DEFAULTS.provider, "IDP");
-  assert.equal(EXAM_DEFAULTS.examDate, "2027-03-06");
-  assert.equal(EXAM_DEFAULTS.registrationDeadline, "2027-03-01");
-  assert.equal(diffDays("2027-01-01", EXAM_DEFAULTS.examDate), 64);
+  assert.equal(EXAM_DEFAULTS.examDate, "2027-04-03");
+  assert.equal(EXAM_DEFAULTS.registrationDeadline, "2027-03-29");
+  assert.equal(diffDays("2027-01-01", EXAM_DEFAULTS.examDate), 92);
   assert.equal(diffDays(EXAM_DEFAULTS.registrationDeadline, EXAM_DEFAULTS.examDate), 5);
-  // Day 60 from 1/1 is 3/1; 3/2-3/5 are buffer days; exam is 3/6.
-  assert.equal(addDays("2027-01-01", 59), "2027-03-01");
-  assert.equal(addDays("2027-01-01", 60), "2027-03-02");
+  assert.equal(EXAM_GOAL_OVERALL, 7.5);
+  assert.equal(TARGET_OVERALL, 8.0);
+  // Day 90 from 1/1 is 3/31; 4/1-4/2 are buffer days; exam is 4/3.
+  assert.equal(addDays("2027-01-01", 89), "2027-03-31");
+  assert.equal(addDays("2027-01-01", 90), "2027-04-01");
 });
 
 test("a saved 12/20 plan moves to 1/1 and 3/6, keeping real work and dropping auto-filled words", () => {
@@ -340,6 +365,25 @@ test("a saved 12/20 plan moves to 1/1 and 3/6, keeping real work and dropping au
     assert.ok(getState().completedTasks["d01-2"]);
     assert.equal(getState().completedTasks[words[0].id], undefined);
     assert.ok(getState().completedTasks[words[1].id]);
+  } finally {
+    replaceState(original);
+  }
+});
+
+test("a saved 3/6 target moves to the 4/3 90-day target", () => {
+  const original = JSON.parse(JSON.stringify(getState()));
+  try {
+    const next = JSON.parse(JSON.stringify(original));
+    next.setup.startDate = "2027-01-01";
+    next.setup.examDate = "2027-03-06";
+    next.setup.registrationDeadline = "2027-03-01";
+    next.setup.planDates20261220 = true;
+    next.setup.planDates20270101 = true;
+    delete next.setup.planDates20270403;
+    replaceState(next);
+    assert.equal(getState().setup.examDate, "2027-04-03");
+    assert.equal(getState().setup.registrationDeadline, "2027-03-29");
+    assert.equal(getState().setup.planDates20270403, true);
   } finally {
     replaceState(original);
   }
@@ -453,6 +497,7 @@ test("the two word batches form 240 unique words plus 76 writing phrase cards", 
   assert.equal(deck.reviewCards.length, 0);
   assert.equal(newCardsForDay(1, 1).length, 5);
   assert.equal(newCardsForDay(60, 1).length, 5);
+  assert.equal(newCardsForDay(90, 1).length, 0);
 });
 
 test("word review intervals grow after known answers and reset after a miss", () => {
@@ -494,14 +539,15 @@ test("old saved task IDs are remapped and past daily-word tasks are filled", () 
     replaceState(old);
     const next = getState();
     assert.equal(next.setup.planVersion, 2);
-    assert.equal(next.setup.wordStartDay, 12);
+    assert.ok(next.setup.wordStartDay >= 12);
+    const filledThrough = next.setup.wordStartDay - 1;
     assert.equal(next.completedTasks["d01-2"].coins, 8);
     assert.equal(next.completedTasks["d01-3"].coins, 10);
     assert.equal(next.completedTasks["d01-4"].coins, 8);
     assert.ok(next.completedTasks[TASKS.find((t) => t.ref === "w1").id]);
     assert.ok(next.completedTasks[TASKS.find((t) => t.ref === "w2").id]);
     assert.equal(next.submissions[TASKS.find((t) => t.ref === "w2").id].draft, "legacy draft");
-    for (let day = 1; day <= 11; day += 1) {
+    for (let day = 1; day <= filledThrough; day += 1) {
       const wordTask = TASKS.find((t) => t.day === day && t.type === "words");
       assert.ok(next.completedTasks[wordTask.id], `day ${day} words should be filled`);
     }

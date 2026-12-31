@@ -8,7 +8,7 @@ import {
 } from "./store.js";
 import {
   TYPE_META, BADGES, wordCount, isAnswerCorrect, correctAnswerText, escapeHTML,
-  listeningBand, readingBand, formatDateLong, formatShortDate, diffDays, todayISO, addDays
+  listeningBand, readingBand, overallBand, EXAM_GOAL_OVERALL, formatDateLong, formatShortDate, diffDays, todayISO, addDays
 } from "./core.js";
 import {
   icon, toast, openSheet, feedbackHTML, playChime
@@ -80,7 +80,7 @@ function topbar(task, done) {
 }
 
 function doneBanner() {
-  return `<div class="info-note" style="display:flex;gap:8px;align-items:flex-start;margin-bottom:12px">${icon("check")}<span>已计入 60 天计划，金币已到账。你随时可以回来复习。</span></div>`;
+  return `<div class="info-note" style="display:flex;gap:8px;align-items:flex-start;margin-bottom:12px">${icon("check")}<span>已计入 90 天计划，金币已到账。你随时可以回来复习。</span></div>`;
 }
 
 function heading(task, metaRows = "") {
@@ -200,7 +200,7 @@ function showCelebration(result, task) {
   const day = getDay(task.day);
   const doneCount = tasksDoneForDay(task.day);
   const mainGift = gifts[gifts.length - 1];
-  const title = checkin.streak >= 60 ? "60 天，破茧成蝶了" : checkin.streak === 1 ? "第一片花瓣" : "今日打卡成功";
+  const title = checkin.streak >= 90 ? "90 天，破茧成蝶了" : checkin.streak === 1 ? "第一片花瓣" : "今日打卡成功";
   const subtitle = mainGift?.line || "今天的小蝶，又往前飞了一点。";
   const root = document.getElementById("celebration-root");
   const showPlacement = Boolean(task.diagnostic && !diagnosticsPending());
@@ -689,7 +689,24 @@ function renderWriting(root, task, content, submission, done) {
 
 // ---------- speaking ----------
 
+function questionListHTML(questions = []) {
+  return `<div class="question-list">${questions.map((question, index) => `<div class="question-item"><span class="qn">${index + 1}</span><span>${esc(question)}</span></div>`).join("")}</div>`;
+}
+
 function cuesHTML(item) {
+  if (item.part === 0) {
+    return `<div class="full-speaking-cues">
+      <div class="section-label">Part 1 · 访谈</div>
+      ${questionListHTML(item.part1Questions)}
+      <div class="section-label" style="margin-top:15px">Part 2 · 个人陈述</div>
+      <div class="cue-card">
+        <div class="cue-title">${esc(item.cueCard)}</div>
+        <ul>${(item.bullets || []).map((point) => `<li>${esc(point)}</li>`).join("")}</ul>
+      </div>
+      <div class="section-label" style="margin-top:15px">Part 3 · 讨论</div>
+      ${questionListHTML(item.part3Questions)}
+    </div>`;
+  }
   if (item.part === 2) {
     return `
       <div class="cue-card">
@@ -697,7 +714,7 @@ function cuesHTML(item) {
         <ul>${(item.bullets || []).map((point) => `<li>${esc(point)}</li>`).join("")}</ul>
       </div>`;
   }
-  return `<div class="question-list">${(item.questions || []).map((question, index) => `<div class="question-item"><span class="qn">${index + 1}</span><span>${esc(question)}</span></div>`).join("")}</div>`;
+  return questionListHTML(item.questions);
 }
 
 function speakingGuideHTML(item) {
@@ -706,7 +723,7 @@ function speakingGuideHTML(item) {
       <summary>这一题怎么说（点击展开）</summary>
       <p>${esc(item.guide || "")}</p>
       <div class="chip-row" style="margin-top:9px">${(item.phrases || []).map((p) => `<span class="pill">${esc(p)}</span>`).join("")}</div>
-      <p style="margin-top:9px">准备 ${item.prepSeconds} 秒 · 回答约 ${Math.round(item.speakSeconds)} 秒。录音只在本页可回听，AI 只读你的转写。</p>
+      <p style="margin-top:9px">${item.part === 0 ? "按 Part 1 → Part 2 → Part 3 顺序完成；Part 2 自己计时 1 分钟准备、2 分钟回答。全程约 11–14 分钟。" : `准备 ${item.prepSeconds} 秒 · 回答约 ${Math.round(item.speakSeconds)} 秒。`}录音只在本页可回听，AI 只读你的转写。</p>
     </details>`;
 }
 
@@ -726,7 +743,7 @@ function renderSpeaking(root, task, item, submission, done) {
   root.innerHTML = `
     ${topbar(task, done)}
     <div class="task-body">
-      ${heading(task, `<p class="sub">Part ${item.part} · ${esc(item.title)}${item.part === 2 ? " · 1 分钟准备 / 2 分钟回答" : " · 每题 20–40 秒"}</p>`)}
+      ${heading(task, `<p class="sub">${item.part === 0 ? "全真口语模考 · Part 1–3 · 约 11–14 分钟" : `Part ${item.part} · ${esc(item.title)}${item.part === 2 ? " · 1 分钟准备 / 2 分钟回答" : " · 每题 20–40 秒"}`}</p>`)}
       ${done ? doneBanner() : ""}
       <div class="stack">
         ${cuesHTML(item)}
@@ -856,7 +873,7 @@ function renderWords(root, task, submission, done) {
   root.innerHTML = `
     ${topbar(task, done)}
     <div class="task-body word-body">
-      ${heading(task, `<p class="sub">4 个新词 + 1 个写作短语；快速过，不用抄写。</p>`)}
+      ${heading(task, `<p class="sub">${deck.newCards.length ? `${deck.newCards.filter((card) => card.kind === "word").length} 个新词${deck.newCards.some((card) => card.kind === "phrase") ? " + 1 个写作短语" : ""}；快速过，不用抄写。` : "滚动复习：只过到期卡，快速过。"}</p>`)}
       ${done ? doneBanner() : ""}
       <div class="word-summary">
         <span>${icon("cards")}${esc(counts)}</span>
@@ -1125,15 +1142,17 @@ function renderVocab(root, task, pack, submission, done) {
 // ---------- mock tests ----------
 
 function mockFieldHTML(field, value, readOnly) {
-  if (field === "writingSelf") {
+  if (field === "writingSelf" || field === "speakingSelf") {
+    const isWriting = field === "writingSelf";
+    const label = isWriting ? "写作自评" : "口语自评";
     const options = [4, 4.5, 5, 5.5, 6, 6.5, 7, 7.5, 8, 8.5, 9];
     return `<div class="score-field">
-      <label for="mock-writingSelf">写作自评</label>
-      <select class="text-input" id="mock-writingSelf" data-mock-field="writingSelf" ${readOnly ? "disabled" : ""} style="font-family:var(--font-round);font-size:22px;font-weight:900;padding:0;border:0;background:transparent">
+      <label for="mock-${field}">${label}</label>
+      <select class="text-input" id="mock-${field}" data-mock-field="${field}" ${readOnly ? "disabled" : ""} style="font-family:var(--font-round);font-size:22px;font-weight:900;padding:0;border:0;background:transparent">
         <option value="">选择</option>
         ${options.map((o) => `<option value="${o}" ${Number(value) === o ? "selected" : ""}>${o.toFixed(1)}</option>`).join("")}
       </select>
-      <div class="unit">自评，不计入能力估分</div>
+      <div class="unit">自评，只作记录</div>
     </div>`;
   }
   const label = field === "listeningRaw" ? "听力正确题数" : "阅读正确题数";
@@ -1160,10 +1179,29 @@ function renderMock(root, task, content, submission, done) {
     if (submission.writingSelf !== undefined && submission.writingSelf !== "") {
       pills.push(`写作自评 ${Number(submission.writingSelf).toFixed(1)}`);
     }
+    if (submission.speakingSelf !== undefined && submission.speakingSelf !== "") {
+      pills.push(`口语自评 ${Number(submission.speakingSelf).toFixed(1)}`);
+    }
+    let overallLine = "";
+    if (submission.listeningRaw !== undefined && submission.listeningRaw !== "" && submission.readingRaw !== undefined && submission.readingRaw !== "" && submission.writingSelf !== undefined && submission.writingSelf !== "" && submission.speakingSelf !== undefined && submission.speakingSelf !== "") {
+      const l = listeningBand(submission.listeningRaw);
+      const r = readingBand(submission.readingRaw);
+      const w = Number(submission.writingSelf);
+      const s = Number(submission.speakingSelf);
+      const total = Math.round((l + r + w + s) * 10) / 10;
+      const overall = overallBand((l + r + w + s) / 4);
+      overallLine = `<p class="mock-overall">四科合计 <b>${total.toFixed(1)}</b> → 总分约 <b>${overall.toFixed(1)}</b> · 实考目标 ${EXAM_GOAL_OVERALL.toFixed(1)}</p>`;
+    }
+    const note = content.kind === "w"
+      ? "写作自评只作记录，不计入当前估分；想要更准的写作分，请提交一次写作任务给 AI 精批。"
+      : content.kind === "full"
+        ? "全真考核：听读按剑桥换算；写作/口语为自评，只作本次记录。总分是练习参考，不是官方成绩。"
+        : "听力和阅读的模考分数会更新到能力估分，并标在“我的”里。";
     result = `<div class="mock-result" data-result-anchor>
       <div class="kicker">本次换算</div>
       <div class="bands">${pills.map((p) => `<span class="band-pill">${esc(p)}</span>`).join("")}</div>
-      <p class="tiny" style="margin-top:8px">${content.kind === "w" ? "写作自评只作记录，不计入当前估分；想要更准的写作分，请提交一次写作任务给 AI 精批。" : "听力和阅读的模考分数会更新到能力估分，并标在“我的”里。"}</p>
+      ${overallLine}
+      <p class="tiny" style="margin-top:8px">${note}</p>
     </div>`;
   }
   root.innerHTML = `
@@ -1189,7 +1227,7 @@ function renderMock(root, task, content, submission, done) {
         </div>
         ${!submission ? `<div class="task-actions"><button class="btn btn-primary btn-block" type="button" data-mock-submit>${icon("check")} 记录成绩</button></div>` : ""}
         ${submission && !done ? finishButton(task, "完成本项，领金币") : ""}
-        ${content.kind === "w" ? `<a class="btn btn-secondary btn-sm" href="#/ai">${icon("ai")} 去 AI 老师复盘</a>` : ""}
+        ${(content.kind === "w" || content.kind === "full") ? `<a class="btn btn-secondary btn-sm" href="#/ai">${icon("ai")} 去 AI 老师复盘</a>` : ""}
       </div>
     </div>`;
 
@@ -1198,8 +1236,8 @@ function renderMock(root, task, content, submission, done) {
     for (const field of content.scoreFields) {
       const el = root.querySelector(`[data-mock-field="${field}"]`);
       const raw = el?.value?.trim();
-      if (field === "writingSelf") {
-        if (!raw) { toast("先选择写作自评分数。"); el?.focus(); return; }
+      if (field === "writingSelf" || field === "speakingSelf") {
+        if (!raw) { toast(`先选择${field === "writingSelf" ? "写作" : "口语"}自评分数。`); el?.focus(); return; }
         values[field] = Number(raw);
       } else {
         if (raw === "") { toast("先填写正确题数。"); el?.focus(); return; }
@@ -1285,7 +1323,7 @@ function renderBooking(root, task, content, submission, done) {
   root.innerHTML = `
     ${topbar(task, done)}
     <div class="task-body">
-      ${heading(task, `<p class="sub">IDP 成都武侯 A 类场；报名已开放（${esc(content.registrationOpened)} 起）。报名可选、不急，先按计划学习。${examDate !== "2027-03-06" ? "当前目标日已顺延/改期，下面 3/6 的考位说明不再适用。" : ""}</p>`)}
+      ${heading(task, `<p class="sub">IDP 成都武侯 A 类场；报名已开放（${esc(content.registrationOpened)} 起）。报名可选、不急，先按计划学习。${examDate !== "2027-04-03" ? "当前目标日已顺延/改期，下面 4/3 的考位说明不再适用。" : ""}</p>`)}
       ${done ? doneBanner() : ""}
       <div class="stack">
         <div class="card booking-card">
@@ -1298,7 +1336,7 @@ function renderBooking(root, task, content, submission, done) {
             <div><span>报名状态</span><strong>${esc(deadlineText)}</strong></div>
           </div>
           ${savedLine}
-          ${examDate !== "2027-03-06" ? `<div class="warning-note" style="margin-top:10px">${icon("info")} 当前目标日已改成 ${esc(formatDateLong(examDate))}。请按新日期到 IDP 系统重新确认考位；下面 3/6 的考位说明只对应原目标日。</div>` : ""}
+          ${examDate !== "2027-04-03" ? `<div class="warning-note" style="margin-top:10px">${icon("info")} 当前目标日已改成 ${esc(formatDateLong(examDate))}。请按新日期到 IDP 系统重新确认考位；下面 4/3 的考位说明只对应原目标日。</div>` : ""}
           <div class="info-note" style="margin-top:10px">${icon("info")} ${esc(content.availabilityNote)}</div>
           ${pastDeadline ? `<div class="warning-note" style="margin-top:10px">${icon("info")} 官方报名已经截止。如果系统还允许报，马上试；否则确认是否还能改到后面的场次。</div>` : ""}
         </div>
@@ -1321,7 +1359,7 @@ function renderBooking(root, task, content, submission, done) {
           <div class="section-label">${icon("info")} 官方规则与备选</div>
           <p class="sub">${esc(content.deadlineNote)}</p>
           <p class="sub" style="margin-top:8px">${esc(content.scheduleNote)}</p>
-          <p class="sub" style="margin-top:9px"><b>如果 3/6 没位：</b>优先看 IDP 的 3/7、3/9、3/10 等日期；BC/NEEA 也可以作为备用。</p>
+          <p class="sub" style="margin-top:9px"><b>如果 4/3 没位：</b>优先看 IDP 的 4/4、4/6、4/7 等日期；BC/NEEA 也可以作为备用。</p>
           <div class="pill-wrap" style="margin-top:8px">${fallback}</div>
           <p class="tiny" style="margin-top:8px">以 IDP 报名系统实时考位为准；选考位后请在 30 分钟内完成支付。官方规则与示例可查看 <a href="${esc(content.idpFaqUrl)}" target="_blank" rel="noopener" style="color:var(--blue-deep);font-weight:800">IDP 常见问题</a>。</p>
         </div>
@@ -1333,7 +1371,7 @@ function renderBooking(root, task, content, submission, done) {
           </div>
           <div class="form-field">
             <label for="booking-session">你报的场次</label>
-            <input id="booking-session" type="text" value="${esc(savedSession)}" placeholder="例如：3/6 下午场" ${done ? "readonly" : ""} />
+            <input id="booking-session" type="text" value="${esc(savedSession)}" placeholder="例如：4/3 下午场" ${done ? "readonly" : ""} />
           </div>
           <div class="form-field">
             <label for="booking-regno">报名号（可选）</label>

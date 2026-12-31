@@ -1,6 +1,6 @@
 // Short optional drills. They are picked by the weakest skill and its current
 // gap: "foundation" when the gap is at least 1.0 band, otherwise "refine".
-// They add targeted practice without changing the 60-day core plan.
+// They add targeted practice without changing the 90-day core plan.
 import { LISTENING } from "./listening.js";
 import { READING } from "./reading.js";
 import { WRITING } from "./writing.js";

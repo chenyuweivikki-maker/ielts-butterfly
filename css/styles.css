@@ -1285,3 +1285,8 @@ a.focus-target > .icon { width: 17px; height: 17px; color: var(--blue-deep); fle
 .voice-entry > .icon { width: 18px; height: 18px; color: var(--ink-3); flex: 0 0 auto; }
 @keyframes voicePulse { 0% { transform: scale(.94); opacity: .8; } 70% { transform: scale(1.13); opacity: 0; } 100% { transform: scale(1.13); opacity: 0; } }
 @keyframes voiceBob { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-4px) scale(1.015); } }
+
+.mock-overall { margin: 10px 0 0; padding: 10px 12px; border-radius: 14px; background: var(--blue-wash); color: var(--blue-deep); font-size: 13px; line-height: 1.5; }
+.mock-overall b { font-family: var(--font-round); font-size: 17px; }
+.full-speaking-cues { margin-top: 4px; }
+.full-speaking-cues .question-list, .full-speaking-cues .cue-card { margin-top: 8px; }

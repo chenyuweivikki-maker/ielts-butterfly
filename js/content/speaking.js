@@ -178,4 +178,55 @@ export const SPEAKING = [
     guide: "教育与职业题适合用 “短期 vs 长期” 结构：起薪/稳定 vs 兴趣/成长；然后给条件。",
     phrases: ["Schools tend to focus on exams rather than...", "A degree is no longer a guarantee of...", "Employers increasingly look for...", "There's a trade-off between...", "It's becoming more common to..."]
   }
+  ,
+  {
+    id: "s25", part: 0, full: true, title: "全真口语模考 1", part1Theme: "全真模考",
+    part1Questions: ["Are you working or studying at the moment?", "What do you like most about your job or studies?", "Where are you from?", "What do you do in your free time?", "Do you enjoy travelling?"],
+    cueCard: "Describe a person who has had a positive influence on you.",
+    bullets: ["who the person is", "how you know or knew them", "what qualities they have", "and explain why they influenced you"],
+    part3Questions: ["How important is education for success?", "Do schools prepare young people well for work?", "Should universities focus more on practical skills?", "What skills will be most important in the future?", "Is lifelong learning common in your country?"],
+    prepSeconds: 0, speakSeconds: 600,
+    guide: "按 Part 1 → Part 2 → Part 3 顺序完成。Part 1 每题 2–3 句；Part 2 自己计时 1 分钟准备、2 分钟回答；Part 3 每题 30–45 秒，至少给两个理由或两边看法。全程可以分段录音，最后把完整回答转写后提交。",
+    phrases: ["What I enjoy most is...", "I'd like to talk about...", "A moment that stands out is...", "There's a trade-off between...", "Employers increasingly look for..."]
+  },
+  {
+    id: "s26", part: 0, full: true, title: "全真口语模考 2", part1Theme: "全真模考",
+    part1Questions: ["Do you like travelling?", "What kind of places do you prefer to visit?", "How often do you use the internet?", "What technology could you not live without?", "What kind of food do you enjoy?"],
+    cueCard: "Describe a place you would like to visit again.",
+    bullets: ["where it is", "when you went there", "what you did there", "and explain why you would like to go back"],
+    part3Questions: ["What are the effects of globalisation on local cultures?", "Should governments protect traditional crafts and languages?", "Do you think tourism helps or harms local culture?", "Has globalisation made the world too similar?", "What role should schools play in preserving culture?"],
+    prepSeconds: 0, speakSeconds: 600,
+    guide: "按完整口语考试顺序完成。Part 2 用具体地点和感官细节，不要只列景点；Part 3 用 exchange / adaptation / preservation 这类具体词，少用空泛大词。",
+    phrases: ["I'm drawn to places where...", "What I remember most vividly is...", "It's a complex mix of...", "There's a risk of cultural homogenisation", "The key is whether local communities have a say"]
+  },
+  {
+    id: "s27", part: 0, full: true, title: "全真口语模考 3", part1Theme: "全真模考",
+    part1Questions: ["What do you do in your free time?", "Do you prefer relaxing alone or with friends?", "Have your hobbies changed since you were younger?", "What is the most memorable place you have visited?", "Do you prefer eating at home or eating out?"],
+    cueCard: "Describe an experience that you will never forget.",
+    bullets: ["what happened", "where and when it happened", "who was with you", "and explain why it is unforgettable"],
+    part3Questions: ["Why are lifestyle diseases increasing?", "Should governments regulate unhealthy food and drink?", "How important is mental health education?", "Do fitness apps do more harm than good?", "What is the best way to encourage people to exercise?"],
+    prepSeconds: 0, speakSeconds: 600,
+    guide: "按完整口语考试顺序完成。Part 2 讲清起因—经过—转折—结果；Part 3 的人体健康题不要只讲个人自律，要把环境、食品工业和公共政策纳入。",
+    phrases: ["It all started when...", "What made it unforgettable was...", "It's a combination of individual behaviour and structural factors", "An unhealthy environment makes it hard to...", "Prevention is generally cheaper than treatment"]
+  },
+  {
+    id: "s28", part: 0, full: true, title: "全真口语模考 4", part1Theme: "全真模考",
+    part1Questions: ["What do you like about your hometown?", "Has your hometown changed much in recent years?", "What piece of technology do you use every day?", "What kind of food is popular in your country?", "Do you prefer relaxing alone or with friends?"],
+    cueCard: "Describe an object you use every day.",
+    bullets: ["what the object is", "how long you have had it", "how you use it", "and explain why it is important to you"],
+    part3Questions: ["Does advertising make people buy things they do not need?", "How has social media changed the way people communicate?", "Should there be limits on advertising to children?", "What are the effects of globalisation on local cultures?", "Should governments protect traditional crafts and languages?"],
+    prepSeconds: 0, speakSeconds: 600,
+    guide: "按完整口语考试顺序完成。Part 2 选一个具体的普通物件，讲一个使用场景；Part 3 媒体题把消费者、企业和监管都说到，不要只说 good/bad。",
+    phrases: ["It might sound ordinary, but...", "I use it whenever...", "What makes it special is...", "There's a risk of cultural homogenisation", "The key is whether local communities have a say"]
+  },
+  {
+    id: "s29", part: 0, full: true, title: "全真口语模考 5", part1Theme: "全真模考",
+    part1Questions: ["Are you working or studying at the moment?", "Would you like to live in your hometown in the future?", "How often do you use the internet?", "What kind of places do you prefer to visit?", "What is a skill you would like to learn?"],
+    cueCard: "Describe a skill you would like to learn.",
+    bullets: ["what the skill is", "when you first became interested in it", "how you would learn it", "and explain why this skill is important to you"],
+    part3Questions: ["How well do schools prepare young people for work?", "Should universities focus more on practical skills?", "What skills will be most important in the future?", "Is it better to choose a career based on interest or salary?", "How common is lifelong learning in your country?"],
+    prepSeconds: 0, speakSeconds: 600,
+    guide: "最后一场全真口语模考。按 Part 1 → Part 2 → Part 3 完整做完；Part 3 用“短期 vs 长期”结构，最后给条件或平衡方案。把语速、停顿和眼神稳住。",
+    phrases: ["I've always wanted to learn...", "What I admire most about it is...", "Schools tend to focus on exams rather than...", "There's a trade-off between...", "It's becoming more common to..."]
+  }
 ];

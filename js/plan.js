@@ -1,13 +1,14 @@
-// 60-day IELTS 8.0 plan. Each day has concrete tasks drawn from js/content.
+// 90-day IELTS plan, trained at 8.0 difficulty with a 7.5 exam goal. Each day has concrete tasks drawn from js/content.
 // Normal days: 50–65 minutes. Mock days: 80–110 minutes (put them on a freer day).
 import { CONTENT } from "./content/index.js";
 
 export const PHASES = [
   { id: 1, name: "听说读打底", subtitle: "先让听、说、读跑起来", from: 1, to: 7 },
   { id: 2, name: "听说读提速", subtitle: "听力口语成形，阅读跟上", from: 8, to: 21 },
-  { id: 3, name: "听说读模考", subtitle: "用听读模考找短处", from: 22, to: 35 },
+  { id: 3, name: "听说读收口", subtitle: "第 30 天第一次全真考核", from: 22, to: 35 },
   { id: 4, name: "写作集中", subtitle: "Task 1 + Task 2 连续写", from: 36, to: 55 },
-  { id: 5, name: "全真收口", subtitle: "写作模考与考前收口", from: 56, to: 60 }
+  { id: 5, name: "全科强化", subtitle: "双周考核 + 查漏补缺", from: 56, to: 75 },
+  { id: 6, name: "冲刺收口", subtitle: "最后两次全真考核与轻量收口", from: 76, to: 90 }
 ];
 
 export const WEEKS = [
@@ -15,11 +16,15 @@ export const WEEKS = [
   { id: 2, title: "听说读第一轮", focus: "听力题型 + Part 1/2", from: 8, to: 14 },
   { id: 3, title: "听说读第二轮", focus: "Part 2/3 + 阅读定位", from: 15, to: 21 },
   { id: 4, title: "听说读第三轮", focus: "Part 3/4 + 阅读专项", from: 22, to: 28 },
-  { id: 5, title: "听说读收口", focus: "盲听、限时与口语加速", from: 29, to: 35 },
+  { id: 5, title: "听说读收口 + 第一次考核", focus: "盲听、限时、第 30 天全真考核", from: 29, to: 35 },
   { id: 6, title: "写作集中：Task 1 + Task 2 起步", focus: "5 种 Task 1 + 审题", from: 36, to: 42 },
   { id: 7, title: "Task 2 连续写", focus: "每天一篇，只改一个重点", from: 43, to: 49 },
-  { id: 8, title: "Task 2 收尾 + 写作模考", focus: "全文 + 第一次写作模考", from: 50, to: 56 },
-  { id: 9, title: "全真收口", focus: "写作模考 + 考前轻学", from: 57, to: 60 }
+  { id: 8, title: "Task 2 收尾 + 第二次考核", focus: "全文 + 第 45 天全真考核", from: 50, to: 56 },
+  { id: 9, title: "全科强化：第三次考核", focus: "第 60 天全真考核 + 全科查漏", from: 57, to: 63 },
+  { id: 10, title: "全科强化：写作 + 口语", focus: "每天一篇 + 每周口语模考", from: 64, to: 70 },
+  { id: 11, title: "全科强化：第四次考核", focus: "第 75 天全真考核", from: 71, to: 77 },
+  { id: 12, title: "冲刺：把错题变分数", focus: "全文重写 + 高频错因", from: 78, to: 84 },
+  { id: 13, title: "最后 6 天 + 第五次考核", focus: "第 90 天终极考核", from: 85, to: 90 }
 ];
 
 const article = (ref, min) => ({ type: "article", ref, minutes: min });
@@ -28,7 +33,7 @@ const read = (ref, title, min, extra = {}) => ({ type: "reading", ref, title, mi
 const speak = (ref, title, min, extra = {}) => ({ type: "speaking", ref, title, minutes: min, ...extra });
 const write = (ref, title, min, extra = {}) => ({ type: "writing", ref, title, minutes: min, ...extra });
 const vocab = (ref, min, title = "语块闪卡") => ({ type: "vocab", ref, title, minutes: min });
-const words = (min = 10) => ({ type: "words", title: "雅思单词 · 快速过", minutes: min });
+const words = (min = 10, title = "雅思单词 · 快速过") => ({ type: "words", title, minutes: min });
 const mock = (ref, min) => ({ type: "mock", ref, minutes: min });
 const paper = (ref, min) => ({ type: "paper", ref, minutes: min });
 const booking = (ref, min) => ({ type: "booking", ref, minutes: min, optional: true });
@@ -231,6 +236,110 @@ const days = [
 ];
 
 
+
+// ---- 90-day extension ----------------------------------------------------
+// The first 30 days are study-only: no Cambridge mock is scheduled before
+// Day 30. From Day 30 onward there is a full checkpoint every 15 days.
+const revisedDays = [
+  { day: 7, week: 1, phase: 1, title: "听力表格 + 阅读定位 + 口语旅行", goal: "把 Part 1 表格、T/F/NG 和旅行题连起来，不急着模考。", tip: "第一周只学方法；把错因写清楚，比早模考更有用。", tasks: [
+    words(10), listen("l2", "听力 · Part 1 表格：健身房会员", 25), read("r2", "阅读 · T/F/NG 专项：机器老师", 25), speak("s6", "口语 · Part 1：Travel", 20)
+  ]},
+  { day: 14, week: 2, phase: 2, title: "听力 Part 3 + 阅读标题 + 口语 Part 2 地点", goal: "用 Part 3 单选、段落标题和地点题继续提速。", tip: "听到 but / though 后的评价再选；标题题抓段落主线。", tasks: [
+    words(10), listen("l5", "听力 · Part 3 单选：城市蜜蜂研究", 25), read("r3", "阅读 · 段落标题：睡眠与记忆", 25), speak("s8", "口语 · Part 2：一个想再去的地方", 25)
+  ]},
+  { day: 21, week: 3, phase: 2, title: "Part 3 匹配 + 阅读 Summary + 口语 Part 2 书籍", goal: "把匹配题、Summary 和书籍题连起来。", tip: "Summary 先看词性；Part 2 讲一条完整故事线。", tasks: [
+    words(10), listen("l6", "听力 · Part 3 匹配：演讲反馈", 25), read("r4", "阅读 · Summary + 句尾匹配：Repair Café", 25), speak("s15", "口语 · Part 2：一本影响你的书", 25)
+  ]},
+  { day: 28, week: 4, phase: 3, title: "Part 4 笔记 + 阅读 T/F/NG + 口语技能题", goal: "Part 4 笔记、阅读判断和技能题，为第一次考核做手感。", tip: "Part 4 只记关键词；T/F/NG 只依据原文。", tasks: [
+    words(10), listen("l7", "听力 · Part 4 笔记：城市农业", 25), read("r1", "阅读 · T/F/NG：城市降温", 25), speak("s16", "口语 · Part 2：想学的一项技能", 25)
+  ]},
+  { day: 30, week: 5, phase: 3, title: "第一次全真考核：剑桥 21 Test 1", goal: "第 1 个月学完，听读写一次做完；口语做全真口语模考。", tip: "第一次考核不追求高分；严格计时、不查词，把四个分数和 3 个错因记下来。", mock: true, tasks: [
+    words(10), mock("m21-1-full", 175), speak("s25", "口语 · 第一次全真口语模考", 20)
+  ]},
+  { day: 34, week: 5, phase: 3, title: "Part 4 二刷 + 阅读 T/F/NG + 口语 Part 3 媒体", goal: "考核后的查漏：听力 Part 4、阅读判断和媒体题。", tip: "先看错因再做题，不追求题量。", tasks: [
+    words(10), listen("l8", "听力 · Part 4 笔记：睡眠与记忆", 25), read("r2", "阅读 · T/F/NG 专项：机器老师", 25), speak("s20", "口语 · Part 3：Media & advertising", 25)
+  ]},
+  { day: 45, week: 7, phase: 4, title: "第二次全真考核：剑桥 21 Test 2", goal: "第 1.5 个月考核；听读写一次做完，口语做全真口语模考。", tip: "按考试顺序完成；先记 3 个错因，再进写作重写。", mock: true, tasks: [
+    words(10), mock("m21-2-full", 175), speak("s26", "口语 · 第二次全真口语模考", 20)
+  ]},
+  { day: 56, week: 8, phase: 5, title: "写作重写：Task 2 远程办公", goal: "把之前的 Task 2 在 40 分钟内重写，重点改结构和语法。", tip: "不背旧稿；只保留论点，重写句子。", tasks: [
+    words(10), write("w4", "Task 2 重写 · 远程办公", 40), speak("s17", "口语 · Part 3 复习：科技与教育", 20)
+  ]},
+  { day: 57, week: 9, phase: 5, title: "写作重写：Task 2 青少年犯罪", goal: "40 分钟重写青少年犯罪，练措施与原因对应。", tip: "每个主体段只做一件事；措施必须回应原因。", tasks: [
+    words(10), write("w5", "Task 2 重写 · 青少年犯罪", 40), read("r2", "阅读 · T/F/NG 复习：机器老师", 20)
+  ]},
+  { day: 58, week: 9, phase: 5, title: "写作重写：Task 2 体育赞助", goal: "40 分钟重写体育赞助，练 to what extent。", tip: "焦点是 affects sports，不是广告本身。", tasks: [
+    words(10), write("w7", "Task 2 重写 · 体育赞助", 40), speak("s18", "口语 · Part 3 复习：工作与休闲", 20)
+  ]},
+  { day: 59, week: 9, phase: 5, title: "写作重写：Task 2 国际旅游", goal: "40 分钟重写国际旅游，限定 local communities。", tip: "不要写到全球旅游，只写当地社区。", tasks: [
+    words(10), write("w9", "Task 2 重写 · 旅游对当地社区", 40), listen("l2", "听力 · Part 1 复习：健身房会员", 20)
+  ]},
+  { day: 60, week: 9, phase: 5, title: "第三次全真考核：剑桥 21 Test 3", goal: "第 2 个月收口；听读写和口语都按考试来。", tip: "严格计时；考完先复盘 3 个错因，再进最后 30 天。", mock: true, tasks: [
+    words(10), mock("m21-3-full", 175), speak("s27", "口语 · 第三次全真口语模考", 20)
+  ]}
+];
+for (const revised of revisedDays) {
+  const index = days.findIndex((item) => item.day === revised.day);
+  if (index === -1) throw new Error(`cannot revise missing day ${revised.day}`);
+  days[index] = revised;
+}
+
+const lateStudy = [
+  { day: 61, week: 9, phase: 5, w: "w15", other: { type: "read", ref: "r1", min: 20 }, sp: "s1", spMin: 15 },
+  { day: 62, week: 9, phase: 5, w: "t2", other: { type: "listen", ref: "l1", min: 20 }, sp: "s2", spMin: 15 },
+  { day: 63, week: 9, phase: 5, w: "w16", other: { type: "read", ref: "r2", min: 20 }, sp: "s3", spMin: 15 },
+  { day: 64, week: 10, phase: 5, w: "t3", other: { type: "listen", ref: "l2", min: 20 }, sp: "s4", spMin: 15 },
+  { day: 65, week: 10, phase: 5, w: "w2", other: { type: "read", ref: "r3", min: 20 }, sp: "s5", spMin: 15 },
+  { day: 66, week: 10, phase: 5, w: "t4", other: { type: "listen", ref: "l3", min: 20 }, sp: "s6", spMin: 15 },
+  { day: 67, week: 10, phase: 5, w: "w3", other: null, sp: "s7", spMin: 25 },
+  { day: 68, week: 10, phase: 5, w: "t5", other: { type: "listen", ref: "l6", min: 20 }, sp: "s8", spMin: 25 },
+  { day: 69, week: 10, phase: 5, w: "w8", other: null, sp: "s9", spMin: 25 },
+  { day: 70, week: 10, phase: 5, w: "w10", other: null, sp: "s10", spMin: 25 },
+  { day: 71, week: 11, phase: 5, w: "w6", other: { type: "listen", ref: "l4", min: 20 }, sp: "s11", spMin: 25 },
+  { day: 72, week: 11, phase: 5, w: "w12", other: null, sp: "s12", spMin: 25 },
+  { day: 73, week: 11, phase: 5, w: "w13", other: { type: "listen", ref: "l7", min: 20 }, sp: "s13", spMin: 25 },
+  { day: 74, week: 11, phase: 5, w: "t1", other: { type: "read", ref: "r4", min: 20 }, sp: "s14", spMin: 25 },
+  { day: 76, week: 12, phase: 6, w: "w9", other: null, sp: "s15", spMin: 25 },
+  { day: 77, week: 12, phase: 6, w: "w11", other: null, sp: "s16", spMin: 25 },
+  { day: 78, week: 12, phase: 6, w: "w14", other: { type: "read", ref: "r1", min: 20 }, sp: "s21", spMin: 20 },
+  { day: 79, week: 12, phase: 6, w: "w14", other: { type: "listen", ref: "l5", min: 20 }, sp: "s22", spMin: 20 },
+  { day: 80, week: 12, phase: 6, w: "w2", other: { type: "read", ref: "r4", min: 20 }, sp: "s23", spMin: 20 },
+  { day: 81, week: 12, phase: 6, w: "w8", other: null, sp: "s24", spMin: 20 },
+  { day: 82, week: 12, phase: 6, w: "w16", other: { type: "listen", ref: "l8", min: 20 }, sp: "s1", spMin: 15 },
+  { day: 83, week: 12, phase: 6, w: "w15", other: { type: "read", ref: "r3", min: 20 }, sp: "s2", spMin: 15 },
+  { day: 84, week: 12, phase: 6, w: "w5", other: { type: "listen", ref: "l1", min: 20 }, sp: "s3", spMin: 15 },
+  { day: 85, week: 13, phase: 6, w: "w7", other: null, sp: "s4", spMin: 15 },
+  { day: 86, week: 13, phase: 6, w: "w9", other: { type: "read", ref: "r1", min: 20 }, sp: "s5", spMin: 15 },
+  { day: 87, week: 13, phase: 6, w: "w10", other: { type: "listen", ref: "l2", min: 20 }, sp: "s6", spMin: 15 },
+  { day: 88, week: 13, phase: 6, w: "w11", other: { type: "read", ref: "r2", min: 20 }, sp: "s7", spMin: 20 },
+  { day: 89, week: 13, phase: 6, w: "w13", other: null, sp: "s8", spMin: 20, plan: true }
+];
+const lateTasks = (spec) => {
+  const tasks = [words(10, "雅思单词 · 滚动复习"), write(spec.w, null, spec.plan ? 25 : (CONTENT.writing[spec.w]?.taskType === 2 ? 40 : 30), spec.plan ? { mode: "plan" } : {})];
+  if (spec.other) {
+    tasks.push(spec.other.type === "read" ? read(spec.other.ref, null, spec.other.min) : listen(spec.other.ref, null, spec.other.min));
+  }
+  tasks.push(spec.sp ? speak(spec.sp, null, spec.spMin) : null);
+  if (spec.day === 89) tasks.push(article("a11", 10));
+  return tasks.filter(Boolean);
+};
+const lateDays = lateStudy.map((spec) => ({
+  day: spec.day, week: spec.week, phase: spec.phase,
+  title: spec.plan ? "考前轻量：写作提纲 + 口语热身" : `写作强化：${CONTENT.writing[spec.w]?.title || spec.w}`,
+  goal: spec.plan ? "只看提纲和错题，不刷新题。" : "用完整写作和一项听/读 + 口语，保持 8.0 训练强度。",
+  tip: spec.plan ? "把最后两天留给睡眠和证件。" : "写作先审题，再动笔；听读只看错因，不追求题量。",
+  tasks: lateTasks(spec)
+}));
+const checkpointDay = (day, week, phase, title, mockRef, speakRef, goal, tip) => ({
+  day, week, phase, title, goal, tip, mock: true, tasks: [
+    words(10, "雅思单词 · 滚动复习"), mock(mockRef, 175), speak(speakRef, null, 20)
+  ]
+});
+lateDays.push(checkpointDay(75, 11, 5, "第四次全真考核：剑桥 21 Test 4", "m21-4-full", "s28", "第 2.5 个月考核；剑桥 21 最后一套。", "按考场流程完成；口语做全真口语模考。"));
+lateDays.push(checkpointDay(90, 13, 6, "第五次全真考核：剑桥 20 Test 1", "m20-1-full", "s29", "90 天最后一场全真考核；听读写和口语按考试来。", "分数只作最后校准；做完按错因轻量复习，别再加新题。"));
+lateDays.sort((a, b) => a.day - b.day);
+days.push(...lateDays);
+
 function resolveTitle(task) {
   const c = CONTENT;
   switch (task.type) {
@@ -249,7 +358,7 @@ function resolveTitle(task) {
 }
 
 function validateAndFinalize() {
-  if (days.length !== 60) throw new Error(`plan must have 60 days, got ${days.length}`);
+  if (days.length !== 90) throw new Error(`plan must have 90 days, got ${days.length}`);
   const seen = new Set();
   const out = days.map((d, index) => {
     if (d.day !== index + 1) throw new Error(`day numbering error at ${d.day}`);

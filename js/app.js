@@ -1,4 +1,4 @@
-// 雅思神仙 — shell, home, 60-day plan, AI teacher, profile, settings, resources.
+// 雅思神仙 — shell, home, 90-day plan, AI teacher, profile, settings, resources.
 import {
   initState, getState, exportPayload, importPayload, resetState, updateSetup,
   setAISettings, setRealtimeSettings, setBooleanSetting, equipTheme, buyShopItem, useRepairCard,
@@ -14,7 +14,7 @@ import { focusDrillsFor, FOCUS_DRILLS } from "./content/focus.js";
 import { STRATEGY_GROUPS, STRATEGIES, STRATEGY_SOURCES, strategyForDay, strategyGroupOf } from "./content/strategies.js";
 import { EXAM_SOURCES, EXAM_KEYS, EXAM_FLOW, ANSWER_GROUPS, OFFICIAL_ANSWERS } from "./content/exam.js";
 import {
-  SHOP_ITEMS, THEMES, TARGET_COMBO, TARGET_SUM, TARGET_RAW, SKILL_META, TYPE_META,
+  SHOP_ITEMS, THEMES, TARGET_COMBO, TARGET_SUM, TARGET_RAW, EXAM_GOAL_OVERALL, DAY_COUNT, SKILL_META, TYPE_META,
   WEEKDAYS_CN, parseISO, formatDateCN, formatDateLong, formatShortDate,
   formatMinutes, addDays, diffDays, todayISO, escapeHTML, prettyBand, wordCount
 } from "./core.js";
@@ -150,14 +150,14 @@ function homeHero(ctx, state, status, checkedIn) {
     countLabel = "天前已考试";
   }
   const kicker = ctx.mode === "before"
-    ? "尚未开始 · 60 天计划"
+    ? "尚未开始 · 90 天计划"
     : ctx.mode === "after"
       ? "DAY 60+ · 主计划完成"
-      : `DAY ${ctx.dayNo} / 60 · ${phaseOf(ctx.dayNo)?.name || ""}`;
+      : `DAY ${ctx.dayNo} / 90 · ${phaseOf(ctx.dayNo)?.name || ""}`;
   const title = ctx.mode === "before"
-    ? "先看一眼 60 天路线"
+    ? "先看一眼 90 天路线"
     : ctx.mode === "after"
-      ? (ctx.examIn === 0 ? "今天考试，稳住节奏" : "60 天主计划已经走完")
+      ? (ctx.examIn === 0 ? "今天考试，稳住节奏" : "90 天主计划已经走完")
       : (ctx.examIn === 0 ? "今天考试，稳住节奏" : day.title);
   let actions = "";
   if (active) {
@@ -264,7 +264,7 @@ function openShiftPlanSheet(missedDays, ctx) {
         line += examCheckbox?.checked
           ? `考试目标日变为 ${formatShortDate(newExam)}。`
           : `考试目标日仍是 ${formatShortDate(newExam)}。`;
-        if (!examCheckbox?.checked && newPlanEnd > newExam) line += "注意：顺延后 60 天计划会超过考试目标日。";
+        if (!examCheckbox?.checked && newPlanEnd > newExam) line += "注意：顺延后 90 天计划会超过考试目标日。";
         if (preview) preview.textContent = line;
       };
       sheet.querySelectorAll('input[name="shift-day"]').forEach((input) => input.addEventListener("change", updatePreview));
@@ -353,7 +353,7 @@ function openDayInfoSheet(ctx) {
       : day.tip;
   openSheet({
     title: "今天怎么学",
-    kicker: ctx.mode === "active" ? `DAY ${ctx.dayNo} / 60` : "TODAY",
+    kicker: ctx.mode === "active" ? `DAY ${ctx.dayNo} / 90` : "TODAY",
     body: `
       <p class="sub">${esc(formatDateCN(ctx.date))}</p>
       <div class="info-note" style="margin-top:12px">${icon("target")}<span>${esc(day.goal)}</span></div>
@@ -463,7 +463,7 @@ function diagnosisBannerHTML(ability) {
       <span class="diag-copy">
         <span class="kicker">YOUR STARTING POINT</span>
         <strong>听 ${band(ability.bands.listening)} · 读 ${band(ability.bands.reading)} · 写 ${band(ability.bands.writing)} · 说 ${band(ability.bands.speaking)}</strong>
-        <small>当前总分 ${band(ability.overall)} → 目标 8.0 · 最该先补 ${esc(weakSkillNames(ability))} · 查看定位</small>
+        <small>当前总分 ${band(ability.overall)} → 训练 8.0 / 实考 ${EXAM_GOAL_OVERALL.toFixed(1)} · 最该先补 ${esc(weakSkillNames(ability))} · 查看定位</small>
       </span>
       <span class="diag-go">${icon("right")}</span>
     </a>`;
@@ -482,7 +482,7 @@ function renderPlacement() {
     "【雅思神仙 · 水平定位】",
     `日期：${ctx.date}`,
     `听力 ${band(ability.bands.listening)}｜阅读 ${band(ability.bands.reading)}｜写作 ${band(ability.bands.writing)}｜口语 ${band(ability.bands.speaking)}`,
-    `综合 ${band(ability.overall)}｜目标 8.0${ability.gapOverall > 0 ? `，还差 ${band(ability.gapOverall)}` : "，已达到"}`,
+    `综合 ${band(ability.overall)}｜训练 8.0 / 实考 ${EXAM_GOAL_OVERALL.toFixed(1)}${ability.gapOverall > 0 ? `，距训练线还差 ${band(ability.gapOverall)}` : "，已达到训练线"}`,
     `最该先补：${weakSkillNames(ability)}`,
     "这是练习估分，不是官方成绩。"
   ].join("\n");
@@ -513,17 +513,17 @@ function renderPlacement() {
       <p class="sub" style="margin-top:5px">你的起点已经用四项摸底的实际结果替换了背景预估。之后的今日复盘、能力估算和小蝶老师，都会以这组分数为起点；每天的技能练习会先排你最该补的科目，并列的会同时标「重点」，并生成两轮可选加练（约 20 分钟）。</p>
       <div class="placement-gaps">${gapPills}</div>
       <div class="placement-actions">
-        <a class="btn btn-primary btn-block" href="#/home">进入我的 60 天计划 ${icon("arrow")}</a>
+        <a class="btn btn-primary btn-block" href="#/home">进入我的 90 天计划 ${icon("arrow")}</a>
         <button class="btn btn-secondary btn-sm btn-block" type="button" data-copy-placement>${icon("clipboard")} 复制定位结果</button>
       </div>
-      <p class="tiny" style="margin-top:10px">把定位结果发给我，我会按你的实际四科分数重排 60 天任务表和针对性内容。</p>
+      <p class="tiny" style="margin-top:10px">把定位结果发给我，我会按你的实际四科分数重排 90 天任务表和针对性内容。</p>
     </div>
     <p class="foot-note">四个摸底任务已经计入 Day 1–2 的进度。定位结果只保存在本机；这是练习估分，不是官方成绩。</p>`;
   const introCard = `
     <div class="card blue" style="margin-top:14px">
       <div class="kicker">PLACEMENT FIRST</div>
       <h2 style="margin-top:4px">4 项定位测 · 约 90 分钟</h2>
-      <p class="sub" style="margin-top:4px">听力、阅读、口语、写作各一项，可以分两次做完。先测出真实起点，再进入 60 天计划；全部完成前，不用背景预设分替你估分。</p>
+      <p class="sub" style="margin-top:4px">听力、阅读、口语、写作各一项，可以分两次做完。先测出真实起点，再进入 90 天计划；全部完成前，不用背景预设分替你估分。</p>
       <div class="placement-progress" aria-hidden="true"><i style="width:${tasks.length ? Math.round((doneCount / tasks.length) * 100) : 0}%"></i></div>
       <div class="tiny" style="margin-top:7px">已完成 ${doneCount} / ${tasks.length} · 还差 ${pendingCount} 项</div>
     </div>
@@ -534,13 +534,13 @@ function renderPlacement() {
       <img class="tip-butterfly" src="./assets/butterfly.svg" alt="" />
       <div class="tip-bubble"><span class="tip-label">小蝶老师</span>先做听力和阅读（约 35 分钟），再做口语和写作。写作需要一整块 40 分钟，别拆碎。中途退出没关系，进度会保存。</div>
     </div>
-    <p class="foot-note">测试进度和结果只保存在本机。全部完成后才会出现四科估分和 60 天计划入口。</p>`;
+    <p class="foot-note">测试进度和结果只保存在本机。全部完成后才会出现四科估分和 90 天计划入口。</p>`;
 
   view.innerHTML = `
     <header class="topbar">
       <div class="brand">
         <img src="./assets/butterfly.svg" alt="" />
-        <div><div class="brand-name">雅思神仙</div><div class="brand-sub">60 天 · 向 8.0 飞升</div></div>
+        <div><div class="brand-name">雅思神仙</div><div class="brand-sub">90 天 · 训练 8.0 / 实考 7.5</div></div>
       </div>
       <div class="top-actions">
         <span class="chip flame" title="连续打卡">${icon("flame")}${stats.streak} 天</span>
@@ -689,7 +689,7 @@ function renderFocus() {
       ${done ? `<div class="info-note" style="margin-bottom:12px">${icon("check")} 今天已经完成这次 8.0 加练。可以做，但不用重复领金币。</div>` : ""}
       ${cards}
       ${!done ? `<div class="task-sticky-action"><div class="task-actions"><button class="btn btn-primary btn-block" type="button" data-complete-focus>${icon("check")} 完成 8.0 加练 +10 金币</button></div></div>` : ""}
-      <p class="foot-note">这是 8.0 目标的额外加练（每天两轮，共 ${total} 分钟），不替代 60 天核心任务，也不影响打卡。目标 8.0 建议每天完成；时间不够时优先完成核心任务。</p>
+      <p class="foot-note">这是 8.0 训练线的额外加练（每天两轮，共 ${total} 分钟），不替代 90 天核心任务，也不影响打卡。训练线 8.0 建议每天完成；时间不够时优先完成核心任务。</p>
     </div>`;
   view.querySelector("[data-complete-focus]")?.addEventListener("click", () => {
     const res = completeFocus(ctx.date, drills.map((drill) => drill.id));
@@ -741,7 +741,7 @@ function planDetail(day, ctx, state, today) {
     <div class="day-detail" id="plan-detail">
       <div class="dd-top">
         <div>
-          <div class="article-meta"><span class="kicker">DAY ${day.day} / 60</span>${day.mock ? `<span class="day-badge">${icon("flag")}真题日</span>` : ""}</div>
+          <div class="article-meta"><span class="kicker">DAY ${day.day} / 90</span>${day.mock ? `<span class="day-badge">${icon("flag")}真题日</span>` : ""}</div>
           <h3>${esc(day.title)}</h3>
           <div class="goal">${esc(day.goal)}</div>
         </div>
@@ -763,7 +763,7 @@ function renderPlan() {
   const ability = getAbility();
   const today = ctx.date;
   const currentDay = ctx.mode === "active" ? ctx.dayNo : ctx.mode === "after" ? 60 : 1;
-  const selected = Math.min(60, Math.max(1, Number(route.param) || currentDay));
+  const selected = Math.min(DAY_COUNT, Math.max(1, Number(route.param) || currentDay));
   const stats = getStats();
   const currentPhase = phaseOf(currentDay) || PHASES[0];
   const totalTasks = TASKS.length;
@@ -790,21 +790,21 @@ function renderPlan() {
 
   view.innerHTML = `
     <div class="page-head">
-      <div class="kicker">THE 60-DAY ROUTE</div>
-      <h1>60 天飞升路线</h1>
+      <div class="kicker">THE 90-DAY ROUTE</div>
+      <h1>90 天飞升路线</h1>
       <p class="sub">前 5 周主攻听说读，第 36 天起集中写作；每天单词不断。漏掉的一天会显示在日历里。</p>
     </div>
     <div class="plan-summary">
       <div class="plan-top">${icon("compass")} 当前阶段 · ${currentPhase.id} ${esc(currentPhase.name)}</div>
       <h2>${esc(currentPhase.subtitle)}</h2>
-      <p class="sub">Day ${currentDay} / 60 · 考试日 ${esc(formatDateLong(state.setup.examDate))} · ${esc(state.setup.examCity || "成都")}</p>
+      <p class="sub">Day ${currentDay} / 90 · 考试日 ${esc(formatDateLong(state.setup.examDate))} · ${esc(state.setup.examCity || "成都")}</p>
       <div class="plan-progress">
         <div class="bar"><i style="width:${progressPct}%"></i></div>
         <div class="meta"><span>已完成 ${stats.tasks} / ${totalTasks} 个任务</span><span>${progressPct}%</span></div>
       </div>
     </div>
     ${planDetail(selectedDay, ctx, state, today)}
-    <div class="sec-head"><h2>9 周路线</h2><span class="sec-link-group"><a class="sec-link" href="#/exam">机考流程</a><a class="sec-link" href="#/resources">资料与真题 ${icon("right")}</a></span></div>
+    <div class="sec-head"><h2>13 周路线</h2><span class="sec-link-group"><a class="sec-link" href="#/exam">机考流程</a><a class="sec-link" href="#/resources">资料与真题 ${icon("right")}</a></span></div>
     ${weeksHTML}
     <p class="foot-note">Day 7/14/21/28/35/49/56 是听力阅读、写作口语的真题日；可拆成两天，或调到周末。第 58/59 天是加练和终局模考。</p>
   `;
@@ -1163,10 +1163,10 @@ function abilityCardHTML(ability) {
       <div class="ability-head">
         <div>
           <div class="kicker">CURRENT ESTIMATE</div>
-          <h2 style="margin-top:3px">离 8.0 还有多远</h2>
+          <h2 style="margin-top:3px">离训练线 8.0 还有多远</h2>
           <p class="sub" style="margin-top:4px">四科合计 ${ability.sum.toFixed(1)} / ${TARGET_SUM.toFixed(1)}${ability.gapSum > 0 ? ` · 还差 ${ability.gapSum.toFixed(1)}` : " · 已达到合计目标"}。</p>
         </div>
-        <div class="ability-overall"><strong>${band(ability.overall)}</strong><span>目标 8.0</span></div>
+        <div class="ability-overall"><strong>${band(ability.overall)}</strong><span>训练 8.0</span></div>
       </div>
       <div class="ability-rows">${rows}</div>
       <div class="target-combo">
@@ -1243,9 +1243,9 @@ function renderMe() {
       <div class="profile-hero">
         <div class="avatar"><img src="./assets/butterfly.svg" alt="" /></div>
         <div class="grow">
-          <div class="kicker">60-DAY IMMORTAL</div>
+          <div class="kicker">90-DAY IMMORTAL</div>
           <h2>备考中的你</h2>
-          <p class="sub">Day ${esc(String(dayLabel))} / 60 · 目标 8.0</p>
+          <p class="sub">Day ${esc(String(dayLabel))} / 90 · 训练 8.0 / 实考 7.5</p>
         </div>
       </div>
       <div class="profile-stats">
@@ -1377,14 +1377,14 @@ function renderSettings() {
       <div class="stack">
         <section class="card settings-form">
           <h3>学习节奏</h3>
-          <p class="desc">目标总分固定为 8.0。开始日会重排 60 天的日期；已完成的任务不会因此重置。</p>
+          <p class="desc">训练按 8.0 标准，实考目标 ${EXAM_GOAL_OVERALL.toFixed(1)}。开始日会重排 90 天的日期；已完成的任务不会因此重置。</p>
           <div class="form-grid" style="margin-top:11px">
             <div class="form-field"><label for="set-start">开始日期</label><input id="set-start" type="date" value="${esc(state.setup.startDate)}" /></div>
             <div class="form-field"><label for="set-exam">考试日期</label><input id="set-exam" type="date" value="${esc(state.setup.examDate)}" /></div>
             <div class="form-field"><label for="set-exam-city">考试城市</label><input id="set-exam-city" type="text" value="${esc(state.setup.examCity || "")}" placeholder="成都" autocomplete="off" /></div>
             <div class="form-field"><label for="set-reg-deadline">报名截止日</label><input id="set-reg-deadline" type="date" value="${esc(state.setup.registrationDeadline || "")}" /></div>
           </div>
-          <p class="hint">当前目标是 <b>IDP</b> 的 2027-03-06（周六）成都武侯 A 类场，具体时段以系统为准；60 天计划到 3/1，3/2–3/5 留作缓冲；按官方规则最晚约 <b>3/1 24:00</b> 报名（以系统为准）。你还没报名，可以按自己的节奏稍后再报；使用顺延时考试目标日会跟着调整。改考试日时请同步改报名截止日。 <a href="${esc(bookingInfo?.idpDatesUrl || "https://www.idpielts.cn/")}" target="_blank" rel="noopener" style="color:var(--blue-deep);font-weight:800">打开 IDP 成都 A 类考位</a></p>
+          <p class="hint">当前目标是 <b>IDP</b> 的 2027-04-03（周六）成都武侯 A 类场，具体时段以系统为准；90 天计划到 3/31，4/1–4/2 留作缓冲；按官方规则最晚约 <b>3/29 24:00</b> 报名（以系统为准）。实考目标 7.5，训练按 8.0。你还没报名，可以按自己的节奏稍后再报；使用顺延时考试目标日会跟着调整。改考试日时请同步改报名截止日。 <a href="${esc(bookingInfo?.idpDatesUrl || "https://www.idpielts.cn/")}" target="_blank" rel="noopener" style="color:var(--blue-deep);font-weight:800">打开 IDP 成都 A 类考位</a></p>
           <div class="form-field">
             <label for="set-goal">每日核心时长</label>
             <select id="set-goal">${[30, 45, 60, 75, 90, 120].map((n) => `<option value="${n}" ${Number(state.setup.goalMinutes) === n ? "selected" : ""}>${n} 分钟</option>`).join("")}</select>
@@ -1523,11 +1523,11 @@ function renderSettings() {
         <details class="fold">
           <summary>
             <span class="fold-ico">${icon("info")}</span>
-            <span class="fold-main"><span class="fold-title">关于</span><span class="fold-desc">雅思神仙 · 60 天计划</span></span>
+            <span class="fold-main"><span class="fold-title">关于</span><span class="fold-desc">雅思神仙 · 90 天计划</span></span>
             ${icon("right", "chev fold-chev")}
           </summary>
           <div class="fold-body">
-          <p class="desc">雅思神仙 · 自用的 60 天雅思备考 PWA。App 内练习为原创仿真题，真题请购买剑桥雅思 21/20 并使用纸质书。AI 评分是练习参考，不是官方成绩。</p>
+          <p class="desc">雅思神仙 · 自用的 90 天雅思备考 PWA。App 内练习为原创仿真题，真题请购买剑桥雅思 21/20 并使用纸质书。AI 评分是练习参考，不是官方成绩。</p>
           <div class="data-actions" style="margin-top:10px">
             <a class="btn btn-soft btn-sm" href="#/resources">${icon("book")} 资料与真题</a>
             <a class="btn btn-secondary btn-sm" href="#/ai">${icon("ai")} AI 老师</a>
@@ -1669,7 +1669,7 @@ function renderSettings() {
     if (!ok) return;
     resetState();
     applyTheme();
-    toast("已清空。先做 4 项定位测，再重新开始 60 天计划。");
+    toast("已清空。先做 4 项定位测，再重新开始 90 天计划。");
     location.hash = "#/placement";
   });
 }
@@ -1685,7 +1685,7 @@ function examSourceLinks(ids = []) {
 function examTargetHTML() {
   const state = getState();
   const booking = DATA.booking?.[0];
-  const isDefault = state.setup.examDate === "2027-03-06" && state.setup.examCity === "成都";
+  const isDefault = state.setup.examDate === "2027-04-03" && state.setup.examCity === "成都";
   const bookingTask = TASKS.find((task) => task.type === "booking");
   const bookingDone = bookingTask ? isTaskDone(bookingTask.id) : false;
   const daysLeft = diffDays(todayISO(), state.setup.examDate);
@@ -2335,8 +2335,8 @@ function bindVoicePage(rt) {
 
 function updateDocumentTitle(name) {
   const titles = {
-    home: "雅思神仙 · 60 天雅思备考",
-    plan: "60 天飞升路线 · 雅思神仙",
+    home: "雅思神仙 · 90 天雅思备考",
+    plan: "90 天飞升路线 · 雅思神仙",
     ai: "AI 老师 · 雅思神仙",
     me: "我的 · 雅思神仙",
     task: "今日学习 · 雅思神仙",

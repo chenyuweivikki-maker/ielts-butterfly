@@ -4,7 +4,7 @@ import {
 } from "./plan.js";
 import { LEGACY_TASK_MAP } from "./plan-legacy.js";
 import {
-  CHECKIN_BONUS, MILESTONES, TARGET_SUM, TARGET_OVERALL, TARGET_COMBO,
+  CHECKIN_BONUS, MILESTONES, TARGET_SUM, TARGET_OVERALL, TARGET_COMBO, DAY_COUNT,
   INITIAL_BASELINE, EXAM_DEFAULTS, addDays, diffDays, todayISO, listeningBand, readingBand,
   diagnosticListeningBand, diagnosticReadingBand, calcCurrentStreak, calcBestStreak,
   clampBand, overallBand, safeStorageGet, safeStorageSet, SHOP_ITEMS, THEMES, BADGES
@@ -31,6 +31,7 @@ function createDefaultState(now = todayISO()) {
       examCity: EXAM_DEFAULTS.city,
       planDates20261220: true,
       planDates20270101: true,
+      planDates20270403: true,
       registrationDeadline: defaultExamDate === EXAM_DEFAULTS.examDate ? EXAM_DEFAULTS.registrationDeadline : addDays(defaultExamDate, -3),
       targetOverall: TARGET_OVERALL,
       goalMinutes: 60,
@@ -149,7 +150,7 @@ function migratePlanTaskIds(merged) {
   };
   merged.completedTasks = remap(merged.completedTasks);
   merged.submissions = remap(merged.submissions);
-  const planDay = Math.max(1, Math.min(60, diffDays(merged.setup.startDate, todayISO()) + 1));
+  const planDay = Math.max(1, Math.min(DAY_COUNT, diffDays(merged.setup.startDate, todayISO()) + 1));
   merged.setup.wordStartDay = planDay;
   for (let day = 1; day < planDay; day += 1) {
     const wordTask = TASKS.find((task) => task.day === day && task.type === "words");
@@ -164,6 +165,7 @@ function normalizeState(saved) {
   const savedPlanVersion = Number(saved?.setup?.planVersion || 1);
   const savedPlanDates20261220 = Boolean(saved?.setup?.planDates20261220);
   const savedPlanDates20270101 = Boolean(saved?.setup?.planDates20270101);
+  const savedPlanDates20270403 = Boolean(saved?.setup?.planDates20270403);
   const base = createDefaultState(saved?.setup?.startDate || todayISO());
   const merged = mergeDeep(base, saved || {});
   merged.version = 1;
@@ -235,14 +237,22 @@ function normalizeState(saved) {
       if (beforeNewYear) merged.setup.startDate = "2027-01-01";
       merged.setup.examDate = "2027-03-06";
       merged.setup.registrationDeadline = "2027-03-01";
-      merged.setup.wordStartDay = Math.max(1, Math.min(60, diffDays(merged.setup.startDate, todayISO()) + 1));
+      merged.setup.wordStartDay = Math.max(1, Math.min(DAY_COUNT, diffDays(merged.setup.startDate, todayISO()) + 1));
       for (const [id, record] of Object.entries(merged.completedTasks || {})) {
         if (record?.legacy && TASKS_BY_ID.get(id)?.type === "words") delete merged.completedTasks[id];
       }
     }
     merged.setup.planDates20270101 = true;
   }
-  merged.setup.wordStartDay = Math.max(1, Math.min(60, Number(merged.setup.wordStartDay) || 1));
+  if (!savedPlanDates20270403) {
+    const oldTarget = merged.setup.examDate === "2027-03-06";
+    if (oldTarget) {
+      merged.setup.examDate = "2027-04-03";
+      merged.setup.registrationDeadline = "2027-03-29";
+    }
+    merged.setup.planDates20270403 = true;
+  }
+  merged.setup.wordStartDay = Math.max(1, Math.min(DAY_COUNT, Number(merged.setup.wordStartDay) || 1));
   merged.setup.examCity = String(merged.setup.examCity || EXAM_DEFAULTS.city).trim() || EXAM_DEFAULTS.city;
   if (!/^\d{4}-\d{2}-\d{2}$/.test(merged.setup.registrationDeadline || "")) {
     merged.setup.registrationDeadline = addDays(merged.setup.examDate, -3);
@@ -344,7 +354,7 @@ export function dateForPlanDay(dayNo) {
 
 export function todayContext(dateISO = todayISO()) {
   const raw = planDayForDate(dateISO);
-  const mode = raw < 1 ? "before" : raw > 60 ? "after" : "active";
+  const mode = raw < 1 ? "before" : raw > DAY_COUNT ? "after" : "active";
   const dayNo = mode === "before" ? 1 : mode === "after" ? 60 : raw;
   return {
     date: dateISO,
@@ -372,7 +382,7 @@ export function isTaskDone(taskId) {
 export function shiftPlanFromDay(dayNo, { shiftExam = true, dateISO = todayISO() } = {}) {
   const s = getState();
   const n = Number(dayNo);
-  if (!Number.isInteger(n) || n < 1 || n > 60) return { ok: false, error: "请选择 1–60 天之间的计划日。" };
+  if (!Number.isInteger(n) || n < 1 || n > DAY_COUNT) return { ok: false, error: "请选择 1–90 天之间的计划日。" };
   const todayDay = planDayForDate(dateISO);
   if (todayDay <= n) return { ok: false, error: "只能从今天之前的未完成日开始顺延。" };
   if (tasksDoneForDay(n).all) return { ok: false, error: "这一天已经完成，不需要从这一天顺延。" };
@@ -471,9 +481,9 @@ function claimMilestones(streak) {
 function maybeCheckin(dateISO, { allowRepair = false } = {}) {
   const s = getState();
   const dayNo = planDayForDate(dateISO);
-  if (!allowRepair && (dayNo < 1 || dayNo > 60)) return null;
+  if (!allowRepair && (dayNo < 1 || dayNo > DAY_COUNT)) return null;
   if (s.checkedIn.includes(dateISO)) return null;
-  const status = tasksDoneForDay(Math.min(60, Math.max(1, dayNo)));
+  const status = tasksDoneForDay(Math.min(DAY_COUNT, Math.max(1, dayNo)));
   if (!status.all) return null;
 
   s.checkedIn.push(dateISO);

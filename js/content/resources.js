@@ -1,20 +1,20 @@
 // Verified sources for the plan. The app reviews original simulated questions;
 // authentic Cambridge papers must be purchased/used separately.
 export const RESOURCES = {
-  updated: "2026-12-31",
+  updated: "2027-01-01",
   note: "计划里的真题日使用剑桥雅思 21 Academic Test 1–4，另用剑桥 20 Test 1 做听力加练。App 内的练习题是原创仿真题，不是考场原题；最新真题请以纸质书和官方免费练习为准。",
   groups: [
     {
-      title: "考试报名 · 成都（目标 2027 年 3 月 6 日 IDP 场；报名可选）",
+      title: "考试报名 · 成都（目标 2027 年 4 月 3 日 IDP 场；实考目标 7.5 / 训练 8.0；报名可选）",
       items: [
         {
-          id: "idp-chengdu-dates", tag: "目标 · 3/6", title: "IDP 成都武侯 A 类考位（已按成都/考点/学术类筛选）",
-          detail: "目标日暂定 2027-03-06（周六）；60 天计划到 2027-03-01，3/2–3/5 为缓冲，3/6 是计划结束后的第一个周末。IDP 2027 年 3 月机考日历显示 3/6 有场次，成都武侯具体时段和余位以 IDP 系统为准；你还没报名也不用急，计划和学习记录都不受影响。",
+          id: "idp-chengdu-dates", tag: "目标 · 4/3", title: "IDP 成都武侯 A 类考位（已按成都/考点/学术类筛选）",
+          detail: "目标日暂定 2027-04-03（周六）；90 天计划到 2027-03-31，4/1–4/2 为缓冲，4/3 是计划结束后的第一个周末。IDP 2027 年 4 月可报名日期较多，成都武侯具体时段和余位以 IDP 系统为准；实考目标 7.5，训练按 8.0。你还没报名也不用急，计划和学习记录都不受影响。",
           url: "https://www.idpielts.cn/test-dates/?pro=510000&city=510100&kdId=73fc2b95-5621-6101-9186-b14d86f033e9&testType=22"
         },
         {
           id: "idp-faq", tag: "报名规则", title: "IDP 雅思常见问题（含报名截止规则）",
-          detail: "IDP 官方规则：考试日前 4 日（含）24:00 截止；按其官方示例折算，3/6 场最晚约 2027-03-01 24:00。选考位后通常需在 30 分钟内支付。以报名系统为准。",
+          detail: "IDP 官方规则：考试日前 4 日（含）24:00 截止；按其官方示例折算，4/3 场最晚约 2027-03-29 24:00。选考位后通常需在 30 分钟内支付。以报名系统为准。",
           url: "https://www.idpielts.cn/common-questions/"
         },
         {
@@ -29,7 +29,7 @@ export const RESOURCES = {
         },
         {
           id: "neea-register", tag: "BC 备用", title: "BC/NEEA 报名官网（备用）",
-          detail: "如果 IDP 3/6 没位，可以查 BC/NEEA 同日或附近日期是否有成都场次；BC 和 IDP 是两套入口，挑一个即可。若换到 BC，请到设置里同步改考试日和报名截止日，具体日期以 NEEA 系统为准。",
+          detail: "如果 IDP 4/3 没位，可以查 BC/NEEA 同日或附近日期是否有成都场次；BC 和 IDP 是两套入口，挑一个即可。若换到 BC，请到设置里同步改考试日和报名截止日，具体日期以 NEEA 系统为准。",
           url: "https://ielts.neea.edu.cn/"
         },
         {

@@ -45,5 +45,35 @@ export const MOCKS = [
     id: "m20-1-l", kind: "l", title: "剑桥 20 Test 1：听力", short: "剑20 T1 · 听力",
     reference: "Cambridge IELTS 20 Academic, Test 1 Listening", minutes: 60, scoreFields: ["listeningRaw"],
     instructions: "作为额外听力全真：预留 45 分钟做题 + 10–15 分钟复盘。没有时间做整本就只做听力，训练 40 题的耐力。"
+  },
+  {
+    id: "m21-1-full", kind: "full", title: "剑桥 21 Test 1：全真考核（听+读+写）", short: "Test 1 · 全真",
+    reference: "Cambridge IELTS 21 Academic, Test 1", minutes: 175,
+    scoreFields: ["listeningRaw", "readingRaw", "writingSelf", "speakingSelf"],
+    instructions: "第一次全真考核。按正式顺序：听力约 40 分钟 → 阅读 60 分钟 → 写作 60 分钟，中途只在听读之间休息 5 分钟。不查词、不看答案；口语另做旁边的全真口语模考，最后把四项估分都填回来。"
+  },
+  {
+    id: "m21-2-full", kind: "full", title: "剑桥 21 Test 2：全真考核（听+读+写）", short: "Test 2 · 全真",
+    reference: "Cambridge IELTS 21 Academic, Test 2", minutes: 175,
+    scoreFields: ["listeningRaw", "readingRaw", "writingSelf", "speakingSelf"],
+    instructions: "第二次全真考核。严格按考试顺序完成听力、阅读、写作；做完立刻填分，先记 3 个错因，再看答案解析。口语做旁边的全真口语模考。"
+  },
+  {
+    id: "m21-3-full", kind: "full", title: "剑桥 21 Test 3：全真考核（听+读+写）", short: "Test 3 · 全真",
+    reference: "Cambridge IELTS 21 Academic, Test 3", minutes: 175,
+    scoreFields: ["listeningRaw", "readingRaw", "writingSelf", "speakingSelf"],
+    instructions: "第三次全真考核。按真实考试节奏：听力只放一遍，阅读先易后难，写作先写 Task 2。完成后记分数和 3 个最该改的错误；口语做全真口语模考。"
+  },
+  {
+    id: "m21-4-full", kind: "full", title: "剑桥 21 Test 4：全真考核（听+读+写）", short: "Test 4 · 全真",
+    reference: "Cambridge IELTS 21 Academic, Test 4", minutes: 175,
+    scoreFields: ["listeningRaw", "readingRaw", "writingSelf", "speakingSelf"],
+    instructions: "第四次全真考核，也是剑桥 21 的最后一套。按正式考试完成，目标是把听读稳定在训练线，并让写作在 60 分钟内写完。口语做全真口语模考。"
+  },
+  {
+    id: "m20-1-full", kind: "full", title: "剑桥 20 Test 1：终极全真考核（听+读+写）", short: "剑20 T1 · 终极",
+    reference: "Cambridge IELTS 20 Academic, Test 1", minutes: 175,
+    scoreFields: ["listeningRaw", "readingRaw", "writingSelf", "speakingSelf"],
+    instructions: "90 天最后一场全真考核。完全按考场流程：听力 → 阅读 → 写作；口语做全真口语模考。分数只作最后一次校准，考完按错因做最后两天轻量复习。"
   }
 ];
