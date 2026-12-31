@@ -304,15 +304,45 @@ test("streak calculation handles today, yesterday and gaps", () => {
   assert.equal(diffDays("2026-12-15", addDays("2026-12-15", 60)), 60);
 });
 
-test("the 12/20 restart targets IDP 2/19 with one buffer day", () => {
+test("the 1/1 start targets IDP 3/6 with four buffer days", () => {
   assert.equal(EXAM_DEFAULTS.city, "成都");
   assert.equal(EXAM_DEFAULTS.provider, "IDP");
-  assert.equal(EXAM_DEFAULTS.examDate, "2027-02-19");
-  assert.equal(EXAM_DEFAULTS.registrationDeadline, "2027-02-14");
-  assert.equal(diffDays("2026-12-20", EXAM_DEFAULTS.examDate), 61);
+  assert.equal(EXAM_DEFAULTS.examDate, "2027-03-06");
+  assert.equal(EXAM_DEFAULTS.registrationDeadline, "2027-03-01");
+  assert.equal(diffDays("2027-01-01", EXAM_DEFAULTS.examDate), 64);
   assert.equal(diffDays(EXAM_DEFAULTS.registrationDeadline, EXAM_DEFAULTS.examDate), 5);
-  // Day 60 from 12/20 is 2/17, leaving 2/18 as the buffer before 2/19.
-  assert.equal(addDays("2026-12-20", 59), "2027-02-17");
+  // Day 60 from 1/1 is 3/1; 3/2-3/5 are buffer days; exam is 3/6.
+  assert.equal(addDays("2027-01-01", 59), "2027-03-01");
+  assert.equal(addDays("2027-01-01", 60), "2027-03-02");
+});
+
+test("a saved 12/20 plan moves to 1/1 and 3/6, keeping real work and dropping auto-filled words", () => {
+  const original = JSON.parse(JSON.stringify(getState()));
+  try {
+    const next = JSON.parse(JSON.stringify(original));
+    next.setup.startDate = "2026-12-20";
+    next.setup.examDate = "2027-02-19";
+    next.setup.registrationDeadline = "2027-02-14";
+    next.setup.planDates20261220 = true;
+    delete next.setup.planDates20270101;
+    next.setup.wordStartDay = 12;
+    const words = TASKS.filter((task) => task.type === "words").slice(0, 2);
+    next.completedTasks = {
+      "d01-2": { completedAt: "2026-12-20T08:00:00.000Z", coins: 8 },
+      [words[0].id]: { completedAt: "2026-12-31T08:00:00.000Z", coins: 0, legacy: true },
+      [words[1].id]: { completedAt: "2026-12-31T08:00:00.000Z", coins: 8 }
+    };
+    replaceState(next);
+    assert.equal(getState().setup.startDate, "2027-01-01");
+    assert.equal(getState().setup.examDate, "2027-03-06");
+    assert.equal(getState().setup.registrationDeadline, "2027-03-01");
+    assert.equal(getState().setup.wordStartDay, 1);
+    assert.ok(getState().completedTasks["d01-2"]);
+    assert.equal(getState().completedTasks[words[0].id], undefined);
+    assert.ok(getState().completedTasks[words[1].id]);
+  } finally {
+    replaceState(original);
+  }
 });
 
 test("old 12/15, 12/18 and 2/13, 2/17 saved windows migrate without clearing placement", () => {

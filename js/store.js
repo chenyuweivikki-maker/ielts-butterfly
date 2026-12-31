@@ -29,6 +29,8 @@ function createDefaultState(now = todayISO()) {
       startDate: now,
       examDate: defaultExamDate,
       examCity: EXAM_DEFAULTS.city,
+      planDates20261220: true,
+      planDates20270101: true,
       registrationDeadline: defaultExamDate === EXAM_DEFAULTS.examDate ? EXAM_DEFAULTS.registrationDeadline : addDays(defaultExamDate, -3),
       targetOverall: TARGET_OVERALL,
       goalMinutes: 60,
@@ -160,6 +162,8 @@ function migratePlanTaskIds(merged) {
 
 function normalizeState(saved) {
   const savedPlanVersion = Number(saved?.setup?.planVersion || 1);
+  const savedPlanDates20261220 = Boolean(saved?.setup?.planDates20261220);
+  const savedPlanDates20270101 = Boolean(saved?.setup?.planDates20270101);
   const base = createDefaultState(saved?.setup?.startDate || todayISO());
   const merged = mergeDeep(base, saved || {});
   merged.version = 1;
@@ -213,7 +217,7 @@ function normalizeState(saved) {
   if (diffDays(merged.setup.startDate, merged.setup.examDate) < 0) merged.setup.examDate = addDays(merged.setup.startDate, 60);
   // One-time move from the legacy 12/15 or 12/18 starts to the 12/20 restart,
   // and from the old 2/13 or 2/17 targets to IDP 2/19. Progress and scores stay.
-  if (!merged.setup.planDates20261220) {
+  if (!savedPlanDates20261220) {
     const legacyStart = merged.setup.startDate === "2026-12-15" || merged.setup.startDate === "2026-12-18";
     const legacyExam = merged.setup.examDate === "2027-02-13" || merged.setup.examDate === "2027-02-17";
     if (legacyStart || legacyExam) {
@@ -224,6 +228,20 @@ function normalizeState(saved) {
     merged.setup.planDates20261220 = true;
   }
   if (savedPlanVersion < 2) migratePlanTaskIds(merged);
+  if (!savedPlanDates20270101) {
+    const beforeNewYear = merged.setup.startDate < "2027-01-01";
+    const oldTarget = merged.setup.examDate === "2027-02-19";
+    if (beforeNewYear || oldTarget) {
+      if (beforeNewYear) merged.setup.startDate = "2027-01-01";
+      merged.setup.examDate = "2027-03-06";
+      merged.setup.registrationDeadline = "2027-03-01";
+      merged.setup.wordStartDay = Math.max(1, Math.min(60, diffDays(merged.setup.startDate, todayISO()) + 1));
+      for (const [id, record] of Object.entries(merged.completedTasks || {})) {
+        if (record?.legacy && TASKS_BY_ID.get(id)?.type === "words") delete merged.completedTasks[id];
+      }
+    }
+    merged.setup.planDates20270101 = true;
+  }
   merged.setup.wordStartDay = Math.max(1, Math.min(60, Number(merged.setup.wordStartDay) || 1));
   merged.setup.examCity = String(merged.setup.examCity || EXAM_DEFAULTS.city).trim() || EXAM_DEFAULTS.city;
   if (!/^\d{4}-\d{2}-\d{2}$/.test(merged.setup.registrationDeadline || "")) {
