@@ -1249,3 +1249,39 @@ a.focus-target > .icon { width: 17px; height: 17px; color: var(--blue-deep); fle
 .word-back-phrase { font-size: 22px; line-height: 1.35; }
 .word-back-pos { margin-top: 2px; color: var(--ink-3); font-size: 11px; font-weight: 700; }
 .word-back-title + .word-cn, .word-back-pos + .word-cn { margin-top: 7px; }
+
+/* realtime voice */
+.voice-page { padding-bottom: 28px; }
+.voice-hero-card { margin-top: 14px; padding: 24px 18px 18px; border-radius: 30px; background: var(--card); border: 1px solid var(--line); box-shadow: var(--shadow-card); text-align: center; }
+.voice-hero-card.unconfigured { background: linear-gradient(160deg, #fbfdff, #eff7ff); }
+.voice-orb { width: 128px; height: 128px; margin: 0 auto 12px; border-radius: 50%; background: linear-gradient(145deg, #c9ebff, #73b8f2); display: flex; align-items: center; justify-content: center; box-shadow: 0 18px 40px rgba(74, 145, 210, .22); position: relative; }
+.voice-orb img { width: 112px; height: 90px; filter: drop-shadow(0 4px 6px rgba(40, 100, 160, .16)); }
+.voice-orb::after { content: ""; position: absolute; inset: -9px; border-radius: 50%; border: 2px solid rgba(101, 180, 244, .28); animation: voicePulse 2.8s ease-out infinite; }
+.voice-orb.active { animation: voiceBob 2.8s ease-in-out infinite; }
+.voice-orb.active::after { border-color: rgba(82, 167, 235, .5); animation-duration: 1.5s; }
+.voice-hero-card .kicker { margin-top: 2px; color: var(--blue-deep); }
+.voice-hero-card h1 { margin-top: 5px; font-family: var(--font-round); font-size: 24px; line-height: 1.35; color: var(--ink); }
+.voice-hero-card .sub { margin: 8px auto 0; max-width: 310px; }
+.voice-status { display: inline-flex; align-items: center; justify-content: center; min-height: 32px; margin: 15px auto 0; padding: 6px 13px; border-radius: 999px; background: var(--blue-wash); color: var(--blue-deep); font-size: 12px; font-weight: 800; }
+.voice-status[data-tone="error"] { background: var(--coral-soft); color: var(--coral-deep); }
+.voice-status[data-tone="warn"] { background: var(--amber-soft); color: var(--amber-deep); }
+.voice-controls { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; margin-top: 14px; }
+.voice-controls .btn-block { flex: 1 0 100%; }
+.voice-page .voice-controls .btn-secondary, .voice-page .voice-controls .btn-ghost { flex: 1; }
+.voice-page [data-voice-play] { margin-top: 10px; }
+.voice-audio { width: 1px; height: 1px; opacity: 0; pointer-events: none; position: absolute; }
+.voice-note { display: flex; align-items: flex-start; gap: 8px; margin-top: 14px; padding: 12px 13px; border-radius: 18px; background: rgba(255,255,255,.6); border: 1px solid var(--line); color: var(--ink-2); font-size: 12px; line-height: 1.6; }
+.voice-note .icon { width: 16px; height: 16px; color: var(--blue-deep); margin-top: 2px; }
+.voice-settings-link { margin: 13px auto 0; display: flex; align-items: center; gap: 5px; }
+.voice-settings-link .icon { width: 14px; height: 14px; }
+.voice-entry { display: flex; align-items: center; gap: 11px; margin-top: 11px; padding: 12px 14px; border-radius: 22px; border: 1px solid #cfe1f2; background: linear-gradient(135deg, rgba(255,255,255,.95), rgba(236,247,255,.97)); box-shadow: 0 8px 18px rgba(68, 132, 190, .08); color: var(--ink); }
+.voice-entry:active { transform: scale(.994); }
+.voice-entry-orb { width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: linear-gradient(145deg, #d9f0ff, #8ac4f4); color: var(--blue-deep); flex: 0 0 auto; }
+.voice-entry-orb .icon { width: 22px; height: 22px; }
+.voice-entry .grow { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.voice-entry .kicker { color: var(--blue-deep); font-size: 9.5px; font-weight: 800; letter-spacing: .06em; }
+.voice-entry strong { font-size: 15px; line-height: 1.35; }
+.voice-entry small { color: var(--ink-3); font-size: 11px; line-height: 1.4; }
+.voice-entry > .icon { width: 18px; height: 18px; color: var(--ink-3); flex: 0 0 auto; }
+@keyframes voicePulse { 0% { transform: scale(.94); opacity: .8; } 70% { transform: scale(1.13); opacity: 0; } 100% { transform: scale(1.13); opacity: 0; } }
+@keyframes voiceBob { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-4px) scale(1.015); } }

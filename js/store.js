@@ -48,6 +48,15 @@ function createDefaultState(now = todayISO()) {
         format: "anthropic",
         proxyUrl: DEFAULT_AI_PROXY
       },
+      realtime: {
+        provider: "qwen",
+        enabled: true,
+        apiKey: "",
+        workspaceId: "",
+        region: "cn-beijing",
+        model: "qwen3.8-omni-flash-realtime",
+        voice: "Tina"
+      },
       sound: true,
       theme: "sky"
     },
@@ -181,6 +190,14 @@ function normalizeState(saved) {
   merged.completedTasks = merged.completedTasks && typeof merged.completedTasks === "object" ? merged.completedTasks : {};
   merged.submissions = merged.submissions && typeof merged.submissions === "object" ? merged.submissions : {};
   merged.wordProgress = merged.wordProgress && typeof merged.wordProgress === "object" ? merged.wordProgress : {};
+  merged.settings.realtime = merged.settings.realtime && typeof merged.settings.realtime === "object" ? merged.settings.realtime : {};
+  merged.settings.realtime.provider = "qwen";
+  merged.settings.realtime.enabled = merged.settings.realtime.enabled !== false;
+  merged.settings.realtime.apiKey = String(merged.settings.realtime.apiKey || "").trim();
+  merged.settings.realtime.workspaceId = String(merged.settings.realtime.workspaceId || "").trim();
+  merged.settings.realtime.region = ["cn-beijing", "ap-southeast-1"].includes(merged.settings.realtime.region) ? merged.settings.realtime.region : "cn-beijing";
+  merged.settings.realtime.model = String(merged.settings.realtime.model || "qwen3.8-omni-flash-realtime").trim() || "qwen3.8-omni-flash-realtime";
+  merged.settings.realtime.voice = String(merged.settings.realtime.voice || "Tina").trim() || "Tina";
   merged.checkedIn = [...new Set(Array.isArray(merged.checkedIn) ? merged.checkedIn.filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)) : [])].sort();
   merged.checks = merged.checks && typeof merged.checks === "object" ? merged.checks : {};
   merged.coins = Math.max(0, Number(merged.coins) || 0);
@@ -281,6 +298,7 @@ export function exportPayload() {
     copy.settings.ai.keyVerifiedAt = "";
     copy.settings.ai.keyVerifiedModel = "";
   }
+  if (copy.settings?.realtime) copy.settings.realtime.apiKey = "";
   copy.exportedAt = new Date().toISOString();
   copy.app = "ielts-butterfly";
   return copy;
@@ -705,6 +723,22 @@ export function setAISettings(patch) {
   s.settings.ai = ai;
   saveState();
   return ai;
+}
+
+export function setRealtimeSettings(patch = {}) {
+  const s = getState();
+  const previous = s.settings.realtime || {};
+  const rt = { ...previous, ...patch };
+  rt.provider = "qwen";
+  rt.enabled = rt.enabled !== false;
+  rt.apiKey = String(rt.apiKey || "").trim();
+  rt.workspaceId = String(rt.workspaceId || "").trim();
+  rt.region = ["cn-beijing", "ap-southeast-1"].includes(rt.region) ? rt.region : "cn-beijing";
+  rt.model = String(rt.model || "qwen3.8-omni-flash-realtime").trim() || "qwen3.8-omni-flash-realtime";
+  rt.voice = String(rt.voice || "Tina").trim() || "Tina";
+  s.settings.realtime = rt;
+  saveState();
+  return rt;
 }
 
 export function markAIKeyVerified(model = "") {

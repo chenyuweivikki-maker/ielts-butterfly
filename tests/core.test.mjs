@@ -11,7 +11,7 @@ import { buildWordDeck, newCardsForDay } from "../js/words.js";
 import { FOCUS_DRILLS, focusDrillFor, focusDrillsFor } from "../js/content/focus.js";
 import { STRATEGIES, STRATEGY_GROUPS, STRATEGY_SOURCES, strategyForDay, strategyForTask } from "../js/content/strategies.js";
 import { EXAM_KEYS, EXAM_FLOW, EXAM_SOURCES, ANSWER_GROUPS, OFFICIAL_ANSWERS } from "../js/content/exam.js";
-import { initState, getState, replaceState, getAbility, getAnswerSheet, setAnswerSheetAnswer, setWritingAnswer, clearAnswerSheetSection, restorePlacement, tasksDoneForDay, syncTodayCheckin, shiftPlanFromDay, setAISettings, markAIKeyVerified, exportPayload, DEFAULT_AI_PROXY, recordWordReview } from "../js/store.js";
+import { initState, getState, replaceState, getAbility, getAnswerSheet, setAnswerSheetAnswer, setWritingAnswer, clearAnswerSheetSection, restorePlacement, tasksDoneForDay, syncTodayCheckin, shiftPlanFromDay, setAISettings, markAIKeyVerified, exportPayload, DEFAULT_AI_PROXY, recordWordReview, setRealtimeSettings } from "../js/store.js";
 
 test("overall band follows IELTS rounding", () => {
   assert.equal(overallBand(7.25), 7.5);
@@ -475,6 +475,26 @@ test("old saved task IDs are remapped and past daily-word tasks are filled", () 
       const wordTask = TASKS.find((t) => t.day === day && t.type === "words");
       assert.ok(next.completedTasks[wordTask.id], `day ${day} words should be filled`);
     }
+  } finally {
+    replaceState(original);
+  }
+});
+
+
+test("realtime voice settings persist and the API key is removed from exports", () => {
+  const original = JSON.parse(JSON.stringify(getState()));
+  try {
+    const next = JSON.parse(JSON.stringify(original));
+    next.settings.realtime = { provider: "qwen", enabled: true, apiKey: "sk-secret", workspaceId: "ws-demo", region: "cn-beijing", model: "qwen3.8-omni-flash-realtime", voice: "Tina" };
+    replaceState(next);
+    assert.equal(getState().settings.realtime.workspaceId, "ws-demo");
+    assert.equal(getState().settings.realtime.region, "cn-beijing");
+    setRealtimeSettings({ region: "ap-southeast-1", voice: "Ethan" });
+    assert.equal(getState().settings.realtime.region, "ap-southeast-1");
+    assert.equal(getState().settings.realtime.voice, "Ethan");
+    const exported = exportPayload();
+    assert.equal(exported.settings.realtime.apiKey, "");
+    assert.equal(exported.settings.realtime.workspaceId, "ws-demo");
   } finally {
     replaceState(original);
   }

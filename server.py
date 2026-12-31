@@ -22,6 +22,7 @@ import argparse
 import json
 import mimetypes
 import os
+import re
 import sys
 import threading
 import time
@@ -307,6 +308,59 @@ class Handler(BaseHTTPRequestHandler):
             "format": fmt
         })
 
+    def api_realtime_sdp(self):
+        try:
+            length = int(self.headers.get("Content-Length") or 0)
+        except ValueError:
+            self.send_json(400, {"ok": False, "error": "Content-Length 不对", "code": "BAD_REQUEST"})
+            return
+        if length <= 0 or length > MAX_BODY:
+            self.send_json(400, {"ok": False, "error": "没有收到 SDP 或太大", "code": "BAD_REQUEST"})
+            return
+        offer = self.rfile.read(length).decode("utf-8", errors="replace")
+        key = (self.headers.get("X-User-Realtime-Key") or os.environ.get("DASHSCOPE_API_KEY") or "").strip()
+        workspace = (self.headers.get("X-User-Realtime-Workspace") or os.environ.get("DASHSCOPE_WORKSPACE_ID") or "").strip()
+        region = (self.headers.get("X-User-Realtime-Region") or os.environ.get("QWEN_REALTIME_REGION") or "cn-beijing").strip()
+        model = (self.headers.get("X-User-Realtime-Model") or os.environ.get("QWEN_REALTIME_MODEL") or "qwen3.8-omni-flash-realtime").strip()
+        if not key or not workspace:
+            self.send_json(503, {"ok": False, "error": "还没有配置实时语音：需要通义 API Key 和工作空间 ID。", "code": "NO_KEY"})
+            return
+        if not re.fullmatch(r"[A-Za-z0-9_-]{1,64}", workspace):
+            self.send_json(400, {"ok": False, "error": "工作空间 ID 格式不对。", "code": "BAD_WORKSPACE"})
+            return
+        if region not in ("cn-beijing", "ap-southeast-1"):
+            self.send_json(400, {"ok": False, "error": "实时语音地域只能是 cn-beijing 或 ap-southeast-1。", "code": "BAD_REGION"})
+            return
+        if not re.fullmatch(r"[A-Za-z0-9._-]{1,80}", model):
+            self.send_json(400, {"ok": False, "error": "实时语音模型名格式不对。", "code": "BAD_MODEL"})
+            return
+        target = f"https://{workspace}.{region}.maas.aliyuncs.com/api/v1/webrtc/realtime?model={urllib.parse.quote(model)}"
+        request = urllib.request.Request(
+            target,
+            data=offer.encode("utf-8"),
+            headers={
+                "Content-Type": "application/sdp",
+                "Accept": "application/sdp",
+                "Authorization": f"Bearer {key}",
+                "User-Agent": "ielts-butterfly/1.0",
+            },
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(request, timeout=30) as response:
+                answer = response.read()
+        except urllib.error.HTTPError as exc:
+            message, err_type = extract_upstream_error(exc.read(), exc.code)
+            self.send_json(502, {"ok": False, "error": f"{message} {err_type}".strip()[:500], "code": "UPSTREAM", "status": exc.code})
+            return
+        except Exception as exc:
+            self.send_json(502, {"ok": False, "error": f"连不上通义实时语音：{exc}", "code": "UPSTREAM"})
+            return
+        if not answer.lstrip().startswith(b"v=0"):
+            self.send_json(502, {"ok": False, "error": "实时语音上游没有返回正确的 SDP。", "code": "BAD_SDP"})
+            return
+        self.send_bytes(200, answer, "application/sdp")
+
     # -------- routing --------
     def do_GET(self):
         parsed = urllib.parse.urlparse(self.path)
@@ -330,6 +384,9 @@ class Handler(BaseHTTPRequestHandler):
         parsed = urllib.parse.urlparse(self.path)
         if parsed.path == "/api/ai":
             self.api_ai()
+            return
+        if parsed.path == "/api/realtime/sdp":
+            self.api_realtime_sdp()
             return
         self.send_json(404, {"ok": False, "error": "Not found", "code": "NOT_FOUND"})
 

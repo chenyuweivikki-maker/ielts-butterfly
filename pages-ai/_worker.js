@@ -15,7 +15,7 @@
 const CORS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-  "Access-Control-Allow-Headers": "content-type, x-user-api-key",
+  "Access-Control-Allow-Headers": "content-type, x-user-api-key, x-user-realtime-key, x-user-realtime-workspace, x-user-realtime-region, x-user-realtime-model",
   "Access-Control-Max-Age": "86400"
 };
 
@@ -176,6 +176,74 @@ async function handleAI(request, env) {
   return json({ ok: true, text: text.trim(), model: parsed.model || model, usage: parsed.usage || {}, format });
 }
 
+async function handleRealtimeSdp(request, env) {
+  let offer;
+  try {
+    offer = await request.text();
+  } catch {
+    return json({ ok: false, error: "没有收到 SDP", code: "BAD_REQUEST" }, 400);
+  }
+  if (!offer || offer.length > 200000) {
+    return json({ ok: false, error: "SDP 为空或太大", code: "BAD_REQUEST" }, 400);
+  }
+  const headerKey = (request.headers.get("X-User-Realtime-Key") || "").trim();
+  const key = headerKey || String(env.DASHSCOPE_API_KEY || "").trim();
+  const workspace = (request.headers.get("X-User-Realtime-Workspace") || String(env.DASHSCOPE_WORKSPACE_ID || "")).trim();
+  const region = (request.headers.get("X-User-Realtime-Region") || String(env.QWEN_REALTIME_REGION || "cn-beijing")).trim();
+  const model = (request.headers.get("X-User-Realtime-Model") || String(env.QWEN_REALTIME_MODEL || "qwen3.8-omni-flash-realtime")).trim();
+  if (!key || !workspace) {
+    return json({ ok: false, error: "还没有配置实时语音：需要通义 API Key 和工作空间 ID。请在 App 的「设置 → 实时口语」里填写。", code: "NO_KEY" }, 503);
+  }
+  if (!/^[A-Za-z0-9_-]{1,64}$/.test(workspace)) {
+    return json({ ok: false, error: "工作空间 ID 格式不对。", code: "BAD_WORKSPACE" }, 400);
+  }
+  if (!["cn-beijing", "ap-southeast-1"].includes(region)) {
+    return json({ ok: false, error: "实时语音地域只能是 cn-beijing 或 ap-southeast-1。", code: "BAD_REGION" }, 400);
+  }
+  if (!/^[A-Za-z0-9._-]{1,80}$/.test(model)) {
+    return json({ ok: false, error: "实时语音模型名格式不对。", code: "BAD_MODEL" }, 400);
+  }
+  const target = `https://${workspace}.${region}.maas.aliyuncs.com/api/v1/webrtc/realtime?model=${encodeURIComponent(model)}`;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 30000);
+  try {
+    const upstream = await fetch(target, {
+      method: "POST",
+      headers: {
+        "content-type": "application/sdp",
+        "accept": "application/sdp",
+        "authorization": `Bearer ${key}`
+      },
+      body: offer,
+      signal: controller.signal
+    });
+    const answer = await upstream.text();
+    clearTimeout(timer);
+    if (!upstream.ok) {
+      let message = answer;
+      try {
+        const parsed = JSON.parse(answer);
+        message = parsed.message || parsed.error?.message || parsed.error || answer;
+      } catch { /* keep raw */ }
+      return json({ ok: false, error: String(message).slice(0, 500), code: "UPSTREAM", status: upstream.status }, 502);
+    }
+    if (!/^v=0/m.test(answer)) {
+      return json({ ok: false, error: "实时语音上游没有返回正确的 SDP。", code: "BAD_SDP" }, 502);
+    }
+    return new Response(answer, {
+      status: 200,
+      headers: {
+        "Content-Type": "application/sdp",
+        "Cache-Control": "no-store",
+        ...CORS
+      }
+    });
+  } catch (error) {
+    clearTimeout(timer);
+    return json({ ok: false, error: error?.name === "AbortError" ? "实时语音协商超时。" : `连不上通义实时语音：${error?.message || "network error"}`, code: "UPSTREAM" }, 502);
+  }
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -194,6 +262,9 @@ export default {
     }
     if (url.pathname === "/api/ai" && request.method === "POST") {
       return handleAI(request, env);
+    }
+    if (url.pathname === "/api/realtime/sdp" && request.method === "POST") {
+      return handleRealtimeSdp(request, env);
     }
     if (url.pathname === "/" && request.method === "GET") {
       return json({ ok: true, service: "ielts-butterfly-ai", hint: "Frontend: /api/status and /api/ai on this origin" });

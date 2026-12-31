@@ -1,12 +1,12 @@
 // 雅思神仙 — shell, home, 60-day plan, AI teacher, profile, settings, resources.
 import {
   initState, getState, exportPayload, importPayload, resetState, updateSetup,
-  setAISettings, setBooleanSetting, equipTheme, buyShopItem, useRepairCard,
+  setAISettings, setRealtimeSettings, setBooleanSetting, equipTheme, buyShopItem, useRepairCard,
   canRepairYesterday, getAbility, getStats, getBadgeList, todayContext,
   dateForPlanDay, tasksDoneForDay, isTaskDone, saveAIReport, clearAIHistory,
   appendAIHistory, syncFocusSkillOrder, getFocusLog, completeFocus,
   getAnswerSheet, setAnswerSheetAnswer, setWritingAnswer, clearAnswerSheetSection, restorePlacement,
-  shiftPlanFromDay
+  shiftPlanFromDay, DEFAULT_AI_PROXY
 } from "./store.js";
 import { PLAN, TASKS, PHASES, WEEKS, phaseOf, weekOf, getDay, getTask } from "./plan.js";
 import { DATA } from "./content/index.js";
@@ -31,7 +31,7 @@ const app = $("#app");
 const view = $("#view");
 const tabbar = $("#tabbar");
 const ROUTE_MAIN = new Set(["home", "plan", "ai", "me"]);
-const ROUTE_FOCUS = new Set(["task", "settings", "resources", "placement", "focus", "strategies", "exam"]);
+const ROUTE_FOCUS = new Set(["task", "settings", "resources", "placement", "focus", "strategies", "exam", "voice"]);
 
 let lastRoute = null;
 let chatBusy = false;
@@ -39,6 +39,7 @@ let reportBusy = false;
 let aiShouldScroll = false;
 let aiDraft = "";
 let bootAIStarted = false;
+let voiceSession = null;
 
 const esc = escapeHTML;
 
@@ -46,7 +47,7 @@ function routeInfo() {
   const raw = (location.hash || "#/home").replace(/^#\/?/, "");
   const parts = raw.split("/");
   let name = parts[0] || "home";
-  if (!["home", "plan", "ai", "me", "task", "settings", "resources", "placement", "focus", "strategies", "exam"].includes(name)) name = "home";
+  if (!["home", "plan", "ai", "me", "task", "settings", "resources", "placement", "focus", "strategies", "exam", "voice"].includes(name)) name = "home";
   return { name, param: parts.slice(1).join("/") };
 }
 
@@ -315,6 +316,7 @@ function openHomeToolsSheet(ctx, tip) {
       <div class="section-label" style="margin-top:12px">今天</div>
       ${rows([
         { href: "#/focus", icon: "target", title: "8.0 加练", desc: focusDone ? "今天已完成" : `${focusMinutes} 分钟 · 完成后 +10 金币` },
+        { href: "#/voice", icon: "mic", title: "口语实时对练", desc: "直接说英语，小蝶老师用语音回你" },
         { href: "#/ai", icon: "ai", title: "小蝶老师", desc: aiText },
         { href: "#/strategies", icon: "compass", title: "今日攻略", desc: tipContent?.title || `${STRATEGIES.length} 条做题攻略` }
       ])}
@@ -1026,6 +1028,11 @@ function renderAIView() {
         <a class="icon-btn" href="#/settings" aria-label="AI 设置">${icon("gear")}</a>
       </div>
     </div>
+    <a class="voice-entry" href="#/voice">
+      <span class="voice-entry-orb">${icon("mic")}</span>
+      <span class="grow"><span class="kicker">REALTIME VOICE</span><strong>直接跟小蝶老师说英语</strong><small>不强制转写，老师用语音回你</small></span>
+      ${icon("right")}
+    </a>
     ${reportHTML(report, stored, status, ctx)}
     <div class="sec-head">
       <h2>和小蝶老师聊聊</h2>
@@ -1354,6 +1361,8 @@ function renderSettings() {
   const state = getState();
   const ai = state.settings.ai;
   const status = getAIStatus();
+  const realtime = state.settings.realtime || {};
+  const realtimeReady = Boolean(realtime.enabled && realtime.apiKey && realtime.workspaceId);
   const bookingInfo = DATA.booking?.[0];
   const statusLine = status.verified ? `已验证 · ${esc(status.verifiedModel || status.model)}` : status.ready ? "Key 已保存，但还没测试；点下面「保存并测试」" : `未连接 · ${esc(status.reason || "还没有 AI 代理或 Key")}`;
   const proxyText = status.proxy === "local" ? "本机 /api" : status.proxy === "custom" ? "自定义代理" : "未配置";
@@ -1443,6 +1452,45 @@ function renderSettings() {
           </div>
           ${status.hasStoredKey ? `<button class="text-link" type="button" data-clear-key style="margin-top:10px">清除本机 Key</button>` : ""}
           <p class="desc" style="margin-top:9px">AI 只看文字，不会收到你的录音。口语发音无法从转写准确判断；正式评分以考官为准。</p>
+          </div>
+        </details>
+
+        <details class="fold" ${realtimeReady ? "" : "open"}>
+          <summary>
+            <span class="fold-ico">${icon("mic")}</span>
+            <span class="fold-main"><span class="fold-title">实时口语 · 通义 Qwen-Omni</span><span class="fold-desc">${realtimeReady ? "已配置" : "需要 API Key + 工作空间 ID"}</span></span>
+            ${icon("right", "chev fold-chev")}
+          </summary>
+          <div class="fold-body">
+            <p class="desc">直接和小蝶老师语音对话。需要阿里云百炼（Model Studio）的 API Key 与工作空间 ID；Key 只保存在本机，SDP 通过 AI 代理转发。对话不会强制显示转写。</p>
+            <div class="form-field">
+              <label for="rt-workspace">工作空间 ID</label>
+              <input id="rt-workspace" type="text" value="${esc(realtime.workspaceId || "")}" placeholder="在百炼控制台的工作空间里查看" autocomplete="off" />
+            </div>
+            <div class="form-grid">
+              <div class="form-field">
+                <label for="rt-region">地域</label>
+                <select id="rt-region">
+                  <option value="cn-beijing" ${realtime.region === "cn-beijing" ? "selected" : ""}>北京（cn-beijing）</option>
+                  <option value="ap-southeast-1" ${realtime.region === "ap-southeast-1" ? "selected" : ""}>新加坡（ap-southeast-1）</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <label for="rt-model">实时模型</label>
+                <input id="rt-model" type="text" value="${esc(realtime.model || "qwen3.8-omni-flash-realtime")}" placeholder="qwen3.8-omni-flash-realtime" autocomplete="off" />
+              </div>
+            </div>
+            <div class="form-field">
+              <label for="rt-key">DashScope API Key（只保存在本机）</label>
+              <input id="rt-key" type="password" placeholder="${realtime.apiKey ? "本机已保存，留空则不修改" : "sk-..."}" autocomplete="off" spellcheck="false" />
+              <div class="hint">Key 和地域要匹配：北京 Key 配北京，新加坡 Key 配新加坡。导出备份时会自动去掉 Key。</div>
+            </div>
+            <div class="ai-btn-row">
+              <button class="btn btn-primary btn-sm" type="button" data-save-realtime>${icon("check")} 保存实时语音设置</button>
+              <a class="btn btn-secondary btn-sm" href="#/voice">${icon("mic")} 去口语对练</a>
+            </div>
+            ${realtime.apiKey ? `<button class="text-link" type="button" data-clear-realtime-key style="margin-top:10px">清除本机实时语音 Key</button>` : ""}
+            <p class="desc" style="margin-top:9px">需要麦克风权限；语音通过浏览器 WebRTC 直连通义，实时语音是端到端音频，不经过文字转写再生成。当前 AI 代理：${esc(ai.proxyUrl || DEFAULT_AI_PROXY)}。<a href="https://bailian.console.aliyun.com/" target="_blank" rel="noopener" style="color:var(--blue-deep);font-weight:800">打开阿里云百炼控制台</a></p>
           </div>
         </details>
 
@@ -1545,6 +1593,26 @@ function renderSettings() {
     setAISettings({ apiKey: "" });
     await refreshAIStatus(true);
     toast("本机 Key 已清除。");
+    renderRoute({ keepScroll: true });
+  });
+  view.querySelector("[data-save-realtime]")?.addEventListener("click", () => {
+    const current = getState().settings.realtime || {};
+    const key = field("rt-key")?.value?.trim() || current.apiKey || "";
+    const workspaceId = field("rt-workspace")?.value?.trim() || "";
+    setRealtimeSettings({
+      enabled: true,
+      apiKey: key,
+      workspaceId,
+      region: field("rt-region")?.value === "ap-southeast-1" ? "ap-southeast-1" : "cn-beijing",
+      model: field("rt-model")?.value?.trim() || "qwen3.8-omni-flash-realtime",
+      voice: current.voice || "Tina"
+    });
+    toast(key && workspaceId ? "实时语音设置已保存。" : "已保存；还需要 API Key 和工作空间 ID。");
+    renderRoute({ keepScroll: true });
+  });
+  view.querySelector("[data-clear-realtime-key]")?.addEventListener("click", () => {
+    setRealtimeSettings({ apiKey: "" });
+    toast("本机实时语音 Key 已清除。");
     renderRoute({ keepScroll: true });
   });
   view.querySelector("#sound-toggle")?.addEventListener("change", (event) => {
@@ -1923,6 +1991,350 @@ function renderResources() {
 
 // ---------- router + boot ----------
 
+
+// ---------- realtime voice ----------
+
+const VOICE_INSTRUCTIONS = "You are 小蝶老师, a warm and patient IELTS speaking coach. Have a natural spoken English conversation with the learner. Use British English. Keep each reply to one to three short sentences, ask one question at a time, and wait for the learner to answer. If the learner makes a grammar or vocabulary error, briefly model a more natural version as part of your reply. Do not give long lectures or read lists. If the learner speaks Chinese, answer briefly in English and encourage them to try again in English.";
+
+function realtimeReady(rt = getState().settings.realtime || {}) {
+  return Boolean(rt.enabled && rt.apiKey && rt.workspaceId);
+}
+
+function stopVoiceSession() {
+  if (voiceSession?.stop) {
+    try { voiceSession.stop(); } catch { /* noop */ }
+  }
+  voiceSession = null;
+}
+
+function renderVoicePage() {
+  const state = getState();
+  const rt = state.settings.realtime || {};
+  const ready = realtimeReady(rt);
+  view.innerHTML = `
+    ${focusTopbar("VOICE", "口语对练", "#/ai", "返回 AI 老师")}
+    <div class="task-body voice-page">
+      <section class="voice-hero-card ${ready ? "" : "unconfigured"}">
+        <div class="voice-orb" data-voice-orb><img src="./assets/butterfly.svg" alt="" /></div>
+        <div class="kicker">DIRECT VOICE</div>
+        <h1>直接跟小蝶老师说英语</h1>
+        <p class="sub">${ready ? "直接开口，老师会用语音回你。不用打字，也不会把对话变成一段文字。" : "还差实时语音的 API Key 和工作空间 ID。填好后就能直接开口。"}</p>
+        <div class="voice-status" data-voice-status aria-live="polite">${ready ? "准备好了，点开始" : "还没有配置实时语音"}</div>
+        <div class="voice-controls">
+          ${ready ? `<button class="btn btn-primary btn-block" type="button" data-voice-start>${icon("mic")} 开始对话</button>` : `<a class="btn btn-primary btn-block" href="#/settings">${icon("gear")} 去设置实时语音</a>`}
+          <button class="btn btn-secondary btn-sm" type="button" data-voice-mute hidden>静音</button>
+          <button class="btn btn-ghost btn-sm" type="button" data-voice-stop hidden>结束</button>
+        </div>
+        <button class="btn btn-secondary btn-sm" type="button" data-voice-play hidden>${icon("volume")} 点此播放老师的声音</button>
+        <audio data-voice-audio autoplay playsinline></audio>
+      </section>
+      <div class="voice-note">${icon("info")}<span>第一次会请求麦克风权限。直接说英语即可；小蝶老师会按 IELTS 口语节奏接话，必要时用更自然的说法复述你的意思。</span></div>
+      <button class="text-link voice-settings-link" type="button" data-voice-settings-link>${icon("gear")} 实时语音设置</button>
+    </div>`;
+  if (!ready) return;
+  bindVoicePage(rt);
+}
+
+function bindVoicePage(rt) {
+  stopVoiceSession();
+  const state = getState();
+  const proxyBase = String(state.settings.ai.proxyUrl || DEFAULT_AI_PROXY).replace(/\/+$/, "");
+  const playBtn = view.querySelector("[data-voice-play]");
+  const startBtn = view.querySelector("[data-voice-start]");
+  const stopBtn = view.querySelector("[data-voice-stop]");
+  const muteBtn = view.querySelector("[data-voice-mute]");
+  const status = view.querySelector("[data-voice-status]");
+  const orb = view.querySelector("[data-voice-orb]");
+  const audio = view.querySelector("[data-voice-audio]");
+  let stopped = false;
+  let started = false;
+  let sessionCreated = false;
+  let updateSent = false;
+  let modelReady = false;
+  let mediaStarted = false;
+  let pcConnected = false;
+  let pc = null;
+  let localStream = null;
+  let remoteStream = null;
+  let audioSender = null;
+  let eventChannel = null;
+  const channels = new Set();
+  const requestController = new AbortController();
+
+  const setStatus = (text, tone = "") => {
+    if (!status) return;
+    status.textContent = text;
+    status.dataset.tone = tone;
+  };
+  const setControls = (running) => {
+    if (startBtn) startBtn.hidden = running;
+    if (muteBtn) muteBtn.hidden = !running;
+    if (stopBtn) stopBtn.hidden = !running;
+    if (playBtn && !running) playBtn.hidden = true;
+    if (orb) orb.classList.toggle("active", running);
+  };
+  const canIosAudio = () => {
+    if (!audio) return;
+    audio.play().catch(() => {
+      if (playBtn) playBtn.hidden = false;
+      setStatus("老师的声音被浏览器拦住了，点一下播放。", "warn");
+    });
+  };
+  const stop = () => {
+    if (stopped) return;
+    stopped = true;
+    requestController.abort();
+    for (const channel of channels) {
+      try { channel.close(); } catch { /* noop */ }
+    }
+    channels.clear();
+    eventChannel = null;
+    try { pc?.close(); } catch { /* noop */ }
+    localStream?.getTracks().forEach((track) => track.stop());
+    remoteStream?.getTracks().forEach((track) => track.stop());
+    if (audio) {
+      audio.pause();
+      audio.srcObject = null;
+    }
+    if (voiceSession?.stop === stop) voiceSession = null;
+    if (startBtn) startBtn.disabled = false;
+    if (view.isConnected) {
+      setControls(false);
+      if (orb) orb.classList.remove("active");
+    }
+  };
+  const fail = (message) => {
+    setStatus(message, "error");
+    stop();
+    if (view.isConnected) {
+      toast(message, 4200);
+      renderVoicePage();
+    }
+  };
+  voiceSession = { stop };
+
+  const sendEvent = (event) => {
+    if (stopped || !eventChannel || eventChannel.readyState !== "open") throw new Error("实时语音通道还没有准备好");
+    eventChannel.send(JSON.stringify(event));
+  };
+
+  const maybeStartModel = () => {
+    if (stopped || updateSent || !sessionCreated || !pcConnected || !eventChannel || eventChannel.readyState !== "open") return;
+    updateSent = true;
+    try {
+      sendEvent({
+        event_id: `event_${(window.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`)}`,
+        type: "session.update",
+        session: {
+          modalities: ["text", "audio"],
+          voice: rt.voice || "Tina",
+          instructions: VOICE_INSTRUCTIONS,
+          turn_detection: { type: "server_vad" }
+        }
+      });
+      setStatus("正在准备小蝶老师…");
+    } catch (error) {
+      fail(String(error?.message || "初始化语音会话失败"));
+    }
+  };
+
+  const maybeSendMedia = async () => {
+    if (stopped || mediaStarted || !modelReady || !pcConnected) return;
+    const track = localStream?.getAudioTracks?.()[0];
+    if (!track || !audioSender) return;
+    try {
+      await audioSender.replaceTrack(track);
+      mediaStarted = true;
+      setStatus("可以开始说英语了，先说一句 Hello 试试");
+      if (orb) orb.classList.add("active");
+    } catch (error) {
+      fail(`麦克风接入失败：${String(error?.message || "未知错误")}`);
+    }
+  };
+
+  const handleEvent = (event, channel) => {
+    if (stopped || !event || typeof event !== "object") return;
+    switch (event.type) {
+      case "session.created":
+        sessionCreated = true;
+        eventChannel = channel;
+        maybeStartModel();
+        break;
+      case "session.updated":
+        modelReady = true;
+        maybeSendMedia();
+        break;
+      case "error":
+        fail(String(event.error?.message || event.error || "实时语音返回了错误"));
+        break;
+      case "input_audio_buffer.speech_started":
+        setStatus("在听你说…");
+        break;
+      case "response.created":
+        setStatus("小蝶老师在回答…");
+        break;
+      case "response.done":
+        setStatus("继续说吧");
+        break;
+      default:
+        break;
+    }
+  };
+
+  const bindChannel = (channel) => {
+    if (!channel || stopped) return;
+    channels.add(channel);
+    channel.onopen = () => { if (!stopped) maybeStartModel(); };
+    channel.onmessage = (event) => {
+      if (stopped) return;
+      let data;
+      try { data = JSON.parse(event.data); } catch { return; }
+      handleEvent(data, channel);
+    };
+    channel.onerror = () => { if (!stopped) fail("实时语音的数据通道出错了，请重新连接。"); };
+    channel.onclose = () => {
+      channels.delete(channel);
+      if (!stopped && (channel === eventChannel || channels.size === 0)) {
+        fail("实时语音连接已断开，请重新开始。");
+      }
+    };
+    if (channel.readyState === "open") channel.onopen();
+  };
+
+  const exchangeSdp = async (offerSdp) => {
+    setStatus("正在接通小蝶老师…");
+    const response = await fetch(`${proxyBase}/api/realtime/sdp`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/sdp",
+        "X-User-Realtime-Key": rt.apiKey,
+        "X-User-Realtime-Workspace": rt.workspaceId,
+        "X-User-Realtime-Region": rt.region || "cn-beijing",
+        "X-User-Realtime-Model": rt.model || "qwen3.8-omni-flash-realtime"
+      },
+      body: offerSdp,
+      signal: requestController.signal
+    });
+    const text = await response.text();
+    if (!response.ok) {
+      let message = text;
+      try {
+        const data = JSON.parse(text);
+        message = data.error || data.message || text;
+      } catch { /* raw */ }
+      throw new Error(String(message || `实时语音握手失败（${response.status}）`).slice(0, 300));
+    }
+    if (!/^v=0/m.test(text)) throw new Error("实时语音代理没有返回正确的 SDP。");
+    return text.trim().replace(/\r?\n/g, "\r\n") + "\r\n";
+  };
+
+  const waitForIce = () => new Promise((resolve, reject) => {
+    if (!pc || pc.iceGatheringState === "complete") { resolve(); return; }
+    const timer = setTimeout(() => { finish(new Error("实时语音连接准备超时。")); }, 15000);
+    const finish = (error) => {
+      clearTimeout(timer);
+      pc?.removeEventListener("icegatheringstatechange", check);
+      requestController.signal.removeEventListener("abort", cancel);
+      error ? reject(error) : resolve();
+    };
+    const check = () => { if (pc?.iceGatheringState === "complete") finish(); };
+    const cancel = () => finish(new Error("已结束"));
+    pc.addEventListener("icegatheringstatechange", check);
+    requestController.signal.addEventListener("abort", cancel, { once: true });
+    if (stopped) cancel();
+  });
+
+  const start = async () => {
+    if (started || stopped) return;
+    started = true;
+    if (startBtn) startBtn.disabled = true;
+    setStatus("正在请求麦克风权限…");
+    if (!navigator.mediaDevices?.getUserMedia || !window.RTCPeerConnection) {
+      fail("这个浏览器不支持实时语音，请用 iPhone Safari 或桌面 Chrome。");
+      return;
+    }
+    try {
+      localStream = await navigator.mediaDevices.getUserMedia({
+        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+        video: false
+      });
+    } catch (error) {
+      const name = error?.name || "";
+      fail(name === "NotAllowedError" || name === "SecurityError"
+        ? "麦克风权限没有开。请允许麦克风后重试。"
+        : name === "NotFoundError"
+          ? "没有找到可用的麦克风。"
+          : `打不开麦克风：${String(error?.message || "未知错误")}`);
+      return;
+    }
+    if (stopped) return;
+    setControls(true);
+    if (startBtn) startBtn.disabled = false;
+    setStatus("正在建立实时语音连接…");
+
+    try {
+      pc = new RTCPeerConnection({ iceServers: [] });
+      remoteStream = new MediaStream();
+      const transceiver = pc.addTransceiver("audio", { direction: "sendrecv" });
+      audioSender = transceiver.sender;
+      bindChannel(pc.createDataChannel("oai-events"));
+      pc.ondatachannel = ({ channel }) => bindChannel(channel);
+      pc.ontrack = ({ track }) => {
+        if (stopped || track.kind !== "audio") return;
+        remoteStream.addTrack(track);
+        if (audio) {
+          audio.srcObject = remoteStream;
+          canIosAudio();
+        }
+      };
+      pc.onconnectionstatechange = () => {
+        const stateName = pc?.connectionState;
+        if (stateName === "connected") {
+          pcConnected = true;
+          maybeStartModel();
+          maybeSendMedia();
+        } else if (stateName === "failed" || stateName === "closed") {
+          if (!stopped) fail("实时语音连接失败，请检查网络后重试。");
+        }
+      };
+      const offer = await pc.createOffer();
+      await pc.setLocalDescription(offer);
+      await waitForIce();
+      if (stopped) return;
+      const answer = await exchangeSdp(pc.localDescription.sdp);
+      if (stopped) return;
+      await pc.setRemoteDescription({ type: "answer", sdp: answer });
+      setStatus("正在等待小蝶老师上线…");
+    } catch (error) {
+      if (!stopped) fail(String(error?.message || "实时语音连接失败"));
+    }
+  };
+
+  startBtn?.addEventListener("click", () => { start(); });
+  stopBtn?.addEventListener("click", () => {
+    stop();
+    if (view.isConnected) renderVoicePage();
+  });
+  muteBtn?.addEventListener("click", () => {
+    const track = localStream?.getAudioTracks?.()[0];
+    if (!track) return;
+    track.enabled = !track.enabled;
+    muteBtn.textContent = track.enabled ? "静音" : "取消静音";
+    setStatus(track.enabled ? "可以继续说了" : "已静音");
+  });
+  playBtn?.addEventListener("click", () => {
+    if (audio) {
+      audio.play().then(() => { playBtn.hidden = true; }).catch(() => {});
+    }
+  });
+  view.querySelector("[data-voice-settings-link]")?.addEventListener("click", () => {
+    stop();
+    location.hash = "#/settings";
+  });
+  if (startBtn) startBtn.addEventListener("click", () => { stopBtn?.focus(); });
+  window.addEventListener("pagehide", stop, { once: true });
+}
+
 function updateDocumentTitle(name) {
   const titles = {
     home: "雅思神仙 · 60 天雅思备考",
@@ -1935,7 +2347,8 @@ function updateDocumentTitle(name) {
     placement: "水平定位 · 雅思神仙",
     focus: "8.0 加练 · 雅思神仙",
     strategies: "备考攻略 · 雅思神仙",
-    exam: "机考流程与答卷 · 雅思神仙"
+    exam: "机考流程与答卷 · 雅思神仙",
+    voice: "口语对练 · 雅思神仙"
   };
   document.title = titles[name] || titles.home;
 }
@@ -1971,6 +2384,7 @@ function renderRoute(opts = {}) {
   if (!keepScroll) closeRouteOverlays();
   app.classList.toggle("focus-mode", focus);
   if (focus) tabbar.innerHTML = ""; else renderTabbar(next.name);
+  stopVoiceSession();
   leaveTask(view);
 
   try {
@@ -1983,6 +2397,8 @@ function renderRoute(opts = {}) {
       renderPlan();
     } else if (next.name === "ai") {
       renderAIView();
+    } else if (next.name === "voice") {
+      renderVoicePage();
     } else if (next.name === "me") {
       renderMe();
     } else if (next.name === "settings") {
