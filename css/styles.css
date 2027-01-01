@@ -1290,3 +1290,8 @@ a.focus-target > .icon { width: 17px; height: 17px; color: var(--blue-deep); fle
 .mock-overall b { font-family: var(--font-round); font-size: 17px; }
 .full-speaking-cues { margin-top: 4px; }
 .full-speaking-cues .question-list, .full-speaking-cues .cue-card { margin-top: 8px; }
+
+.word-phonetic { margin-top: 4px; color: var(--ink-3); font-size: 13px; letter-spacing: .01em; }
+.word-definition { margin-top: 9px; padding-top: 9px; border-top: 1px dashed var(--line); color: var(--ink-3); font-size: 11.5px; line-height: 1.55; word-break: break-word; }
+.word-mode-note { display: flex; align-items: flex-start; gap: 8px; margin: 0 0 12px; padding: 10px 12px; border-radius: 16px; background: var(--amber-soft); color: var(--amber-deep); font-size: 11.5px; line-height: 1.55; }
+.word-mode-note .icon { width: 15px; height: 15px; flex: 0 0 auto; margin-top: 2px; }

@@ -7,7 +7,8 @@ import {
 import { PLAN, TASKS, PHASES, WEEKS, getDay, setFocusSkillOrder } from "../js/plan.js";
 import { DATA } from "../js/content/index.js";
 import { WORDS, WRITING_PHRASES } from "../js/content/words.js";
-import { buildWordDeck, newCardsForDay } from "../js/words.js";
+import { FULL_WORDS } from "../js/content/words-full.js";
+import { buildWordDeck, newCardsForDay, WORD_BANK_SIZES, FULL_WORD_NEW_PER_DAY } from "../js/words.js";
 import { FOCUS_DRILLS, focusDrillFor, focusDrillsFor } from "../js/content/focus.js";
 import { STRATEGIES, STRATEGY_GROUPS, STRATEGY_SOURCES, strategyForDay, strategyForTask } from "../js/content/strategies.js";
 import { EXAM_KEYS, EXAM_FLOW, EXAM_SOURCES, ANSWER_GROUPS, OFFICIAL_ANSWERS } from "../js/content/exam.js";
@@ -304,7 +305,7 @@ test("full Task 2 days get 40 minutes and normal days stay near an hour", () => 
   for (const task of write2) assert.ok(task.minutes >= 40, `${task.id} is ${task.minutes}`);
   const normal = PLAN.filter((d) => !d.mock);
   const avg = normal.reduce((sum, d) => sum + d.totalMinutes, 0) / normal.length;
-  assert.ok(avg >= 55 && avg <= 75, `normal average is ${avg}`);
+  assert.ok(avg >= 55 && avg <= 85, `normal average is ${avg}`);
 });
 
 test("answer normalisation forgives case, punctuation, spaces and hyphens", () => {
@@ -498,6 +499,22 @@ test("the two word batches form 240 unique words plus 76 writing phrase cards", 
   assert.equal(newCardsForDay(1, 1).length, 5);
   assert.equal(newCardsForDay(60, 1).length, 5);
   assert.equal(newCardsForDay(90, 1).length, 0);
+});
+
+test("the full 5,125-word bank covers all words across 90 days", () => {
+  assert.equal(FULL_WORDS.length, 5125);
+  assert.equal(new Set(FULL_WORDS.map((item) => item.id)).size, 5125);
+  assert.equal(new Set(FULL_WORDS.map((item) => item.word.toLowerCase())).size, 5125);
+  assert.equal(WORD_BANK_SIZES.full, 5125);
+  assert.equal(FULL_WORD_NEW_PER_DAY, 57);
+  for (const word of WORDS) assert.ok(FULL_WORDS.some((item) => item.id === word.id), `${word.word} should keep its core id`);
+  const total = Array.from({ length: 90 }, (_, i) => newCardsForDay(i + 1, 1, "full")).flat().filter((card) => card.kind === "word").length;
+  assert.equal(total, 5125);
+  assert.equal(newCardsForDay(1, 1, "full").length, 58);
+  assert.equal(newCardsForDay(1, 1, "full")[0].word, WORDS[0].word);
+  assert.equal(buildWordDeck({}, 1, "2027-01-01", 1, "full").newCards.length, 58);
+  assert.equal(newCardsForDay(90, 1, "full").filter((card) => card.kind === "word").length, 52);
+  assert.equal(getState().setup.wordBank, "full");
 });
 
 test("word review intervals grow after known answers and reset after a miss", () => {

@@ -18,7 +18,7 @@ import { audioPlayerHTML, setupAudioPlayer } from "./audio.js";
 import { setupRecorder } from "./recorder.js";
 import { evaluateWriting, evaluateSpeaking, getAIStatus } from "./ai.js";
 import { STRATEGIES, strategyForTask, strategyGroupOf } from "./content/strategies.js";
-import { buildWordDeck } from "./words.js";
+import { buildWordDeck, WORD_BANK_SIZES } from "./words.js";
 
 const esc = escapeHTML;
 let cleanups = [];
@@ -849,32 +849,38 @@ function renderWords(root, task, submission, done) {
   const state = getState();
   const progress = getWordProgress();
   const date = todayISO();
-  const deck = buildWordDeck(progress, task.day, date, state.setup.wordStartDay || 1);
+  const bank = state.setup.wordBank === "core" ? "core" : "full";
+  const deck = buildWordDeck(progress, task.day, date, state.setup.wordStartDay || 1, bank);
   const queue = [...deck.newCards, ...deck.reviewCards];
   const total = queue.length;
-  const counts = `${deck.newCards.length} 个新词/短语 + ${deck.reviewCards.length} 个复习`;
+  const newWordCount = deck.newCards.filter((card) => card.kind === "word").length;
+  const newPhraseCount = deck.newCards.filter((card) => card.kind === "phrase").length;
+  const counts = `${newWordCount} 个新词${newPhraseCount ? ` + ${newPhraseCount} 个写作短语` : ""} + ${deck.reviewCards.length} 个复习`;
+  const bankLabel = bank === "full" ? `全量词库 ${WORD_BANK_SIZES.full.toLocaleString()} 词` : `核心词库 ${WORD_BANK_SIZES.core} 词`;
+  const displayTask = { ...task, title: bank === "full" ? "雅思单词 · 全量 5,125" : "雅思单词 · 核心 240" };
   let revealed = false;
   let answered = 0;
 
   const cardFront = (card) => {
     if (card.kind === "word") {
-      return `<span class="word-kind">单词</span><div class="word-big">${esc(card.word)}<button class="word-speak" type="button" data-word-speak aria-label="朗读">${icon("volume")}</button></div><div class="word-pos">${esc(card.pos || "")}</div><div class="word-phrase-front">${esc(card.phrase)}</div><div class="word-hint">点一下看意思</div>`;
+      return `<span class="word-kind">单词</span><div class="word-big">${esc(card.word)}<button class="word-speak" type="button" data-word-speak aria-label="朗读">${icon("volume")}</button></div>${card.phonetic ? `<div class="word-phonetic">/${esc(card.phonetic)}/</div>` : ""}<div class="word-pos">${esc(card.pos || "")}</div>${card.phrase ? `<div class="word-phrase-front">${esc(card.phrase)}</div>` : ""}<div class="word-hint">点一下看意思</div>`;
     }
     return `<span class="word-kind">写作短语</span><div class="word-big word-big-phrase">${esc(card.phrase)}<button class="word-speak" type="button" data-word-speak aria-label="朗读">${icon("volume")}</button></div><div class="word-hint">点一下看用法</div>`;
   };
   const cardBack = (card) => {
     const head = `${esc(card.kind === "word" ? card.word : card.phrase)}<button class="word-speak" type="button" data-word-speak aria-label="朗读">${icon("volume")}</button>`;
     if (card.kind === "word") {
-      return `<div class="word-back-title">${head}</div><div class="word-back-pos">${esc(card.pos || "")}</div><div class="word-cn">${esc(card.cn)}</div><div class="word-phrase-back"><span>${esc(card.phrase)}</span><small>${esc(card.phraseCn || "")}</small></div><div class="word-example">${esc(card.example)}</div>${card.exampleCn ? `<div class="word-example-cn">${esc(card.exampleCn)}</div>` : ""}`;
+      return `<div class="word-back-title">${head}</div>${card.phonetic ? `<div class="word-phonetic">/${esc(card.phonetic)}/</div>` : ""}<div class="word-back-pos">${esc(card.pos || "")}</div><div class="word-cn">${esc(card.cn || "")}</div>${card.definition ? `<div class="word-definition">${esc(card.definition)}</div>` : ""}${card.phrase ? `<div class="word-phrase-back"><span>${esc(card.phrase)}</span><small>${esc(card.phraseCn || "")}</small></div>` : ""}${card.example ? `<div class="word-example">${esc(card.example)}</div>` : ""}${card.exampleCn ? `<div class="word-example-cn">${esc(card.exampleCn)}</div>` : ""}`;
     }
     return `<div class="word-back-title word-back-phrase">${head}</div><div class="word-cn">${esc(card.cn)}</div><div class="word-example">${esc(card.example)}</div>`;
   };
 
   root.innerHTML = `
-    ${topbar(task, done)}
+    ${topbar(displayTask, done)}
     <div class="task-body word-body">
-      ${heading(task, `<p class="sub">${deck.newCards.length ? `${deck.newCards.filter((card) => card.kind === "word").length} 个新词${deck.newCards.some((card) => card.kind === "phrase") ? " + 1 个写作短语" : ""}；快速过，不用抄写。` : "滚动复习：只过到期卡，快速过。"}</p>`)}
+      ${heading(displayTask, `<p class="sub">${deck.newCards.length ? `${bankLabel} · ${newWordCount} 个新词${newPhraseCount ? " + 1 个写作短语" : ""}；快速过，不用抄写。` : `${bankLabel} · 滚动复习：只过到期卡，快速过。`}</p>`)}
       ${done ? doneBanner() : ""}
+      ${bank === "full" ? `<div class="word-mode-note">${icon("info")}全量模式每天约 57 个新词 + 1 个短语，建议预留 20–30 分钟；可在「设置 → 学习节奏 → 单词范围」切回核心 240。</div>` : ""}
       <div class="word-summary">
         <span>${icon("cards")}${esc(counts)}</span>
         <span data-word-left>剩 ${total} 张</span>

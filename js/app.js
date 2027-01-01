@@ -1389,6 +1389,14 @@ function renderSettings() {
             <label for="set-goal">每日核心时长</label>
             <select id="set-goal">${[30, 45, 60, 75, 90, 120].map((n) => `<option value="${n}" ${Number(state.setup.goalMinutes) === n ? "selected" : ""}>${n} 分钟</option>`).join("")}</select>
           </div>
+          <div class="form-field">
+            <label for="set-word-bank">单词范围</label>
+            <select id="set-word-bank">
+              <option value="full" ${state.setup.wordBank !== "core" ? "selected" : ""}>全量 5,125 词（每天 57 个新词 + 1 个写作短语）</option>
+              <option value="core" ${state.setup.wordBank === "core" ? "selected" : ""}>核心 240 词（每天 4 个新词 + 1 个写作短语）</option>
+            </select>
+            <div class="hint">全量词库 = ECDICT 雅思标签 5,040 词 + 85 个核心补词；带音标、英文释义和中文释义。全量模式会明显更长，可在任务里随时切回核心。</div>
+          </div>
           <div class="section-label" style="margin-top:14px">${icon("target")} 起点估分（可改）</div>
           <p class="desc">兜底起点（仅用于导入或尚未完成定位的数据；正常流程会先做 4 项定位测，完成后以实际摸底/模考/评分记录为准）。按你的最新摸底预填：听 6.0 / 读 7.0 / 写 5.5 / 说 6.5。</p>
           <div class="form-grid" style="margin-top:9px">
@@ -1547,6 +1555,7 @@ function renderSettings() {
       startDate, examDate, registrationDeadline,
       examCity: field("set-exam-city")?.value?.trim() || "成都",
       goalMinutes: Number(field("set-goal")?.value) || 60,
+      wordBank: field("set-word-bank")?.value === "core" ? "core" : "full",
       background: field("set-background")?.value?.trim() || state.setup.background,
       baseline: { listening: Number(field("base-listening")?.value), reading: Number(field("base-reading")?.value), writing: Number(field("base-writing")?.value), speaking: Number(field("base-speaking")?.value) }
     };

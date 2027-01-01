@@ -38,7 +38,8 @@ function createDefaultState(now = todayISO()) {
       baseline: { ...INITIAL_BASELINE },
       background: "专八 60 分 · 四六级 500+ · 发音尚可但很少开口 · 听力久未练 · 阅读写作相对强、但久未系统学雅思",
       planVersion: 2,
-      wordStartDay: 1
+      wordStartDay: 1,
+      wordBank: "full"
     },
     settings: {
       ai: {
@@ -253,6 +254,7 @@ function normalizeState(saved) {
     merged.setup.planDates20270403 = true;
   }
   merged.setup.wordStartDay = Math.max(1, Math.min(DAY_COUNT, Number(merged.setup.wordStartDay) || 1));
+  merged.setup.wordBank = merged.setup.wordBank === "core" ? "core" : "full";
   merged.setup.examCity = String(merged.setup.examCity || EXAM_DEFAULTS.city).trim() || EXAM_DEFAULTS.city;
   if (!/^\d{4}-\d{2}-\d{2}$/.test(merged.setup.registrationDeadline || "")) {
     merged.setup.registrationDeadline = addDays(merged.setup.examDate, -3);
@@ -709,6 +711,7 @@ export function updateSetup(patch) {
   }
   if (next.targetOverall) s.setup.targetOverall = clampBand(next.targetOverall);
   if (typeof next.background === "string") s.setup.background = next.background;
+  if (next.wordBank === "core" || next.wordBank === "full") s.setup.wordBank = next.wordBank;
   saveState();
   return { ok: true };
 }
