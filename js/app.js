@@ -820,7 +820,7 @@ function renderPlan() {
     ${planDetail(selectedDay, ctx, state, today)}
     <div class="sec-head"><h2>13 周路线</h2><span class="sec-link-group"><a class="sec-link" href="#/exam">机考流程</a><a class="sec-link" href="#/resources">资料与真题 ${icon("right")}</a></span></div>
     ${weeksHTML}
-    <p class="foot-note">Day 31/45/59/73/87 是周日全真考核；其余日子按当天任务学习。考核可拆成上午/下午，但不建议提前看答案。</p>
+    <p class="foot-note">Day 31/45/59/73/87 是周六全真考核；其余日子按当天任务学习。考核可拆成上午/下午，但不建议提前看答案。</p>
   `;
 }
 
@@ -1398,7 +1398,7 @@ function renderSettings() {
             <div class="form-field"><label for="set-exam-city">考试城市</label><input id="set-exam-city" type="text" value="${esc(state.setup.examCity || "")}" placeholder="成都" autocomplete="off" /></div>
             <div class="form-field"><label for="set-reg-deadline">报名截止日</label><input id="set-reg-deadline" type="date" value="${esc(state.setup.registrationDeadline || "")}" /></div>
           </div>
-          <p class="hint">当前目标是 <b>IDP</b> 的 2027-04-03（周六）成都武侯 A 类场，具体时段以系统为准；90 天计划到 3/31，4/1–4/2 留作缓冲；按官方规则最晚约 <b>3/29 24:00</b> 报名（以系统为准）。实考目标 7.5，训练按 8.0。你还没报名，可以按自己的节奏稍后再报；使用顺延时考试目标日会跟着调整。改考试日时请同步改报名截止日。 <a href="${esc(bookingInfo?.idpDatesUrl || "https://www.idpielts.cn/")}" target="_blank" rel="noopener" style="color:var(--blue-deep);font-weight:800">打开 IDP 成都 A 类考位</a></p>
+          <p class="hint">当前目标是 <b>IDP</b> 的 2027-04-03（周六）成都武侯 A 类场，具体时段以系统为准；90 天计划到 3/30，3/31–4/2 留作缓冲；按官方规则最晚约 <b>3/29 24:00</b> 报名（以系统为准）。实考目标 7.5，训练按 8.0。你还没报名，可以按自己的节奏稍后再报；使用顺延时考试目标日会跟着调整。改考试日时请同步改报名截止日。 <a href="${esc(bookingInfo?.idpDatesUrl || "https://www.idpielts.cn/")}" target="_blank" rel="noopener" style="color:var(--blue-deep);font-weight:800">打开 IDP 成都 A 类考位</a></p>
           <div class="form-field">
             <label for="set-goal">每日核心时长</label>
             <select id="set-goal">${[30, 45, 60, 75, 90, 120].map((n) => `<option value="${n}" ${Number(state.setup.goalMinutes) === n ? "selected" : ""}>${n} 分钟</option>`).join("")}</select>

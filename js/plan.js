@@ -274,6 +274,18 @@ const revisedDays = [
   { day: 59, week: 9, phase: 5, title: "写作重写：Task 2 国际旅游", goal: "40 分钟重写国际旅游，限定 local communities。", tip: "不要写到全球旅游，只写当地社区。", tasks: [
     words(20), write("w9", "Task 2 重写 · 旅游对当地社区", 40), listen("l2", "听力 · Part 1 复习：健身房会员", 20)
   ]},
+  { day: 8, week: 2, phase: 2, title: "复盘摸底，不急着刷题", goal: "回看第一天听力/阅读诊断，把错因写清楚。", tip: "只复盘已经做过的内容；把同义替换成对抄下来。", tasks: [
+    words(20), listen("l1", "听力 · 摸底复盘：摄影课报名", 20), read("r1", "阅读 · 摸底复盘：城市降温", 20), speak("s6", "口语 · Part 1：Travel", 20)
+  ]},
+  { day: 15, week: 3, phase: 2, title: "复盘听力表格与阅读判断", goal: "回看 Part 1 表格和 T/F/NG，口语继续。", tip: "错题写错因，不只记答案；同义替换成对抄。", tasks: [
+    words(20), listen("l2", "听力 · Part 1 表格复习：健身房会员", 20), read("r2", "阅读 · T/F/NG 复习：机器老师", 20), speak("s12", "口语 · Part 1：未来计划", 25)
+  ]},
+  { day: 22, week: 4, phase: 3, title: "复盘 Part 2/3 与阅读", goal: "把 Part 2 单选、阅读标题和口语工作休闲连起来。", tip: "把 3 个最常见的错因写进错题本。", tasks: [
+    words(20), listen("l4", "听力 · Part 2 单选复习：博物馆导览", 20), read("r3", "阅读 · 段落标题复习：睡眠与记忆", 20), speak("s18", "口语 · Part 3：工作与休闲", 25)
+  ]},
+  { day: 29, week: 5, phase: 3, title: "复盘 Part 4 与阅读", goal: "回看 Part 4 笔记和阅读 Summary，口语教育职业。", tip: "标出最接近和差距最大的科目。", tasks: [
+    words(20), listen("l8", "听力 · Part 4 复盘：睡眠与记忆", 20), read("r4", "阅读 · Summary 复盘：Repair Café", 20), speak("s24", "口语 · Part 3：教育与职业", 25)
+  ]},
   { day: 60, week: 9, phase: 5, title: "第三次全真考核：剑桥 21 Test 3", goal: "第 2 个月收口；听读写和口语都按考试来。", tip: "严格计时；考完先复盘 3 个错因，再进最后 30 天。", mock: true, tasks: [
     words(20), mock("m21-3-full", 175), speak("s27", "口语 · 第三次全真口语模考", 20)
   ]}

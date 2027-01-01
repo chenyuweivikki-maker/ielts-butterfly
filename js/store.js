@@ -32,6 +32,7 @@ function createDefaultState(now = todayISO()) {
       planDates20261220: true,
       planDates20270101: true,
       planDates20270403: true,
+      planStart20261231: true,
       registrationDeadline: defaultExamDate === EXAM_DEFAULTS.examDate ? EXAM_DEFAULTS.registrationDeadline : addDays(defaultExamDate, -3),
       targetOverall: TARGET_OVERALL,
       goalMinutes: 60,
@@ -167,6 +168,7 @@ function normalizeState(saved) {
   const savedPlanDates20261220 = Boolean(saved?.setup?.planDates20261220);
   const savedPlanDates20270101 = Boolean(saved?.setup?.planDates20270101);
   const savedPlanDates20270403 = Boolean(saved?.setup?.planDates20270403);
+  const savedPlanStart20261231 = Boolean(saved?.setup?.planStart20261231);
   const base = createDefaultState(saved?.setup?.startDate || todayISO());
   const merged = mergeDeep(base, saved || {});
   merged.version = 1;
@@ -252,6 +254,10 @@ function normalizeState(saved) {
       merged.setup.registrationDeadline = "2027-03-29";
     }
     merged.setup.planDates20270403 = true;
+  }
+  if (!savedPlanStart20261231) {
+    if (merged.setup.startDate === "2027-01-01") merged.setup.startDate = "2026-12-31";
+    merged.setup.planStart20261231 = true;
   }
   merged.setup.wordStartDay = Math.max(1, Math.min(DAY_COUNT, Number(merged.setup.wordStartDay) || 1));
   merged.setup.wordBank = merged.setup.wordBank === "core" ? "core" : "full";

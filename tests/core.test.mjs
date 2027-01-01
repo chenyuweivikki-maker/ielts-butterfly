@@ -32,11 +32,11 @@ test("listening and academic reading raw score conversion", () => {
   assert.equal(readingBand(23), 6.0);
 });
 
-test("plan has 90 days and 306 tasks, with five full checkpoints and a booking task", () => {
+test("plan has 90 days and 310 tasks, with five full checkpoints and a booking task", () => {
   assert.equal(PLAN.length, 90);
-  assert.equal(TASKS.length, 306);
+  assert.equal(TASKS.length, 310);
   assert.equal(PLAN.filter((d) => d.mock).length, 5);
-  assert.equal(PLAN.reduce((sum, d) => sum + d.tasks.length, 0), 306);
+  assert.equal(PLAN.reduce((sum, d) => sum + d.tasks.length, 0), 310);
   assert.deepEqual(PLAN.filter((d) => d.mock).map((d) => d.day), [31, 45, 59, 73, 87]);
   assert.ok(PLAN.filter((d) => d.day <= 30).every((d) => !d.mock), "no mock before the first month ends");
   assert.deepEqual(PLAN.filter((d) => d.mock).map((d) => d.tasks.find((t) => t.type === "mock").ref), ["m21-1-full", "m21-2-full", "m21-3-full", "m21-4-full", "m20-1-full"]);
@@ -385,6 +385,23 @@ test("a saved 3/6 target moves to the 4/3 90-day target", () => {
     assert.equal(getState().setup.examDate, "2027-04-03");
     assert.equal(getState().setup.registrationDeadline, "2027-03-29");
     assert.equal(getState().setup.planDates20270403, true);
+  } finally {
+    replaceState(original);
+  }
+});
+
+test("a saved Jan 1 start moves to Dec 31 so Jan 1 is Day 2", () => {
+  const original = JSON.parse(JSON.stringify(getState()));
+  try {
+    const next = JSON.parse(JSON.stringify(original));
+    next.setup.startDate = "2027-01-01";
+    next.setup.planDates20261220 = true;
+    next.setup.planDates20270101 = true;
+    next.setup.planDates20270403 = true;
+    delete next.setup.planStart20261231;
+    replaceState(next);
+    assert.equal(getState().setup.startDate, "2026-12-31");
+    assert.equal(getState().setup.planStart20261231, true);
   } finally {
     replaceState(original);
   }
