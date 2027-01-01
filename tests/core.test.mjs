@@ -8,11 +8,13 @@ import { PLAN, TASKS, PHASES, WEEKS, getDay, setFocusSkillOrder } from "../js/pl
 import { DATA } from "../js/content/index.js";
 import { WORDS, WRITING_PHRASES } from "../js/content/words.js";
 import { FULL_WORDS } from "../js/content/words-full.js";
-import { buildWordDeck, newCardsForDay, WORD_BANK_SIZES, FULL_WORD_NEW_PER_DAY } from "../js/words.js";
+import { buildWordDeck, newCardsForDay, WORD_BANK_SIZES, FULL_WORD_NEW_PER_DAY, loadFullBank } from "../js/words.js";
 import { FOCUS_DRILLS, focusDrillFor, focusDrillsFor } from "../js/content/focus.js";
 import { STRATEGIES, STRATEGY_GROUPS, STRATEGY_SOURCES, strategyForDay, strategyForTask } from "../js/content/strategies.js";
 import { EXAM_KEYS, EXAM_FLOW, EXAM_SOURCES, ANSWER_GROUPS, OFFICIAL_ANSWERS } from "../js/content/exam.js";
 import { initState, getState, replaceState, getAbility, getAnswerSheet, setAnswerSheetAnswer, setWritingAnswer, clearAnswerSheetSection, restorePlacement, tasksDoneForDay, syncTodayCheckin, shiftPlanFromDay, setAISettings, markAIKeyVerified, exportPayload, DEFAULT_AI_PROXY, recordWordReview, setRealtimeSettings } from "../js/store.js";
+
+await loadFullBank();
 
 test("overall band follows IELTS rounding", () => {
   assert.equal(overallBand(7.25), 7.5);

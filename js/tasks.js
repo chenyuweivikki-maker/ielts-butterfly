@@ -18,7 +18,7 @@ import { audioPlayerHTML, setupAudioPlayer } from "./audio.js";
 import { setupRecorder } from "./recorder.js";
 import { evaluateWriting, evaluateSpeaking, getAIStatus } from "./ai.js";
 import { STRATEGIES, strategyForTask, strategyGroupOf } from "./content/strategies.js";
-import { buildWordDeck, WORD_BANK_SIZES } from "./words.js";
+import { buildWordDeck, loadFullBank, WORD_BANK_SIZES } from "./words.js";
 
 const esc = escapeHTML;
 let cleanups = [];
@@ -852,11 +852,24 @@ function renderSpeaking(root, task, item, submission, done) {
 
 // ---------- daily words ----------
 
-function renderWords(root, task, submission, done) {
+async function renderWords(root, task, submission, done) {
   const state = getState();
   const progress = getWordProgress();
   const date = todayISO();
-  const bank = state.setup.wordBank === "core" ? "core" : "full";
+  let bank = state.setup.wordBank === "core" ? "core" : "full";
+  if (bank === "full") {
+    root.innerHTML = `${topbar(task, done)}<div class="task-body"><div class="card"><p class="sub">正在加载全量词库，第一次会多等一会儿…</p></div></div>`;
+    const timeout = new Promise((_, reject) => setTimeout(() => reject(new Error("word-bank-timeout")), 15000));
+    try {
+      await Promise.race([loadFullBank(), timeout]);
+    } catch {
+      if (root.dataset.taskId !== task.id) return;
+      root.innerHTML = `${topbar(task, done)}<div class="task-body"><div class="card"><div class="kicker">WORD BANK</div><h1>全量词库没有加载出来</h1><p class="sub">可能是网络慢或离线缓存旧了。其他页面不受影响；可以重试，或到设置里先切回核心 240 词。</p><div class="word-bank-retry"><button class="btn btn-primary" type="button" data-word-retry>重试</button><a class="btn btn-secondary" href="#/settings">去设置切换</a></div></div></div>`;
+      root.querySelector("[data-word-retry]")?.addEventListener("click", () => renderTask(root, task.id));
+      return;
+    }
+    if (root.dataset.taskId !== task.id) return;
+  }
   const deck = buildWordDeck(progress, task.day, date, state.setup.wordStartDay || 1, bank);
   const queue = [...deck.newCards, ...deck.reviewCards];
   const total = queue.length;

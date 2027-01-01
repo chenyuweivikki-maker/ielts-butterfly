@@ -1301,3 +1301,5 @@ a.focus-target > .icon { width: 17px; height: 17px; color: var(--blue-deep); fle
 .voice-task-card .kicker { color: var(--blue-deep); }
 .voice-task-card h3 { margin: 4px 0 6px; font-size: 17px; }
 .voice-task-card .btn { margin-top: 10px; }
+
+.word-bank-retry { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }

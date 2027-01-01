@@ -1,4 +1,4 @@
-const CACHE_NAME = "ielts-shenxian-v30";
+const CACHE_NAME = "ielts-shenxian-v32";
 const CORE = [
   "./",
   "./index.html",
@@ -23,7 +23,6 @@ const CORE = [
   "./js/content/speaking.js",
   "./js/content/vocab.js",
   "./js/content/words.js",
-  "./js/content/words-full.js",
   "./js/content/words-a.js",
   "./js/content/words-b.js",
   "./js/content/articles.js",
