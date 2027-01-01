@@ -748,6 +748,13 @@ function renderSpeaking(root, task, item, submission, done) {
       <div class="stack">
         ${cuesHTML(item)}
         ${speakingGuideHTML(item)}
+        <div class="card voice-task-card">
+          <div class="kicker">DIRECT VOICE</div>
+          <h3>直接和小蝶老师练这道题</h3>
+          <p class="sub">不用先录音转写；直接开口，老师会用语音先问你，再接着聊。需要先在设置里接通 Qwen 实时语音。</p>
+          <a class="btn btn-primary btn-sm" href="#/voice/${esc(task.id)}">${icon("mic")} 开始语音对话</a>
+        </div>
+        <div class="section-label">可选：录音转写，拿文字反馈</div>
         <div class="recorder" data-recorder>
           ${item.prepSeconds ? `<button class="timer-chip" type="button" data-prep-timer style="margin-bottom:8px">${icon("clock")}<span data-timer-time>${clock(item.prepSeconds)}</span><span data-timer-label>开始准备</span></button>` : ""}
           <div class="rec-state" data-rec-state>点一下，开始说</div>

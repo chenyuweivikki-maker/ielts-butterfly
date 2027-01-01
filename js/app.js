@@ -6,7 +6,7 @@ import {
   dateForPlanDay, tasksDoneForDay, isTaskDone, saveAIReport, clearAIHistory,
   appendAIHistory, syncFocusSkillOrder, getFocusLog, completeFocus,
   getAnswerSheet, setAnswerSheetAnswer, setWritingAnswer, clearAnswerSheetSection, restorePlacement,
-  shiftPlanFromDay, DEFAULT_AI_PROXY
+  shiftPlanFromDay, completeTask, DEFAULT_AI_PROXY
 } from "./store.js";
 import { PLAN, TASKS, PHASES, WEEKS, phaseOf, weekOf, getDay, getTask } from "./plan.js";
 import { DATA } from "./content/index.js";
@@ -2001,7 +2001,31 @@ function renderResources() {
 
 // ---------- realtime voice ----------
 
-const VOICE_INSTRUCTIONS = "You are 小蝶老师, a warm and patient IELTS speaking coach. Have a natural spoken English conversation with the learner. Use British English. Keep each reply to one to three short sentences, ask one question at a time, and wait for the learner to answer. If the learner makes a grammar or vocabulary error, briefly model a more natural version as part of your reply. Do not give long lectures or read lists. If the learner speaks Chinese, answer briefly in English and encourage them to try again in English.";
+const VOICE_INSTRUCTIONS = "You are 小蝶老师, a warm and patient IELTS speaking coach. Have a natural spoken English conversation with the learner. Use British English. Keep each reply to one to three short sentences, ask one question at a time, and wait for the learner to answer. If the learner makes a grammar or vocabulary error, briefly model a more natural version as part of your reply. Do not give long lectures or read lists. If the learner speaks Chinese, answer briefly in English and encourage them to try again in English. Start the conversation by greeting the learner and asking what they would like to practise.";
+
+function voiceTaskPrompt(item) {
+  if (!item) return "";
+  const list = (questions) => (questions || []).map((q, i) => `${i + 1}. ${q}`).join("\n");
+  if (item.part === 0) {
+    return `This is a full IELTS Speaking test. Follow it in order:\nPart 1:\n${list(item.part1Questions)}\nPart 2:\n${item.cueCard}\n${(item.bullets || []).map((b) => `- ${b}`).join("\n")}\nPart 3:\n${list(item.part3Questions)}`;
+  }
+  if (item.part === 2) {
+    return `Part 2 cue card: ${item.cueCard}\n${(item.bullets || []).map((b) => `- ${b}`).join("\n")}`;
+  }
+  return `Part ${item.part} questions:\n${list(item.questions)}`;
+}
+
+function voicePartLabel(item) {
+  if (!item) return "";
+  if (item.part === 0) return "Part 1/2/3";
+  if (item.part === 2) return "Part 2 的 cue card";
+  return `Part ${item.part} 的问题`;
+}
+
+function voiceInstructionsFor(item) {
+  if (!item) return VOICE_INSTRUCTIONS;
+  return `${VOICE_INSTRUCTIONS} The learner is practising "${item.title}". Act as the IELTS examiner. Use these prompts in order and wait for the learner's answer after each one; give only a brief, natural response or correction before moving on. Do not answer the questions for the learner. Begin immediately by greeting the learner and asking the first prompt.\n${voiceTaskPrompt(item)}`;
+}
 
 function realtimeReady(rt = getState().settings.realtime || {}) {
   return Boolean(rt.enabled && rt.apiKey && rt.workspaceId);
@@ -2014,35 +2038,42 @@ function stopVoiceSession() {
   voiceSession = null;
 }
 
-function renderVoicePage() {
+function renderVoicePage(taskId = "") {
   const state = getState();
   const rt = state.settings.realtime || {};
   const ready = realtimeReady(rt);
+  const task = taskId ? getTask(taskId) : null;
+  const item = task?.type === "speaking" ? DATA.speaking.find((entry) => entry.id === task.ref) : null;
+  const backHref = task ? `#/task/${task.id}` : "#/ai";
+  const backLabel = task ? "返回口语任务" : "返回 AI 老师";
+  const heroTitle = item ? "直接和小蝶老师练这道题" : "直接跟小蝶老师说英语";
   view.innerHTML = `
-    ${focusTopbar("VOICE", "口语对练", "#/ai", "返回 AI 老师")}
+    ${focusTopbar("VOICE", "口语对练", backHref, backLabel)}
     <div class="task-body voice-page">
       <section class="voice-hero-card ${ready ? "" : "unconfigured"}">
         <div class="voice-orb" data-voice-orb><img src="./assets/butterfly.svg" alt="" /></div>
         <div class="kicker">DIRECT VOICE</div>
-        <h1>直接跟小蝶老师说英语</h1>
+        ${item ? `<div class="voice-task-label">当前题：${esc(item.title)}</div>` : ""}
+        <h1>${heroTitle}</h1>
         <p class="sub">${ready ? "直接开口，老师会用语音回你。不用打字，也不会把对话变成一段文字。" : "还差实时语音的 API Key 和工作空间 ID。填好后就能直接开口。"}</p>
         <div class="voice-status" data-voice-status aria-live="polite">${ready ? "准备好了，点开始" : "还没有配置实时语音"}</div>
         <div class="voice-controls">
           ${ready ? `<button class="btn btn-primary btn-block" type="button" data-voice-start>${icon("mic")} 开始对话</button>` : `<a class="btn btn-primary btn-block" href="#/settings">${icon("gear")} 去设置实时语音</a>`}
           <button class="btn btn-secondary btn-sm" type="button" data-voice-mute hidden>静音</button>
           <button class="btn btn-ghost btn-sm" type="button" data-voice-stop hidden>结束</button>
+          ${task ? `<button class="btn btn-soft btn-sm" type="button" data-voice-complete hidden>完成任务并返回</button>` : ""}
         </div>
         <button class="btn btn-secondary btn-sm" type="button" data-voice-play hidden>${icon("volume")} 点此播放老师的声音</button>
         <audio data-voice-audio autoplay playsinline></audio>
       </section>
-      <div class="voice-note">${icon("info")}<span>第一次会请求麦克风权限。直接说英语即可；小蝶老师会按 IELTS 口语节奏接话，必要时用更自然的说法复述你的意思。</span></div>
+      <div class="voice-note">${icon("info")}<span>第一次会请求麦克风权限。${item ? `老师会按这道题的${voicePartLabel(item)}先开口提问。` : "直接说英语即可；小蝶老师会按 IELTS 口语节奏接话。"}必要时用更自然的说法复述你的意思。</span></div>
       <button class="text-link voice-settings-link" type="button" data-voice-settings-link>${icon("gear")} 实时语音设置</button>
     </div>`;
   if (!ready) return;
-  bindVoicePage(rt);
+  bindVoicePage(rt, item, task);
 }
 
-function bindVoicePage(rt) {
+function bindVoicePage(rt, item, task) {
   stopVoiceSession();
   const state = getState();
   const proxyBase = String(state.settings.ai.proxyUrl || DEFAULT_AI_PROXY).replace(/\/+$/, "");
@@ -2053,6 +2084,8 @@ function bindVoicePage(rt) {
   const status = view.querySelector("[data-voice-status]");
   const orb = view.querySelector("[data-voice-orb]");
   const audio = view.querySelector("[data-voice-audio]");
+  const completeBtn = view.querySelector("[data-voice-complete]");
+  const taskId = task?.id || "";
   let stopped = false;
   let started = false;
   let sessionCreated = false;
@@ -2115,7 +2148,7 @@ function bindVoicePage(rt) {
     stop();
     if (view.isConnected) {
       toast(message, 4200);
-      renderVoicePage();
+      renderVoicePage(taskId);
     }
   };
   voiceSession = { stop };
@@ -2135,7 +2168,7 @@ function bindVoicePage(rt) {
         session: {
           modalities: ["text", "audio"],
           voice: rt.voice || "Tina",
-          instructions: VOICE_INSTRUCTIONS,
+          instructions: voiceInstructionsFor(item),
           turn_detection: { type: "server_vad" }
         }
       });
@@ -2145,6 +2178,19 @@ function bindVoicePage(rt) {
     }
   };
 
+  let greetingSent = false;
+  const eventId = () => `event_${(window.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`)}`;
+  const maybeGreet = () => {
+    if (stopped || greetingSent || !mediaStarted) return;
+    greetingSent = true;
+    window.setTimeout(() => {
+      if (stopped) return;
+      try {
+        sendEvent({ type: "response.create", event_id: eventId() });
+      } catch { /* the learner can still start speaking */ }
+    }, 300);
+  };
+
   const maybeSendMedia = async () => {
     if (stopped || mediaStarted || !modelReady || !pcConnected) return;
     const track = localStream?.getAudioTracks?.()[0];
@@ -2152,8 +2198,10 @@ function bindVoicePage(rt) {
     try {
       await audioSender.replaceTrack(track);
       mediaStarted = true;
-      setStatus("可以开始说英语了，先说一句 Hello 试试");
+      if (completeBtn) completeBtn.hidden = false;
+      setStatus("老师正在先开口…");
       if (orb) orb.classList.add("active");
+      maybeGreet();
     } catch (error) {
       fail(`麦克风接入失败：${String(error?.message || "未知错误")}`);
     }
@@ -2320,7 +2368,7 @@ function bindVoicePage(rt) {
   startBtn?.addEventListener("click", () => { start(); });
   stopBtn?.addEventListener("click", () => {
     stop();
-    if (view.isConnected) renderVoicePage();
+    if (view.isConnected) renderVoicePage(taskId);
   });
   muteBtn?.addEventListener("click", () => {
     const track = localStream?.getAudioTracks?.()[0];
@@ -2328,6 +2376,14 @@ function bindVoicePage(rt) {
     track.enabled = !track.enabled;
     muteBtn.textContent = track.enabled ? "静音" : "取消静音";
     setStatus(track.enabled ? "可以继续说了" : "已静音");
+  });
+  completeBtn?.addEventListener("click", () => {
+    if (!task) return;
+    stop();
+    const result = completeTask(task.id);
+    syncFocusSkillOrder();
+    toast(result.already ? "这道口语任务已经完成过。" : `口语任务完成，+${result.taskReward} 金币`, 2600);
+    location.hash = `#/task/${task.id}`;
   });
   playBtn?.addEventListener("click", () => {
     if (audio) {
@@ -2405,7 +2461,7 @@ function renderRoute(opts = {}) {
     } else if (next.name === "ai") {
       renderAIView();
     } else if (next.name === "voice") {
-      renderVoicePage();
+      renderVoicePage(next.param);
     } else if (next.name === "me") {
       renderMe();
     } else if (next.name === "settings") {
