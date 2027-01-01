@@ -1,4 +1,4 @@
-const CACHE_NAME = "ielts-shenxian-v29";
+const CACHE_NAME = "ielts-shenxian-v30";
 const CORE = [
   "./",
   "./index.html",
@@ -62,21 +62,11 @@ self.addEventListener("install", (event) => {
 self.addEventListener("activate", (event) => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
-    const hadOldCache = keys.some((key) => key !== CACHE_NAME);
     await Promise.all(keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key)));
     await self.clients.claim();
-    // A cache from a previous version means this is an upgrade. Reload open
-    // windows so they pick up the new HTML/JS instead of continuing to run the
-    // old in-memory app after the new worker activates.
-    if (hadOldCache) {
-      const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
-      for (const client of windows) {
-        if (typeof client.navigate !== "function") continue;
-        // Do not await navigation here: waiting for the page inside activate can
-        // deadlock while the new worker is still completing activation.
-        client.navigate(client.url).catch(() => {});
-      }
-    }
+    // The app listens for controllerchange and reloads once. Do not navigate
+    // clients from here as well; double navigation can leave an iOS PWA blank
+    // while the worker is activating.
   })());
 });
 

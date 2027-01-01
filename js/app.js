@@ -2566,6 +2566,7 @@ function boot() {
     openAISetupSheet();
   });
   renderRoute();
+  document.getElementById("boot-fallback")?.setAttribute("hidden", "");
   window.addEventListener("hashchange", () => renderRoute());
   window.addEventListener("beforeprint", () => {
     if (document.getElementById("exam-print-area")) document.body.classList.add("printing-sheet");
@@ -2575,6 +2576,13 @@ function boot() {
   bootAIStatus();
 }
 
-boot();
+try {
+  boot();
+} catch (error) {
+  console.error(error);
+  if (typeof window.__showBootFallback === "function") {
+    window.__showBootFallback(String(error?.stack || error?.message || error));
+  }
+}
 
 

@@ -86,6 +86,85 @@
     <main id="view" class="view"></main>
     <nav id="tabbar" class="tabbar" aria-label="主导航"></nav>
   </div>
+
+  <div id="boot-fallback" class="boot-fallback" hidden>
+    <div class="boot-fallback-card">
+      <img src="./assets/butterfly.svg" alt="" />
+      <div class="kicker">LOAD ERROR</div>
+      <h1>页面没有加载成功</h1>
+      <p>先重新加载；如果还是空白，清除离线缓存后再试。这不会清掉你的学习记录。</p>
+      <div class="boot-fallback-actions">
+        <button type="button" onclick="location.reload()">重新加载</button>
+        <button type="button" class="primary" onclick="(function(){var u=new URL(location.href);u.searchParams.set('reset','1');location.href=u.toString();})()">清除离线缓存并重载</button>
+      </div>
+      <pre id="boot-fallback-message" hidden></pre>
+      <p class="boot-fallback-note">如果是从主屏幕图标打开仍空白，请先在 Safari 打开本页，再重新添加到主屏幕。</p>
+    </div>
+  </div>
+
+  <style>
+    .boot-fallback{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;padding:24px;background:linear-gradient(160deg,#f2fbff,#fff);color:#24425f;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}
+    .boot-fallback[hidden]{display:none}
+    .boot-fallback-card{width:min(420px,100%);padding:24px 20px;border:1px solid #cfe4f3;border-radius:24px;background:rgba(255,255,255,.9);box-shadow:0 18px 50px rgba(80,135,180,.16);text-align:center}
+    .boot-fallback-card img{width:56px;height:56px;margin-bottom:6px}
+    .boot-fallback-card .kicker{font-size:10px;letter-spacing:.16em;color:#6aa9d8;font-weight:800}
+    .boot-fallback-card h1{margin:8px 0;font-size:22px}
+    .boot-fallback-card p{margin:8px 0;color:#5b7389;font-size:13px;line-height:1.7}
+    .boot-fallback-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:16px 0}
+    .boot-fallback-actions button{border:1px solid #c7dceb;border-radius:999px;padding:10px 15px;background:#fff;color:#315a7e;font:inherit;font-weight:800;font-size:13px}
+    .boot-fallback-actions button.primary{background:#3f92d2;color:#fff;border-color:#3f92d2}
+    .boot-fallback pre{max-height:130px;overflow:auto;text-align:left;white-space:pre-wrap;word-break:break-word;background:#f5f9fc;border-radius:12px;padding:10px;font-size:10px;color:#71869a}
+    .boot-fallback-note{font-size:11px!important;color:#8ba0b3!important}
+  </style>
+  <script>
+    (function () {
+      var params = new URLSearchParams(location.search);
+      if (params.get("reset") === "1") {
+        (async function () {
+          try {
+            if ("serviceWorker" in navigator) {
+              var regs = await navigator.serviceWorker.getRegistrations();
+              await Promise.all(regs.map(function (reg) { return reg.unregister(); }));
+            }
+            if ("caches" in window) {
+              var keys = await caches.keys();
+              await Promise.all(keys.map(function (key) { return caches.delete(key); }));
+            }
+          } catch (e) { /* keep going */ }
+          var url = new URL(location.href);
+          url.searchParams.delete("reset");
+          url.searchParams.set("v", String(Date.now()));
+          location.replace(url.toString());
+        })();
+        return;
+      }
+      var fallback = document.getElementById("boot-fallback");
+      var message = document.getElementById("boot-fallback-message");
+      var lastError = "";
+      function show(text) {
+        if (!fallback) return;
+        lastError = String(text || lastError || "加载超时");
+        if (message) {
+          message.textContent = lastError;
+          message.hidden = !lastError;
+        }
+        fallback.hidden = false;
+      }
+      window.__showBootFallback = show;
+      window.addEventListener("error", function (event) {
+        if (event.message) lastError = event.message;
+      });
+      window.addEventListener("unhandledrejection", function (event) {
+        var reason = event.reason;
+        lastError = reason && (reason.message || reason) || "未知错误";
+      });
+      setTimeout(function () {
+        var view = document.getElementById("view");
+        if (!view || !view.children.length) show(lastError || "页面启动超时（可能是网络慢或离线缓存旧了）");
+      }, 6000);
+    })();
+  </script>
+
   <div id="sheet-root"></div>
   <div id="celebration-root"></div>
   <div id="toast-root" class="toast-root" role="status" aria-live="polite"></div>
