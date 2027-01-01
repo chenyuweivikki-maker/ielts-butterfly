@@ -439,6 +439,30 @@ test("a missed day can be made today and the rest of the plan can move back", ()
   }
 });
 
+test("a 90-day plan can still be shifted from a missed day after day 60", () => {
+  const original = JSON.parse(JSON.stringify(getState()));
+  try {
+    const next = JSON.parse(JSON.stringify(original));
+    next.setup.startDate = "2027-01-01";
+    next.setup.examDate = "2027-04-03";
+    next.setup.registrationDeadline = "2027-03-29";
+    next.setup.planDates20261220 = true;
+    next.setup.planDates20270101 = true;
+    next.setup.planDates20270403 = true;
+    next.setup.wordBank = "full";
+    next.completedTasks = {};
+    replaceState(next);
+    const result = shiftPlanFromDay(65, { shiftExam: true, dateISO: "2027-03-10" });
+    assert.equal(result.ok, true);
+    assert.equal(result.shiftDays, 4);
+    assert.equal(getState().setup.startDate, "2027-01-05");
+    assert.equal(getState().setup.examDate, "2027-04-07");
+    assert.equal(getState().setup.registrationDeadline, "2027-04-02");
+  } finally {
+    replaceState(original);
+  }
+});
+
 test("the optional booking task does not block Day 1 check-in", () => {
   const original = JSON.parse(JSON.stringify(getState()));
   try {

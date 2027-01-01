@@ -21,7 +21,7 @@ function nowISO() {
 }
 
 function createDefaultState(now = todayISO()) {
-  const defaultExamDate = EXAM_DEFAULTS.examDate >= now ? EXAM_DEFAULTS.examDate : addDays(now, 60);
+  const defaultExamDate = EXAM_DEFAULTS.examDate >= now ? EXAM_DEFAULTS.examDate : addDays(now, DAY_COUNT);
   return {
     version: 1,
     createdAt: nowISO(),
@@ -216,8 +216,8 @@ function normalizeState(saved) {
   merged.aiHistory = Array.isArray(merged.aiHistory) ? merged.aiHistory.slice(-120) : [];
   merged.aiReports = merged.aiReports && typeof merged.aiReports === "object" ? merged.aiReports : {};
   if (!/^\d{4}-\d{2}-\d{2}$/.test(merged.setup.startDate)) merged.setup.startDate = todayISO();
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(merged.setup.examDate)) merged.setup.examDate = addDays(merged.setup.startDate, 60);
-  if (diffDays(merged.setup.startDate, merged.setup.examDate) < 0) merged.setup.examDate = addDays(merged.setup.startDate, 60);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(merged.setup.examDate)) merged.setup.examDate = addDays(merged.setup.startDate, DAY_COUNT);
+  if (diffDays(merged.setup.startDate, merged.setup.examDate) < 0) merged.setup.examDate = addDays(merged.setup.startDate, DAY_COUNT);
   // One-time move from the legacy 12/15 or 12/18 starts to the 12/20 restart,
   // and from the old 2/13 or 2/17 targets to IDP 2/19. Progress and scores stay.
   if (!savedPlanDates20261220) {
@@ -357,7 +357,7 @@ export function dateForPlanDay(dayNo) {
 export function todayContext(dateISO = todayISO()) {
   const raw = planDayForDate(dateISO);
   const mode = raw < 1 ? "before" : raw > DAY_COUNT ? "after" : "active";
-  const dayNo = mode === "before" ? 1 : mode === "after" ? 60 : raw;
+  const dayNo = mode === "before" ? 1 : mode === "after" ? DAY_COUNT : raw;
   return {
     date: dateISO,
     raw,
@@ -550,7 +550,7 @@ export function canRepairYesterday(dateISO = todayISO()) {
   const yesterday = addDays(dateISO, -1);
   if (s.checkedIn.includes(yesterday)) return { ok: false, reason: "昨天已经打过卡啦。" };
   if (diffDays(s.setup.startDate, yesterday) < 0) return { ok: false, reason: "昨天还没到计划开始日。" };
-  if (diffDays(s.setup.startDate, yesterday) >= 60) return { ok: false, reason: "计划已经结束，不需要补签。" };
+  if (diffDays(s.setup.startDate, yesterday) >= DAY_COUNT) return { ok: false, reason: "计划已经结束，不需要补签。" };
   const dayBefore = addDays(yesterday, -1);
   const chainExists = s.checkedIn.includes(dayBefore) || s.checkedIn.includes(dateISO);
   if (!chainExists) return { ok: false, reason: "需要昨天前后至少有一天已打卡，补签才有意义。" };

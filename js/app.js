@@ -152,7 +152,7 @@ function homeHero(ctx, state, status, checkedIn) {
   const kicker = ctx.mode === "before"
     ? "尚未开始 · 90 天计划"
     : ctx.mode === "after"
-      ? "DAY 60+ · 主计划完成"
+      ? "DAY 90+ · 主计划完成"
       : `DAY ${ctx.dayNo} / 90 · ${phaseOf(ctx.dayNo)?.name || ""}`;
   const title = ctx.mode === "before"
     ? "先看一眼 90 天路线"
@@ -259,7 +259,7 @@ function openShiftPlanSheet(missedDays, ctx) {
         const shiftDays = raw - selected;
         const newStart = addDays(state.setup.startDate, shiftDays);
         const newExam = examCheckbox?.checked ? addDays(state.setup.examDate, shiftDays) : state.setup.examDate;
-        const newPlanEnd = addDays(newStart, 59);
+        const newPlanEnd = addDays(newStart, DAY_COUNT - 1);
         let line = `Day ${selected} 会变成今天（${formatShortDate(ctx.date)}），整个计划顺延 ${shiftDays} 天。`;
         line += examCheckbox?.checked
           ? `考试目标日变为 ${formatShortDate(newExam)}。`
@@ -292,6 +292,8 @@ function openHomeToolsSheet(ctx, tip) {
   const focusDrills = focusDrillsFor(ability, ctx.dayNo);
   const focusMinutes = focusDrills.reduce((sum, drill) => sum + drill.minutes, 0);
   const focusDone = Boolean(getFocusLog(ctx.date));
+  const shiftLimit = ctx.mode === "active" ? ctx.dayNo - 1 : ctx.mode === "after" ? DAY_COUNT : 0;
+  const missedShiftDays = PLAN.filter((d) => d.day <= shiftLimit && !tasksDoneForDay(d).all);
   const booking = TASKS.find((task) => task.type === "booking");
   const bookingDone = Boolean(booking && isTaskDone(booking.id));
   const bookingText = bookingDone
@@ -303,7 +305,7 @@ function openHomeToolsSheet(ctx, tip) {
       ? "Key 已保存，未验证"
       : "本地兜底";
   const rows = (items) => `<div class="menu">${items.map((item) => `
-    <${item.href ? `a class="menu-item" href="${item.href}"` : `button class="menu-item" type="button"`}>
+    <${item.href ? `a class="menu-item" href="${item.href}"` : `button class="menu-item" type="button"${item.action ? ` data-menu-action="${item.action}"` : ""}`}>
       <span class="m-ico">${icon(item.icon)}</span>
       <span class="m-main"><span class="m-title">${esc(item.title)}</span><span class="m-desc">${esc(item.desc)}</span></span>
       ${icon("right", "chev")}
@@ -316,6 +318,7 @@ function openHomeToolsSheet(ctx, tip) {
       <div class="section-label" style="margin-top:12px">今天</div>
       ${rows([
         { href: "#/focus", icon: "target", title: "8.0 加练", desc: focusDone ? "今天已完成" : `${focusMinutes} 分钟 · 完成后 +10 金币` },
+        { action: "shift", icon: "calendar", title: "顺延计划", desc: missedShiftDays.length ? `有 ${missedShiftDays.length} 天没完成 · 选一天重新接上` : "暂时没有漏掉的核心任务；改日期去设置" },
         { href: "#/voice", icon: "mic", title: "口语实时对练", desc: "直接说英语，小蝶老师用语音回你" },
         { href: "#/ai", icon: "ai", title: "小蝶老师", desc: aiText },
         { href: "#/strategies", icon: "compass", title: "今日攻略", desc: tipContent?.title || `${STRATEGIES.length} 条做题攻略` }
@@ -337,7 +340,18 @@ function openHomeToolsSheet(ctx, tip) {
         <div class="tip-bubble"><span class="tip-label">小蝶提醒</span>${esc(tip)}</div>
       </div>
       <p class="foot-note">练习题为原创仿真题，不是考场原题。真题请用剑桥雅思 21 / 20，详见<a href="#/resources" style="color:var(--blue-deep);font-weight:800">资料与真题</a>；考前一天看<a href="#/exam" style="color:var(--blue-deep);font-weight:800">机考流程与答卷</a>。</p>
-    `
+    `,
+    onMount(sheet, close) {
+      sheet.querySelector('[data-menu-action="shift"]')?.addEventListener("click", () => {
+        close();
+        if (missedShiftDays.length) {
+          openShiftPlanSheet(missedShiftDays, ctx);
+        } else {
+          toast("现在没有漏掉的核心任务。要整体改日期，去设置里改开始日或考试日。", 3600);
+          location.hash = "#/settings";
+        }
+      });
+    }
   });
 }
 
@@ -377,7 +391,7 @@ function renderHome() {
   const status = tasksDoneForDay(ctx.day);
   const checkedIn = state.checkedIn.includes(ctx.date);
   const active = ctx.mode === "active";
-  const shiftLimit = ctx.mode === "active" ? ctx.dayNo - 1 : ctx.mode === "after" ? 60 : 0;
+  const shiftLimit = ctx.mode === "active" ? ctx.dayNo - 1 : ctx.mode === "after" ? DAY_COUNT : 0;
   const missedShiftDays = PLAN.filter((d) => d.day <= shiftLimit && !tasksDoneForDay(d).all);
   const focusDrills = focusDrillsFor(ability, ctx.dayNo);
   const focusMinutes = focusDrills.reduce((sum, drill) => sum + drill.minutes, 0);
@@ -442,7 +456,7 @@ function renderHome() {
   view.querySelector("[data-start-today]")?.addEventListener("click", () => {
     const today = todayISO();
     const patch = { startDate: today };
-    if (diffDays(today, state.setup.examDate) < 0) patch.examDate = addDays(today, 60);
+    if (diffDays(today, state.setup.examDate) < 0) patch.examDate = addDays(today, DAY_COUNT);
     const res = updateSetup(patch);
     if (!res.ok) { toast(res.error); return; }
     toast("开始日已改成今天，Day 1 开始。");
@@ -762,7 +776,7 @@ function renderPlan() {
   const ctx = todayContext();
   const ability = getAbility();
   const today = ctx.date;
-  const currentDay = ctx.mode === "active" ? ctx.dayNo : ctx.mode === "after" ? 60 : 1;
+  const currentDay = ctx.mode === "active" ? ctx.dayNo : ctx.mode === "after" ? DAY_COUNT : 1;
   const selected = Math.min(DAY_COUNT, Math.max(1, Number(route.param) || currentDay));
   const stats = getStats();
   const currentPhase = phaseOf(currentDay) || PHASES[0];
@@ -771,7 +785,7 @@ function renderPlan() {
   const currentWeek = weekOf(currentDay);
   const selectedWeek = weekOf(selected);
   const selectedDay = getDay(selected) || getDay(1);
-  const planEnd = dateForPlanDay(60);
+  const planEnd = dateForPlanDay(DAY_COUNT);
   const bufferDays = Math.max(0, diffDays(planEnd, state.setup.examDate) - 1);
   const weeksHTML = WEEKS.map((week) => {
     const days = PLAN.filter((d) => d.day >= week.from && d.day <= week.to);
@@ -806,7 +820,7 @@ function renderPlan() {
     ${planDetail(selectedDay, ctx, state, today)}
     <div class="sec-head"><h2>13 周路线</h2><span class="sec-link-group"><a class="sec-link" href="#/exam">机考流程</a><a class="sec-link" href="#/resources">资料与真题 ${icon("right")}</a></span></div>
     ${weeksHTML}
-    <p class="foot-note">Day 7/14/21/28/35/49/56 是听力阅读、写作口语的真题日；可拆成两天，或调到周末。第 58/59 天是加练和终局模考。</p>
+    <p class="foot-note">Day 31/45/59/73/87 是周日全真考核；其余日子按当天任务学习。考核可拆成上午/下午，但不建议提前看答案。</p>
   `;
 }
 
@@ -834,10 +848,10 @@ function aiMessageHTML(message) {
 function aiGreetingHTML(status, ctx) {
   const progress = tasksDoneForDay(ctx.day);
   const intro = status.verified
-    ? `我是小蝶老师，已经接通并验证 **${esc(status.verifiedModel || status.model)}**。今天是 Day ${ctx.mode === "active" ? ctx.dayNo : ctx.mode === "after" ? "60+" : "1"}《${esc(ctx.day.title)}》，今日任务 ${progress.done}/${progress.total} 项。\n\n你可以让我：\n- 看今天的进度和最该补的弱项\n- 精批一段写作或口语转写\n- 用英文追问你的 Part 3\n\nAI 评分是练习参考，不是官方成绩；口语发音我只能从文字间接判断。`
+    ? `我是小蝶老师，已经接通并验证 **${esc(status.verifiedModel || status.model)}**。今天是 Day ${ctx.mode === "active" ? ctx.dayNo : ctx.mode === "after" ? "90+" : "1"}《${esc(ctx.day.title)}》，今日任务 ${progress.done}/${progress.total} 项。\n\n你可以让我：\n- 看今天的进度和最该补的弱项\n- 精批一段写作或口语转写\n- 用英文追问你的 Part 3\n\nAI 评分是练习参考，不是官方成绩；口语发音我只能从文字间接判断。`
     : status.ready
-      ? `我是小蝶老师。Key 已保存，但还没点「保存并测试」验证。你可以直接问我；成功后我会记住已验证状态。今天是 Day ${ctx.mode === "active" ? ctx.dayNo : ctx.mode === "after" ? "60+" : "1"}《${esc(ctx.day.title)}》，今日任务 ${progress.done}/${progress.total} 项。`
-      : `我是小蝶老师。现在还没接通 AI，我先用本地判断陪你。今天是 Day ${ctx.mode === "active" ? ctx.dayNo : ctx.mode === "after" ? "60+" : "1"}《${esc(ctx.day.title)}》，今日任务 ${progress.done}/${progress.total} 项。\n\n接上 CCSub 后，我可以按四项标准看你的作文、口语转写，并给出逐句改写。现在也可以问我进度、弱项和今天怎么复盘。`;
+      ? `我是小蝶老师。Key 已保存，但还没点「保存并测试」验证。你可以直接问我；成功后我会记住已验证状态。今天是 Day ${ctx.mode === "active" ? ctx.dayNo : ctx.mode === "after" ? "90+" : "1"}《${esc(ctx.day.title)}》，今日任务 ${progress.done}/${progress.total} 项。`
+      : `我是小蝶老师。现在还没接通 AI，我先用本地判断陪你。今天是 Day ${ctx.mode === "active" ? ctx.dayNo : ctx.mode === "after" ? "90+" : "1"}《${esc(ctx.day.title)}》，今日任务 ${progress.done}/${progress.total} 项。\n\n接上 CCSub 后，我可以按四项标准看你的作文、口语转写，并给出逐句改写。现在也可以问我进度、弱项和今天怎么复盘。`;
   return `<div class="msg assistant">${mdToHtml(intro)}<div class="msg-meta"><span class="source-tag">本地问候</span></div></div>`;
 }
 
@@ -1189,7 +1203,7 @@ function renderMe() {
   const stats = getStats();
   const badges = getBadgeList();
   const repair = canRepairYesterday();
-  const dayLabel = ctx.mode === "active" ? ctx.dayNo : ctx.mode === "after" ? "60+" : "未开始";
+  const dayLabel = ctx.mode === "active" ? ctx.dayNo : ctx.mode === "after" ? "90+" : "未开始";
 
   const shopCards = SHOP_ITEMS.map((item) => {
     let label = "兑换";
