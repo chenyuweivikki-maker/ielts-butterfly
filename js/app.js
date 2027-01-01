@@ -2017,9 +2017,9 @@ function voiceTaskPrompt(item) {
 
 function voicePartLabel(item) {
   if (!item) return "";
-  if (item.part === 0) return "Part 1/2/3";
+  if (item.part === 0) return "Part 1/2/3 题目";
   if (item.part === 2) return "Part 2 的 cue card";
-  return `Part ${item.part} 的问题`;
+  return `Part ${item.part} 题目`;
 }
 
 function voiceInstructionsFor(item) {
@@ -2066,7 +2066,7 @@ function renderVoicePage(taskId = "") {
         <button class="btn btn-secondary btn-sm" type="button" data-voice-play hidden>${icon("volume")} 点此播放老师的声音</button>
         <audio data-voice-audio autoplay playsinline></audio>
       </section>
-      <div class="voice-note">${icon("info")}<span>第一次会请求麦克风权限。${item ? `老师会按这道题的${voicePartLabel(item)}先开口提问。` : "直接说英语即可；小蝶老师会按 IELTS 口语节奏接话。"}必要时用更自然的说法复述你的意思。</span></div>
+      <div class="voice-note">${icon("info")}<span>第一次会请求麦克风权限。${item ? `老师会按这道题的 ${voicePartLabel(item)} 先开口提问。` : "直接说英语即可；小蝶老师会按 IELTS 口语节奏接话。"}必要时用更自然的说法复述你的意思。</span></div>
       <button class="text-link voice-settings-link" type="button" data-voice-settings-link>${icon("gear")} 实时语音设置</button>
     </div>`;
   if (!ready) return;
